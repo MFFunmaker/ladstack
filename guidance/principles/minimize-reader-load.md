@@ -14,6 +14,6 @@ Maintainability is the work a reader must do to understand the code. Track two t
 - **Name an invariant once, at the boundary,** so the reader learns it in one place.
 - Before adding a layer or a piece of state, ask whether it reduces load elsewhere by at least as much.
 
-Ports and adapters that `LARAVEL_DDD_ARCHITECTURE.md` requires are not one-caller wrappers; the architecture is the reason they exist.
+Ports and adapters that [`LARAVEL_DDD_ARCHITECTURE.md`](../LARAVEL_DDD_ARCHITECTURE.md) requires are not one-caller wrappers; the architecture is the reason they exist.
 
 **The test:** can a new reader answer "where does this come from?" and "what can change it?" in under a minute?

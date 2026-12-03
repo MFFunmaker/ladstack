@@ -1,8 +1,8 @@
 # Notices
 
-The sieves come from Ike Borup's "unicorn prompts" article. Sixteen sieves use its Discover, Prove, and Repair prompts word for word. `sieves/IMPLICIT_STATE_MACHINES.md` uses Steve Ruiz's prompt, "Find all the implicit state machines in my app," which the article started from; its Prove and Repair lines were written for LAD Stack. The other twelve sieves were written for LAD Stack on 2026-11-16.
+The sieves build on Ike Borup's "unicorn prompts" article. Sixteen sieves use its Discover, Prove, and Repair prompts word for word. `sieves/IMPLICIT_STATE_MACHINES.md` uses Steve Ruiz's prompt, "Find all the implicit state machines in my app," which the article started from; its Prove and Repair lines were written for LAD Stack. The remaining sieves were written for LAD Stack.
 
-These principles adapt principles from [pstack](https://github.com/cursor/plugins/tree/main/pstack) 0.15.25 by Lauren Tan. They were shortened, given Laravel examples, and in places merged with rules from the original prompt framework:
+These principles adapt principles from [pstack](https://github.com/cursor/plugins/tree/main/pstack) 0.15.25 by Lauren Tan. They were shortened, given Laravel examples, and adapted for LAD Stack's workflows:
 
 - `principles/attack-the-premise.md`
 - `principles/boundary-discipline.md`

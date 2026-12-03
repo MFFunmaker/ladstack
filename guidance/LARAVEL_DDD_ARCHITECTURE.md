@@ -1,8 +1,8 @@
-# Laravel + DDD Architecture (Project Standard)
+# Laravel + DDD Architecture
 
 ## Purpose
 
-This document defines how we apply Domain-Driven Design (DDD) in this Laravel codebase without fighting Laravel conventions.
+This document defines LAD Stack's opinionated standard for applying Domain-Driven Design (DDD) in a Laravel codebase without fighting Laravel conventions.
 
 Primary goals:
 
@@ -153,7 +153,7 @@ Each use case should:
 
 ## Scaffolding
 
-Generate DDD building blocks with the `ddd:make:*` commands instead of hand-writing boilerplate. Blueprints (paths, namespaces, stub mappings) live in `config/ddd.php`; the stub templates live in `stubs/ddd/`.
+When the target repository provides `ddd:make:*` generator commands (blueprints in `config/ddd.php`, stubs in `stubs/ddd/`), generate DDD building blocks with them instead of hand-writing boilerplate. In repositories without those generators, create files manually following the same directory structure, namespaces, and conventions below.
 
 | Command | Generates |
 |---|---|
@@ -173,11 +173,11 @@ Generate DDD building blocks with the `ddd:make:*` commands instead of hand-writ
 
 Every generator pairs a Pest test stub (`--no-test` to opt out). The two port generators emit no test — interfaces have no testable behavior; the Eloquent adapter's feature test doubles as the contract test. `ddd:make:flow` also emits no test — flow definitions are pure metadata, held by `tests/Unit/FlowNarrativeArchitectureTest.php`. `ddd:make:context` is idempotent and never overwrites the shared `TransactionBoundary` files, even with `--force`.
 
-The operative, machine-readable Forbidden Import Matrix lives in `config/ddd.php` (`architecture.forbidden_imports`) and is enforced by `tests/Unit/ArchitectureTest.php`; this document remains the rationale. Change the matrix in config, not by editing the test. The same test enforces `architecture.forbidden_functions`, which bars the ambient helpers `now()`, `today()`, `auth()`, `config()`, and `collect()` from Domain and Application code. `tests/Unit/DddStubConformanceTest.php` holds the stub templates to the same matrix.
+When the repository includes the companion architecture test suite, the operative, machine-readable Forbidden Import Matrix lives in `config/ddd.php` (`architecture.forbidden_imports`) and is enforced by `tests/Unit/ArchitectureTest.php`; this document remains the rationale. Change the matrix in config, not by editing the test. The same test enforces `architecture.forbidden_functions`, which bars the ambient helpers `now()`, `today()`, `auth()`, `config()`, and `collect()` from Domain and Application code. `tests/Unit/DddStubConformanceTest.php` holds the stub templates to the same matrix.
 
-The entrypoint rules live beside the matrix in `architecture.entrypoints`. `tests/Unit/EntrypointArchitectureTest.php` bars `Http`, `Livewire`, `Console`, `Listeners`, and `Jobs` from the database layer, the `DB` facade, `Infrastructure`, and every Eloquent model except `User`, so state changes go through a use case. `tests/Unit/TransactionBoundaryArchitectureTest.php` lets only the `TransactionBoundary` adapter open a transaction. `tests/Unit/LivewireComponentPlacementTest.php` keeps Livewire components as classes in `app/Livewire`, where PHPStan and these tests can see them.
+Where present, the entrypoint rules live beside the matrix in `architecture.entrypoints`. `tests/Unit/EntrypointArchitectureTest.php` bars `Http`, `Livewire`, `Console`, `Listeners`, and `Jobs` from the database layer, the `DB` facade, `Infrastructure`, and every Eloquent model except `User`, so state changes go through a use case. `tests/Unit/TransactionBoundaryArchitectureTest.php` lets only the `TransactionBoundary` adapter open a transaction. `tests/Unit/LivewireComponentPlacementTest.php` keeps Livewire components as classes in `app/Livewire`, where PHPStan and these tests can see them. In repositories without these starter tests, enforce the same matrix with Pest `arch()` tests as shown under Testing Strategy.
 
-`CONTEXT_MAP.md` at the repo root is the live registry of bounded contexts: status, aggregates, published integration events, consumed ports, and the next dependency-ordered slice. It is held consistent with the `app/` tree by `tests/Unit/ContextMapTest.php` — read it before planning context work, and update it in the same change that alters a context.
+`CONTEXT_MAP.md` at a target repository's root is the live registry of bounded contexts: status, aggregates, published integration events, consumed ports, and the next dependency-ordered slice. Where present, it is held consistent with the `app/` tree by `tests/Unit/ContextMapTest.php` — read it before planning context work, and update it in the same change that alters a context.
 
 ## Operational Guardrails
 

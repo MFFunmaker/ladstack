@@ -2,6 +2,18 @@
 
 Laravel-and-DDD Stack: opinionated Laravel + DDD architecture guidance ([`guidance/LARAVEL_DDD_ARCHITECTURE.md`](guidance/LARAVEL_DDD_ARCHITECTURE.md)), agent playbooks and lenses (`guidance/`), a JSON punch-list format (`schema/`), and a runner (`lad`) that works through queued punch lists with Claude Code, Codex, and the Antigravity CLI (`agy`, for the Gemini 4 models). Grok Build's driver comes later.
 
+## Repository layout
+
+| Path | What it holds |
+| --- | --- |
+| [`guidance/`](guidance/README.md) | Agent entrypoint ([`ENTRYPOINT.md`](guidance/ENTRYPOINT.md)), [`LARAVEL_DDD_ARCHITECTURE.md`](guidance/LARAVEL_DDD_ARCHITECTURE.md), principles, playbooks, lenses, sieves, domains, model notes, and [`NOTICE.md`](guidance/NOTICE.md). |
+| `runner/` | The `lad` CLI runner, multi-vendor drivers, verifier, publication engine, profile definitions (`runner/profiles.json`), and local browser watch UI (`runner/web/watch.html`). |
+| `schema/` | JSON Schemas for punch lists (`punchlist.schema.json`, `punchlist.v2.schema.json`), task results, findings, rules, endpoints, and audit benches. |
+| `templates/` | Starter punch lists for pre-run plan reviews (`punchlist-review.json`) and holistic codebase audits (`quality-audit.json`). |
+| `scripts/` | Guidance integrity checks (`check-guidance.mjs`), PHP context slicer (`slice-php.php`), and fixture generators for testing the runner. |
+| [`brand/`](brand/README.md) | LAD Stack logo, icons, and SVG generation source. |
+| [`CHORES.md`](CHORES.md) / [`DREAMS.md`](DREAMS.md) | Maintainer engineering backlog (`CHORES.md`) and long-term design explorations (`DREAMS.md`). |
+
 ## Use
 
 Requires Node 24 or later, and systemd user scopes for the resource caps.
@@ -90,7 +102,8 @@ Each target repository has a `ladstack.json` at its root:
 - `requirementTests.run` names the covered IDs with one of three placeholders: `{ids}` (comma-separated), `{idsPattern}` (a regex alternation), or `{ids:<prefix>}`, which repeats the prefix once for each ID. PHPUnit 10 and later read `--group` once for each group, so a Pest or PHPUnit project needs `{ids:--group=}`.
 - `requirementTests.report` is a path, which git ignores, where `run` and `runOne` write a JUnit XML report. With it the runner can tell a test that fails by assertion from a test that stops with an error. `runOne` runs the one test with a given name; the runner uses it for the test of a finding that a review fixed.
 - `frozen` lists path patterns that no task may change: the files that configure the checks. `ladstack.json` is always frozen. A task changes a frozen path only when the punch list names the path in the task's `unfreeze`, and `lad validate` reports each such task.
-- `writableRoots` lists directories outside the repository that Codex's sandbox may write. Lando writes `~/.lando` on every command, so without it a Codex session can't run tests through Lando. The sandbox already reaches Docker, which is as powerful as root here, so DCG, the branch, and the caps are the real guards, as they are for Claude Code.
+- `wrapper` is optional: set it to `null` (or omit it) to run commands directly on the host instead of through a container wrapper like `lando`.
+- `writableRoots` lists directories outside the repository that Codex's sandbox may write (for example, Lando writes `~/.lando` on every command). The sandbox already reaches Docker when a container wrapper is used, so DCG, the branch, and the caps are the real guards, as they are for Claude Code.
 - `ownerAnswers` is the file where the owners answer domain questions, `docs/owner-answers.md` by default. When it exists, every prompt names it, and agents don't raise a question that it answers. Each prompt also lists the domain questions that the run's earlier tasks raised, so a later task doesn't raise one again.
 - `punchListDirectory` is where a punch list made from notes goes, `docs/punchlists` by default.
 - `audits` can override the commands run after a lockfile changes. They default to `composer audit` and `npm audit --audit-level=critical` through the wrapper.
@@ -99,7 +112,7 @@ Each target repository has a `ladstack.json` at its root:
 
   ```json
   "risk": {
-    "deployment": "One Laravel Cloud application, one PostgreSQL database, one queue server, for two small businesses. It will not scale out.",
+    "deployment": "One web server, one PostgreSQL database, and one queue worker for a small internal app. It will not scale out.",
     "impossible": ["A second database, a read replica, or a second database connection inside one request", "A change of queue connection while the application runs"],
     "fix": { "critical": ["deliberate", "routine", "uncommon"], "high": ["deliberate", "routine", "uncommon"] },
     "person": { "critical": ["rare"], "high": ["rare"] }

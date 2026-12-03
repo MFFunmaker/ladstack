@@ -34,7 +34,7 @@ The prompts LAD Stack agents read. An agent starts at [ENTRYPOINT.md](ENTRYPOINT
 | `xai-grok-4.6` | Grok Build | [models/xai-grok-4.6.md](models/xai-grok-4.6.md) |
 | `xai-grok-4.7` | Grok Build | [models/xai-grok-4.7.md](models/xai-grok-4.7.md), a copy of Grok 4.6's until it has its own. |
 
-A profile needs a note only when its model needs guidance the rest of this folder doesn't give. Model IDs and supported effort levels are configured in `runner/profiles.json`.
+A profile needs a note only when its model needs guidance the rest of this folder doesn't give. Model IDs, supported effort levels, and additional `endpoint` profiles (`gemma-local-leaf`, `qwen-hosted-cluster`) are configured in `runner/profiles.json`.
 
 ## Maintaining
 

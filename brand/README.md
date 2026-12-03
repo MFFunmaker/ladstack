@@ -45,4 +45,4 @@ pip install fonttools brotli
 python3 brand/source/logo.py
 ```
 
-The script reads the font files in `runner/web/fonts` and writes the SVG files into `brand/`. It does not make the PNG files. I made those in Chromium from the SVG files, at twice their size, and made the smaller icon sizes from the 512 px icon.
+The script reads the font files in `runner/web/fonts` and writes the SVG files into `brand/`. It does not make the PNG files; those were rendered in Chromium from the SVG files at twice their size, and the smaller icon sizes were scaled from the 512 px icon.

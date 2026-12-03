@@ -7,7 +7,7 @@ applies: Find material defects in a bounded surface through one or more lenses, 
 
 Find the material defects in a bounded surface through the task's lenses, without changing code.
 
-1. Settle scope and authority: the surface or change set, and the rules each finding will cite, such as `LARAVEL_DDD_ARCHITECTURE.md` or a spec. If the scope is too vague to name entrypoints or flows, return `needs_input`.
+1. Settle scope and authority: the surface or change set, and the rules each finding will cite, such as the repository's `LARAVEL_DDD_ARCHITECTURE.md` (or LAD Stack's bundled [`LARAVEL_DDD_ARCHITECTURE.md`](../LARAVEL_DDD_ARCHITECTURE.md)) or a spec. If the scope is too vague to name entrypoints or flows, return `needs_input`.
 2. Read each lens the task names, and any whose trigger matches the surface. For each lens, state your opening expectation: the threat model for `SECURITY`, a dominant-cost hypothesis for `PERFORMANCE`, the representative flows for `ARCHITECTURE`.
 3. Discover before you filter. Trace representative flows end to end and record in your notes file every candidate that could affect behavior, whatever its severity or your confidence. When the task names a sieve, list every instance in scope, sound ones included.
 4. Run independent lenses as separate passes. Use subagents when the runtime offers them and the lenses divide cleanly, and give each the same scope, authority, and finding fields. Don't present passes from one thread as independent review.
