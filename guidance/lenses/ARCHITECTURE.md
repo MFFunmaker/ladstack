@@ -7,7 +7,7 @@ pairsWith: [AUDIT, REVIEW_AND_FIX, FEATURE_IMPLEMENTATION]
 
 # Architecture boundaries
 
-The repository's `LARAVEL_DDD_ARCHITECTURE.md` is the authority and holds the full forbidden-import matrix. These rules always hold:
+The repository's `LARAVEL_DDD_ARCHITECTURE.md` — or LAD Stack's bundled [`LARAVEL_DDD_ARCHITECTURE.md`](../LARAVEL_DDD_ARCHITECTURE.md) when the repository does not provide its own — is the authority and holds the full forbidden-import matrix. These rules always hold:
 
 - Domain and Application code never imports or exposes framework or transport types: `Illuminate\*` (including `Collection` and `Request`), `Livewire\*`, Eloquent models and `App\Models\*`, `App\Http\*`, `App\Infrastructure\*`, `UploadedFile`, Form Requests, console input, or responses, and never calls ambient framework helpers (`now()`, `today()`, `auth()`, `config()`, `event()`, `dispatch()`, `app()`, `resolve()`, `collect()`). It uses native types, value objects, DTOs, and permitted PSR interfaces (`Psr\Clock`, `Psr\EventDispatcher`, plus `Psr\Log` in Application only).
 - `Domain` never imports `Application` or `Psr\Log`. Dependencies point strictly inward.

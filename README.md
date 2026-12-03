@@ -1,6 +1,6 @@
 # LAD Stack
 
-Laravel-and-DDD Stack: guidance for AI coding agents, a JSON punch-list format, and a runner (`lad`) that works through queued punch lists with Claude Code, Codex, and the Antigravity CLI (`agy`, for the Gemini 4 models). Grok Build's driver comes later.
+Laravel-and-DDD Stack: opinionated Laravel + DDD architecture guidance ([`guidance/LARAVEL_DDD_ARCHITECTURE.md`](guidance/LARAVEL_DDD_ARCHITECTURE.md)), agent playbooks and lenses (`guidance/`), a JSON punch-list format (`schema/`), and a runner (`lad`) that works through queued punch lists with Claude Code, Codex, and the Antigravity CLI (`agy`, for the Gemini 4 models). Grok Build's driver comes later.
 
 ## Use
 

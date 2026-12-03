@@ -7,6 +7,7 @@ The prompts LAD Stack agents read. An agent starts at [ENTRYPOINT.md](ENTRYPOINT
 | Path | What it holds | When an agent reads it |
 | --- | --- | --- |
 | `ENTRYPOINT.md` | The route and the ground rules. | Always, first. |
+| `LARAVEL_DDD_ARCHITECTURE.md` | The opinionated Laravel + DDD architecture standard, forbidden-import matrix, and Laravel Feature Reconciliation Map. | When working on Laravel DDD code (or superseded by a repository's own copy). |
 | `PRINCIPLES.md` | One line per principle with its trigger. Generated. | Always. |
 | `principles/` | One short file per principle: what, when, and why. | When its trigger applies. |
 | `modes/` | One playbook per task type, as numbered steps. | The one the task names. |

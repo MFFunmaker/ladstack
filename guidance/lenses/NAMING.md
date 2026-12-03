@@ -8,7 +8,7 @@ pairsWith: [AUDIT, SPEC_WRITING, FEATURE_IMPLEMENTATION]
 
 Choose the name that is most honest about responsibility and boundary. Weigh, in order: semantic accuracy, boundary clarity, consistency with the repository's terms, durability, and brevity.
 
-- Name by responsibility, not mechanism. Use domain language for domain concepts, and take frozen terms from the spec, `LARAVEL_DDD_ARCHITECTURE.md`, and `CONTEXT_MAP.md`.
+- Name by responsibility, not mechanism. Use domain language for domain concepts, and take frozen terms from the spec, `LARAVEL_DDD_ARCHITECTURE.md` (bundled at [`../LARAVEL_DDD_ARCHITECTURE.md`](../LARAVEL_DDD_ARCHITECTURE.md)), and `CONTEXT_MAP.md`.
 - Let the name show the layer:
   - use cases are verb phrases for one intentional action;
   - entities and aggregates are nouns with identity;

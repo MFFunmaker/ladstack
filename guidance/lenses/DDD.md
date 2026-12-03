@@ -7,7 +7,7 @@ pairsWith: [FEATURE_IMPLEMENTATION, SPEC_TO_PUNCHLIST, MIGRATION_SCHEMA_CHANGE]
 
 # DDD
 
-Read `LARAVEL_DDD_ARCHITECTURE.md` and `CONTEXT_MAP.md` before changing a bounded context. When the repository provides a `ddd-scaffolding` skill, activate it for work under `app/Domain`, `app/Application`, `app/Infrastructure`, or `app/Listeners/{Context}`.
+Read the repository's `LARAVEL_DDD_ARCHITECTURE.md` (or LAD Stack's bundled [`LARAVEL_DDD_ARCHITECTURE.md`](../LARAVEL_DDD_ARCHITECTURE.md) when the repository has none) and `CONTEXT_MAP.md` before changing a bounded context. When the repository provides a `ddd-scaffolding` skill, activate it for work under `app/Domain`, `app/Application`, `app/Infrastructure`, or `app/Listeners/{Context}`.
 
 - **Generate, don't hand-write.** Use the repository's `ddd:make:*` generators (with `--no-interaction`) for building blocks. They put classes and their paired tests where the scanners and architecture tests expect them.
 - **Entrypoints always call use cases.** Every controller, Livewire component, console command, job, and listener maps raw input into a request DTO and calls an `Application/{Context}/UseCases/*` use case (`execute()`). Entrypoints never inject `Contracts/*` query ports or `Repositories/*` directly and never hold business rules.
