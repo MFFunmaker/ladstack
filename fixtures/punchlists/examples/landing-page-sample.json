@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "landing-page-sample",
+  "kind": "feature",
+  "title": "Landing page sample",
+  "goal": "Rebuild the public home page with clear navigation and fast initial paint.",
+  "authority": [
+    {
+      "path": "docs/specs/landing-page.md",
+      "governs": "public landing page layout and copy"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rebuild-home",
+      "title": "Rebuild /",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "lenses": ["INTERFACE_USABILITY"],
+      "allowed": "code",
+      "steps": [
+        "Replace the home route template with the new responsive layout."
+      ],
+      "outcomes": [
+        "The home page renders cleanly on desktop and mobile viewports."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review home page",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "Verify responsive layout and link targets.",
+      "allowed": "code",
+      "steps": [
+        "Inspect the rebuilt home page for broken links and layout shifts."
+      ],
+      "outcomes": [
+        "No broken link or overflow remains."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ]
+}

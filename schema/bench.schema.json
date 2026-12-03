@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:bench:1",
+  "title": "LAD Stack audit bench",
+  "description": "Commit ranges with known defects, for lad bench. lad bench runs one closing audit on each range and reports which known defects the audit found, which it missed, and what else it reported.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cases"
+  ],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "goal",
+        "from",
+        "to",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:ladstack:schema:punchlist:1#/$defs/taskId"
+        },
+        "title": {
+          "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text"
+        },
+        "goal": {
+          "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text",
+          "description": "What the commits were meant to do, as the audit's goal."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "The commit before the audited commits."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "The last audited commit. The audit runs with the repository at this commit."
+        },
+        "lenses": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:ladstack:schema:punchlist:1#/$defs/lens"
+          }
+        },
+        "sieves": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:ladstack:schema:punchlist:1#/$defs/sieve"
+          }
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:ladstack:schema:punchlist:1#/$defs/domain"
+          }
+        },
+        "readFirst": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:ladstack:schema:punchlist:1#/$defs/source"
+          }
+        },
+        "expected": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/defect"
+          }
+        }
+      }
+    },
+    "defect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "places",
+        "severity",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "places": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/place"
+          },
+          "description": "Where the defect is at the case's to commit. A finding matches the defect when it names one of these places."
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The file, from the repository root."
+        },
+        "lines": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The first and the last line. A finding matches when it names the file and a line within three lines of this range. Omit to match on the file alone."
+        }
+      }
+    }
+  }
+}

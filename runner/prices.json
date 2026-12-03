@@ -1,0 +1,33 @@
+{
+  "about": "List prices in US dollars per million tokens, on each vendor's standard tier, at the rates for a request of normal length. A request with a long context costs more: OpenAI doubles the input rates and adds half to the output rate above 272K input tokens. The scorecard uses these prices only for a turn whose runtime reports tokens and no cost, and marks the result as an estimate. A period applies from its date, or from any date when from is null.",
+  "checked": "2026-11-21",
+  "models": {
+    "gpt-6-astra": {
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "periods": [{ "from": null, "input": 10, "cachedInput": 1, "output": 50 }]
+    },
+    "gpt-6.2-astra": {
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "periods": [{ "from": null, "input": 8, "cachedInput": 0.4, "output": 40 }]
+    },
+    "gpt-6.2-sol": {
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "periods": [{ "from": null, "input": 2, "cachedInput": 0.1, "output": 10 }]
+    },
+    "gemini-4-hydrogen": {
+      "source": "https://aistudio.google.com/docs/pricing",
+      "periods": [{ "from": null, "input": 1.5, "cachedInput": 0.075, "output": 7.5 }]
+    },
+    "gemini-4-neon": {
+      "source": "https://aistudio.google.com/docs/pricing",
+      "periods": [{ "from": null, "input": 3, "cachedInput": 0.15, "output": 15 }]
+    },
+    "gemini-4-carbon": {
+      "source": "https://aistudio.google.com/docs/pricing",
+      "periods": [
+        { "from": null, "input": 2, "cachedInput": 0.1, "output": 10 },
+        { "from": "2026-12-01", "input": 4, "cachedInput": 0.2, "output": 20 }
+      ]
+    }
+  }
+}

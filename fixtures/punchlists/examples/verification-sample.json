@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "catalog-verification",
+  "kind": "feature",
+  "title": "Catalog verification",
+  "goal": "Verify every inherited checkout invariant holds for seasonal catalog passes.",
+  "why": "The seasonal pass spec is an inheritance spec. Every shared catalog rule must remain intact.",
+  "authority": [
+    {
+      "path": "docs/specs/catalog-passes.md",
+      "governs": "seasonal catalog pass rules"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "verify-passes",
+      "title": "Verify pass invariants",
+      "mode": "FEATURE_HARDENING",
+      "goal": "All pass enrollment paths uphold the catalog invariants.",
+      "allowed": "code",
+      "steps": [
+        "Add end-to-end tests covering pass purchase, cancellation, and renewal."
+      ],
+      "outcomes": [
+        "Every inherited invariant has an automated test."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review pass verification",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "Confirm no catalog regression remains.",
+      "allowed": "code",
+      "steps": [
+        "Review the added verification tests and fix any confirmed gap."
+      ],
+      "outcomes": [
+        "All confirmed gaps are resolved."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "done": [
+    "All pass verification tests pass."
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:punchlist:2",
+  "title": "LAD Stack punch list (v2)",
+  "description": "Version 2 punch list extending v1 with closed task-level obligations for structural, behavioral, and judgment tracking.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "kind", "title", "goal", "authority", "tasks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 2 },
+    "id": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/branchDescription" },
+    "kind": { "enum": ["feature", "bugfix", "hotfix", "chore"] },
+    "after": { "enum": ["merge", "pause", "hold"], "default": "merge" },
+    "followUp": { "type": "boolean" },
+    "title": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+    "goal": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+    "why": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+    "authority": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/authoritySource" }
+    },
+    "dependsOn": {
+      "type": "array",
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/punchListDependency" }
+    },
+    "currentState": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+    "readFirst": {
+      "type": "array",
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/source" }
+    },
+    "deliverables": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+    "artifacts": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+    "guardrails": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/package" }
+    },
+    "requirements": {
+      "type": "array",
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/requirement" }
+    },
+    "decisions": {
+      "type": "array",
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/decision" }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/openQuestion" }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/profile" },
+        "effort": { "$ref": "#/$defs/effortV2" },
+        "subagents": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/subagents" },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/command" }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/taskV2" }
+    },
+    "blindspots": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+    "verification": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+    "done": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" }
+    },
+    "notRequired": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "kind": { "const": "hotfix" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": { "after": { "const": "hold" } }
+      }
+    }
+  ],
+  "$defs": {
+    "effortV2": {
+      "enum": ["low", "medium", "high", "xhigh", "max", "fixed"]
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sourcePointer", "claim", "kind", "checkIds"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._:-]{0,95}$"
+        },
+        "sourcePointer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "\\S"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": ["behavior", "structure", "judgment"]
+        },
+        "checkIds": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._:-]{0,95}$"
+          }
+        }
+      }
+    },
+    "taskV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "mode", "allowed", "steps", "outcomes"],
+      "if": { "properties": { "mode": { "const": "AUDIT" } } },
+      "then": { "properties": { "sieves": { "type": "array", "maxItems": 1 } } },
+      "properties": {
+        "id": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/taskId" },
+        "title": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+        "mode": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/mode" },
+        "lenses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/lens" }
+        },
+        "sieves": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/sieve" }
+        },
+        "domains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/domain" }
+        },
+        "profile": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/profile" },
+        "effort": { "$ref": "#/$defs/effortV2" },
+        "subagents": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/subagents" },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/taskId" }
+        },
+        "goal": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+        "context": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+        "readFirst": {
+          "type": "array",
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/source" }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/assumption" }
+        },
+        "allowed": { "enum": ["read-only", "planning", "tests", "code"] },
+        "askBefore": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+        "inScope": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+        "outOfScope": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+        "frozen": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+        "unfreeze": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" },
+        "blastRadius": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" },
+        "covers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/itemId" }
+        },
+        "obligations": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/obligation" }
+        },
+        "proveFirst": { "type": "boolean" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/point" }
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/text" }
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/command" }
+        },
+        "stopIf": { "$ref": "urn:ladstack:schema:punchlist:1#/$defs/textList" }
+      }
+    }
+  }
+}

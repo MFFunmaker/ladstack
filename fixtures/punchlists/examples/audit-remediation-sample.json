@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "audit-remediation-sample",
+  "kind": "bugfix",
+  "title": "Audit remediation sample",
+  "goal": "Resolve every confirmed privacy and replay finding from the quarterly audit.",
+  "authority": [
+    {
+      "path": "docs/specs/snapshots.md",
+      "governs": "snapshot lifecycle and replay safety"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "F-5",
+      "severity": "medium",
+      "status": "covered",
+      "summary": "Superseded and abandoned datasets retain PII indefinitely."
+    },
+    {
+      "id": "F-11",
+      "status": "rejected",
+      "summary": "Hypothesis: inline duplicate-ID correction could skip audit logs.",
+      "reason": "Disproven during triage; existing unique index prevents duplicate inserts."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D3",
+      "title": "Snapshot retention policy",
+      "decision": "Apply the default retention policy to superseded snapshots.",
+      "basis": "default",
+      "date": "2026-08-04",
+      "details": [
+        {
+          "text": "Retention:",
+          "items": [
+            "superseded published datasets are retired after a 24-hour reader-safe grace period;"
+          ]
+        }
+      ],
+      "rationale": "snapshot_audit_changes remains an immutable change log after payload retirement."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "dataset-lifecycle",
+      "title": "Retire superseded datasets and harden replay",
+      "mode": "BUG_FIX",
+      "goal": "Superseded datasets are purged after the grace window and token replay is rejected.",
+      "allowed": "code",
+      "covers": ["F-5"],
+      "steps": [
+        {
+          "text": "Add unit and PostgreSQL feature tests for:",
+          "items": [
+            "consumed replay;",
+            "grace-token replay after the grant is later removed;"
+          ]
+        },
+        "Purge expired superseded datasets in the nightly retention command."
+      ],
+      "outcomes": [
+        "Superseded datasets purge after 24 hours and replayed tokens fail cleanly."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review remediation fixes",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "Confirm every remediated finding holds on sibling paths.",
+      "allowed": "code",
+      "steps": [
+        "Verify the retention purge and replay tests cover every entry point."
+      ],
+      "outcomes": [
+        "All confirmed gaps are resolved."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "done": [
+    "Every High finding is fixed and proven.",
+    "Every Medium finding is fixed and covered by a regression test."
+  ]
+}

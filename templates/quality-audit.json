@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "quality-audit",
+  "kind": "chore",
+  "title": "Quality audit after a LAD Stack queue",
+  "goal": "An audit report in docs/audits grades the code across Architecture and DDD, Workflow correctness, Security, and Test proof",
+  "why": "lad report counts what the runner saw. This audit judges what it couldn't: whether the code is right. Rerun it after each real queue, with a profile from a vendor that didn't build the code, and compare the grades and the findings by severity. Copy this file and give each copy its own id, since every punch list needs a new branch.",
+  "authority": [
+    {
+      "path": "LARAVEL_DDD_ARCHITECTURE.md",
+      "governs": "layering, DDD, transactions, and the architecture tests"
+    },
+    {
+      "path": "CONTEXT_MAP.md",
+      "governs": "the bounded contexts and their published contracts"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "audit",
+      "title": "Audit and grade the code",
+      "mode": "AUDIT",
+      "lenses": ["ARCHITECTURE", "DDD", "EXECUTION_PATH", "SECURITY", "TEST_PROOF"],
+      "profile": "openai-gpt-6-astra",
+      "goal": "docs/audits holds a report with four grades, each backed by its findings.",
+      "context": "Grade each area from A to F (with + and -) against concrete evidence. Calibration anchors: B- Architecture and DDD means no forbidden imports, yet business rules sit in large use cases instead of domain objects, rules are duplicated across callers, Application formats presentation data, or UI components escape static analysis. B+ Workflow correctness means state transitions, lock ordering, and time-zone handling are sound overall, but a form or handler can still save a partial update or overwrite a newer edit. B+ Security means authorization is enforced at route, entrypoint, and domain boundaries with no direct-object ID leak, yet operational safeguards (such as demo/seeder guards, trusted-proxy rate limits, or staging auth policies) have gaps. A- Test proof means most tests assert exact spec outcomes rather than implementation trivia, with minor gaps in database-parity or CI coverage. A grade is a judgment; the findings are its evidence.",
+      "allowed": "planning",
+      "inScope": ["docs/audits/"],
+      "steps": [
+        "Audit the bounded contexts under app/Domain, app/Application, and app/Infrastructure, the entrypoints that reach them, and their tests. Run the done gate and record its result, and change no code.",
+        "Grade four areas from A to F, with + and -: Architecture and DDD (the ARCHITECTURE and DDD lenses), Workflow correctness (EXECUTION_PATH), Security (SECURITY), and Test proof (TEST_PROOF). Give each grade a one-sentence reason that cites its findings.",
+        "Write docs/audits/<the punch list's id>.md: the grade table, then the findings by severity in the AUDIT playbook's format, then clean and unreviewed areas.",
+        "List every finding in the result's findings, with fixed false."
+      ],
+      "outcomes": [
+        "The report grades all four areas, each grade cites its findings, and the result's findings list every finding."
+      ],
+      "checks": ["ls docs/audits/*.md"]
+    }
+  ]
+}

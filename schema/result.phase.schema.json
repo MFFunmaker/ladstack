@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:result-phase:1",
+  "title": "LAD Stack phase-projected task reply",
+  "description": "Closed wire definitions for phase-projected agent replies (Wave 1 PL-1 R-2). phaseWire(contract) projects only the fields applicable to the current phase.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reply"],
+  "properties": {
+    "reply": {
+      "anyOf": [
+        { "$ref": "#/$defs/doneReply" },
+        { "$ref": "#/$defs/locateReply" },
+        { "$ref": "#/$defs/predictReply" },
+        { "$ref": "#/$defs/diagnoseReply" },
+        { "$ref": "#/$defs/askReply" },
+        { "$ref": "#/$defs/blockedReply" }
+      ]
+    }
+  },
+  "$defs": {
+    "nonBlankText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "\\S"
+    },
+    "questionSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionIndex", "findingRefs"],
+      "properties": {
+        "questionIndex": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "findingRefs": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        }
+      }
+    },
+    "locateReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbolRefs", "missingContext"],
+      "properties": {
+        "symbolRefs": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        },
+        "missingContext": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        }
+      }
+    },
+    "predictReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["predictions"],
+      "properties": {
+        "predictions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["caseId", "expected"],
+            "properties": {
+              "caseId": { "$ref": "#/$defs/nonBlankText" },
+              "expected": { "$ref": "#/$defs/nonBlankText" }
+            }
+          }
+        }
+      }
+    },
+    "diagnoseReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["causeA", "causeB", "probeId", "predictionA", "predictionB"],
+      "properties": {
+        "causeA": { "$ref": "#/$defs/nonBlankText" },
+        "causeB": { "$ref": "#/$defs/nonBlankText" },
+        "probeId": { "$ref": "#/$defs/nonBlankText" },
+        "predictionA": { "$ref": "#/$defs/nonBlankText" },
+        "predictionB": { "$ref": "#/$defs/nonBlankText" }
+      }
+    },
+    "doneReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "summary"],
+      "properties": {
+        "status": { "type": "string", "enum": ["done"] },
+        "summary": { "type": "string" },
+        "guidanceUsed": { "$ref": "urn:ladstack:schema:result:1#/properties/guidanceUsed" },
+        "steps": { "$ref": "urn:ladstack:schema:result:1#/properties/steps" },
+        "findings": { "$ref": "urn:ladstack:schema:result:1#/properties/findings" },
+        "formalFindings": {
+          "type": "array",
+          "items": { "$ref": "urn:ladstack:schema:finding:1" }
+        },
+        "dependenciesAdded": { "$ref": "urn:ladstack:schema:result:1#/properties/dependenciesAdded" },
+        "noChange": { "$ref": "urn:ladstack:schema:result:1#/properties/noChange" },
+        "decisions": { "$ref": "urn:ladstack:schema:result:1#/properties/decisions" },
+        "domainChecks": { "$ref": "urn:ladstack:schema:result:1#/properties/domainChecks" },
+        "noteReview": { "$ref": "urn:ladstack:schema:result:1#/properties/noteReview" },
+        "findingReview": { "$ref": "urn:ladstack:schema:result:1#/properties/findingReview" },
+        "coverage": { "$ref": "urn:ladstack:schema:result:1#/properties/coverage" },
+        "brief": { "$ref": "urn:ladstack:schema:result:1#/properties/brief" },
+        "story": { "$ref": "urn:ladstack:schema:result:1#/properties/story" },
+        "requirementReview": { "$ref": "urn:ladstack:schema:result:1#/properties/requirementReview" },
+        "walk": { "$ref": "urn:ladstack:schema:result:1#/properties/walk" }
+      }
+    },
+    "askReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "summary", "questions"],
+      "properties": {
+        "status": { "type": "string", "enum": ["needs_input"] },
+        "summary": { "type": "string" },
+        "questions": { "$ref": "urn:ladstack:schema:result:1#/properties/questions" },
+        "subjects": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/questionSubject" }
+        }
+      }
+    },
+    "blockedReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "summary"],
+      "properties": {
+        "status": { "type": "string", "enum": ["blocked"] },
+        "summary": { "type": "string" }
+      }
+    }
+  }
+}

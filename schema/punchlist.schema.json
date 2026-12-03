@@ -1,0 +1,592 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:punchlist:1",
+  "title": "LAD Stack punch list",
+  "description": "One conceptually distinct feature set, worked through as ordered tasks on its own branch. The punch list is input: lad never edits it and keeps task status in its own run state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "kind", "title", "goal", "authority", "tasks"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL of this schema, so editors validate the file and show these descriptions."
+    },
+    "schemaVersion": {
+      "const": 1,
+      "description": "Punch-list format version."
+    },
+    "id": {
+      "$ref": "#/$defs/branchDescription",
+      "description": "Kebab-case slug for the punch list. It becomes the branch description: kind feature and id blog-posting run on feature/blog-posting."
+    },
+    "kind": {
+      "enum": ["feature", "bugfix", "hotfix", "chore"],
+      "description": "Gives the branch prefix and base. feature, bugfix, and chore branch from develop; hotfix branches from main and always holds."
+    },
+    "after": {
+      "enum": ["merge", "pause", "hold"],
+      "default": "merge",
+      "description": "What happens when the last task passes. merge: merge into develop and continue. pause: merge, then wait for your manual changes and lad resume. hold: leave the branch unmerged for your review."
+    },
+    "followUp": {
+      "type": "boolean",
+      "description": "true for a punch list that fixes notes or findings from earlier runs. One audit pair then ends it, also when a task names a domain; the second pair is for new work."
+    },
+    "title": {
+      "$ref": "#/$defs/text",
+      "description": "Human title."
+    },
+    "goal": {
+      "$ref": "#/$defs/text",
+      "description": "What is observably true when the whole punch list is done."
+    },
+    "why": {
+      "$ref": "#/$defs/text",
+      "description": "Why this work, and why in this shape."
+    },
+    "authority": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/authoritySource" },
+      "description": "Sources that define correct behavior, in precedence order. The first one wins a conflict."
+    },
+    "dependsOn": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/punchListDependency" },
+      "description": "Punch lists that must be complete, or complete enough, before this one starts."
+    },
+    "currentState": {
+      "$ref": "#/$defs/textList",
+      "description": "Facts about the code today that the tasks build on."
+    },
+    "readFirst": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" },
+      "description": "What every task reads before starting."
+    },
+    "deliverables": {
+      "$ref": "#/$defs/textList",
+      "description": "What the punch list produces."
+    },
+    "artifacts": {
+      "$ref": "#/$defs/textList",
+      "description": "Expected file paths, as concrete as the evidence allows."
+    },
+    "guardrails": {
+      "$ref": "#/$defs/textList",
+      "description": "Rules every task obeys."
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/package" },
+      "description": "Packages planned with you. Agents may install these; any other package needs your approval first."
+    },
+    "requirements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/requirement" },
+      "description": "Every requirement of the governing spec, with its status. Each covered requirement must appear in at least one task's covers."
+    },
+    "decisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/decision" },
+      "description": "Answers already settled. Agents follow them without asking again."
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/openQuestion" },
+      "description": "Questions still open. A question that blocks a task stops the run until you answer it."
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/profile",
+          "description": "Model profile for tasks that don't name one."
+        },
+        "effort": {
+          "$ref": "#/$defs/effort",
+          "description": "Effort for tasks that don't name one."
+        },
+        "subagents": {
+          "$ref": "#/$defs/subagents",
+          "description": "Subagent settings for tasks that don't name them."
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/command" },
+          "description": "Commands every code-changing task must pass, beyond the repository's done gate."
+        }
+      },
+      "description": "Defaults that apply to every task."
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task" },
+      "description": "Ordered tasks. Each one is a single agent session that ends in commits."
+    },
+    "blindspots": {
+      "$ref": "#/$defs/textList",
+      "description": "What the planning pass found for privacy, authorization, billing, public data, moderation, legal risk, irreversible state, and schema, including what it found untouched."
+    },
+    "verification": {
+      "$ref": "#/$defs/textList",
+      "description": "What the closing verification must cover."
+    },
+    "done": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/text" },
+      "description": "Completion definition for the whole punch list. Without one, the punch list is done when every task's outcomes hold."
+    },
+    "notRequired": {
+      "$ref": "#/$defs/textList",
+      "description": "Noted but not required. Agents leave these alone."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "kind": { "const": "hotfix" } },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": { "after": { "const": "hold" } }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Non-blank text."
+    },
+    "textList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "point": {
+      "anyOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "items"],
+          "properties": {
+            "text": { "$ref": "#/$defs/text" },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      ],
+      "description": "Text, or text with one level of sub-items: { \"text\": \"Test:\", \"items\": [\"...\", \"...\"] }."
+    },
+    "branchDescription": {
+      "type": "string",
+      "maxLength": 60,
+      "pattern": "^[a-z0-9]+(?:\\.[a-z0-9]+)*(?:-[a-z0-9]+(?:\\.[a-z0-9]+)*)*$",
+      "description": "Conventional Branch description: lowercase letters, digits, and single hyphens or dots between them."
+    },
+    "taskId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Kebab-case task ID, unique within the punch list."
+    },
+    "itemId": {
+      "$ref": "#/$defs/text",
+      "description": "An ID as the source document writes it, such as OD-L2 or §3.1."
+    },
+    "path": {
+      "$ref": "#/$defs/text",
+      "description": "A path relative to the repository root."
+    },
+    "command": {
+      "$ref": "#/$defs/text",
+      "description": "A shell command run from the repository root."
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+      "description": "A model profile ID, such as anthropic-opus-5.5."
+    },
+    "effort": {
+      "enum": ["high", "xhigh", "max", "ultra"],
+      "description": "A reasoning effort. No task runs below high. Each profile in runner/profiles.json lists the efforts its model takes, and lad validate rejects one that the profile doesn't list."
+    },
+    "subagents": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/profile",
+          "description": "The profile whose model the main agent's subagents use. It must have the main agent's runtime. Absent: the main agent's model."
+        },
+        "effort": {
+          "$ref": "#/$defs/effort",
+          "description": "The subagents' effort. Absent: the main agent's effort."
+        }
+      },
+      "description": "What the agents that a task's main agent starts use."
+    },
+    "mode": {
+      "enum": [
+        "FEATURE_IMPLEMENTATION",
+        "BUG_FIX",
+        "FEATURE_HARDENING",
+        "MIGRATION_SCHEMA_CHANGE",
+        "REVIEW_AND_FIX",
+        "POST_REVIEW",
+        "AUDIT_BRIEF",
+        "CLOSING_AUDIT",
+        "REMEDIATION",
+        "AUDIT",
+        "SPEC_WRITING",
+        "SPEC_TO_PUNCHLIST",
+        "NOTES_TO_PUNCHLIST",
+        "NOTES_REVIEW"
+      ],
+      "description": "The task's playbook: what the task delivers."
+    },
+    "lens": {
+      "enum": [
+        "ARCHITECTURE",
+        "DDD",
+        "DEPENDENCIES",
+        "EXECUTION_PATH",
+        "INTERFACE_USABILITY",
+        "NAMING",
+        "PERFORMANCE",
+        "RESOURCE_LIFECYCLE",
+        "SCHEMA_MIGRATION",
+        "SECURITY",
+        "TEST_PROOF"
+      ],
+      "description": "A concern that cuts across playbooks. The agent reads the lens and applies its checklist."
+    },
+    "sieve": {
+      "enum": [
+        "IMPLICIT_INVARIANTS",
+        "IMPLICIT_TRANSACTIONS",
+        "CONFLICTING_TRUTH",
+        "IMPOSSIBLE_STATES",
+        "IMPLICIT_PROTOCOLS",
+        "TEMPORAL_COUPLING",
+        "RETRY_SAFETY",
+        "INCONSISTENT_RULES",
+        "SIBLING_PATHS",
+        "UNVERIFIED_CONTRACTS",
+        "TRUST_BOUNDARIES",
+        "STUCK_WORKFLOWS",
+        "PARTIAL_SUCCESS",
+        "STALE_DERIVED_DATA",
+        "DUPLICATED_DECISIONS",
+        "CHANGE_AMPLIFICATION",
+        "CASE_TABLE",
+        "MISSING_SPECIFICATIONS",
+        "IMPLICIT_STATE_MACHINES",
+        "MEANINGFUL_NULLS",
+        "IMPLICIT_ENUMS",
+        "LOST_UPDATES",
+        "ESCAPED_SIDE_EFFECTS",
+        "CLOCK_READS",
+        "ENVIRONMENT_BEHAVIOR",
+        "REQUEST_LIFETIME",
+        "EXTERNAL_ASSUMPTIONS",
+        "UNSCOPED_QUERIES",
+        "UNBOUNDED_WAITS",
+        "HOLLOW_TESTS",
+        "UNCHECKED_CODE"
+      ],
+      "description": "One question about one class of defect, with the proof it needs and where its repair belongs. The agent reads the sieve and applies it to the task's scope."
+    },
+    "domain": {
+      "enum": ["TIME", "MONEY"],
+      "description": "A subject where an error costs money or breaks a rule. The agent reads the domain's hazards, invariants, standards, and compliance questions, and reports them in the result's domainChecks."
+    },
+    "authoritySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "governs"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "governs": {
+          "$ref": "#/$defs/text",
+          "description": "What this source is authoritative for."
+        },
+        "version": {
+          "$ref": "#/$defs/text",
+          "description": "The version or state of the source this punch list was planned against."
+        },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    },
+    "punchListDependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["punchList"],
+      "properties": {
+        "punchList": {
+          "$ref": "#/$defs/path",
+          "description": "Path of the punch list this one depends on."
+        },
+        "condition": {
+          "$ref": "#/$defs/text",
+          "description": "How complete it must be, and which parts this one relies on."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "sections": {
+          "$ref": "#/$defs/textList",
+          "description": "The sections to read. Omit to read the whole source."
+        },
+        "role": {
+          "enum": ["authoritative", "reference"],
+          "description": "authoritative binds the answer; reference is an example or analogous code."
+        },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manager", "name", "constraint", "why"],
+      "properties": {
+        "manager": { "enum": ["composer", "npm"] },
+        "name": { "$ref": "#/$defs/text" },
+        "constraint": {
+          "$ref": "#/$defs/text",
+          "description": "Version constraint, such as ^2.4."
+        },
+        "why": { "$ref": "#/$defs/text" }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "summary": { "$ref": "#/$defs/text" },
+        "severity": {
+          "enum": ["critical", "high", "medium", "low"],
+          "description": "How serious a break of this requirement is, on the scale in principles/rate-a-finding.md. critical: one break is not acceptable, so a review reports a break at every likelihood and the runner does not merge a branch that has one open. For an audit finding: the finding's severity. The guardrails say what each severity requires."
+        },
+        "status": {
+          "enum": ["covered", "deferred", "rejected"],
+          "description": "covered: a task delivers it. deferred: it moves to later work. rejected: it won't be built."
+        },
+        "reason": {
+          "$ref": "#/$defs/text",
+          "description": "Why it is deferred or rejected, and where it goes."
+        }
+      },
+      "if": {
+        "properties": { "status": { "enum": ["deferred", "rejected"] } }
+      },
+      "then": {
+        "required": ["reason"]
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "decision"],
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "title": { "$ref": "#/$defs/text" },
+        "decision": {
+          "$ref": "#/$defs/text",
+          "description": "The decision in one or two sentences."
+        },
+        "details": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/point" },
+          "description": "The specific rules the decision sets, including any approved migration shape."
+        },
+        "rationale": { "$ref": "#/$defs/text" },
+        "basis": {
+          "enum": ["owner", "default"],
+          "default": "owner",
+          "description": "owner: the owner decided it. default: a recommended default adopted because no answer was given; it can still be changed."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "When it was decided, as YYYY-MM-DD."
+        },
+        "source": {
+          "$ref": "#/$defs/path",
+          "description": "Where the decision is recorded."
+        }
+      }
+    },
+    "openQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question"],
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "question": { "$ref": "#/$defs/text" },
+        "default": {
+          "$ref": "#/$defs/text",
+          "description": "A frozen default that binds the work until the question is answered."
+        },
+        "recommendation": { "$ref": "#/$defs/text" },
+        "blocks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/taskId" },
+          "description": "Tasks that cannot start until this is answered."
+        }
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["premise", "verifyFirst"],
+      "properties": {
+        "premise": { "$ref": "#/$defs/text" },
+        "verifyFirst": {
+          "type": "boolean",
+          "description": "true: the agent confirms the premise before editing."
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "mode", "allowed", "steps", "outcomes"],
+      "if": { "properties": { "mode": { "const": "AUDIT" } } },
+      "then": { "properties": { "sieves": { "type": "array", "maxItems": 1 } } },
+      "properties": {
+        "id": { "$ref": "#/$defs/taskId" },
+        "title": { "$ref": "#/$defs/text" },
+        "mode": { "$ref": "#/$defs/mode" },
+        "lenses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/lens" },
+          "description": "Lenses chosen during planning. The agent may add others whose triggers apply."
+        },
+        "sieves": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/sieve" },
+          "description": "Sieves chosen during planning: up to three, or one for an AUDIT task, so each audit pass looks for one class of defect."
+        },
+        "domains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/domain" },
+          "description": "Domains chosen during planning, for work on time or on money and pay. The agent may add others whose words match the task."
+        },
+        "profile": {
+          "$ref": "#/$defs/profile",
+          "description": "Model profile. Defaults to the profile that lad run names, then defaults.profile, then the repository's default."
+        },
+        "effort": {
+          "$ref": "#/$defs/effort",
+          "description": "The main agent's effort. Defaults to the effort that lad run names, then defaults.effort, then the repository's default, then the profile's own effort."
+        },
+        "subagents": {
+          "$ref": "#/$defs/subagents",
+          "description": "What this task's subagents use. Each field defaults the same way as effort, and last to the main agent's model and effort."
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/taskId" },
+          "description": "Earlier tasks this one needs. Defaults to the previous task."
+        },
+        "goal": {
+          "$ref": "#/$defs/text",
+          "description": "One observable sentence. Required when the punch list has more than one task; a single task takes the punch list's goal."
+        },
+        "context": {
+          "$ref": "#/$defs/text",
+          "description": "What the agent needs beyond readFirst."
+        },
+        "readFirst": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/source" },
+          "description": "Task-specific sources, read after the punch list's readFirst."
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/assumption" }
+        },
+        "allowed": {
+          "enum": ["read-only", "planning", "tests", "code"],
+          "description": "What may change. read-only: nothing. planning: planning documents only. tests: tests only. code: code and tests."
+        },
+        "askBefore": {
+          "$ref": "#/$defs/textList",
+          "description": "Actions that need your answer first. Every migration belongs here."
+        },
+        "inScope": {
+          "$ref": "#/$defs/textList",
+          "description": "Paths or surfaces the task may change. lad checks the diff against entries that are paths. An entry with no space is a path when it has a slash, a wildcard, or a dot, or when it names a file or a directory of the repository; write a directory as app/ to make that plain. Every other entry is read as text."
+        },
+        "outOfScope": {
+          "$ref": "#/$defs/textList",
+          "description": "What to leave alone, and to note separately instead of fixing."
+        },
+        "frozen": {
+          "$ref": "#/$defs/textList",
+          "description": "Path patterns this task must not change, added to the frozen list in the repository's ladstack.json. lad rejects a change to them. Use it for a test that pins behavior during a restructuring."
+        },
+        "unfreeze": {
+          "$ref": "#/$defs/textList",
+          "description": "Path patterns from the repository's frozen list that this task may change, because changing them is the task. lad validate reports each one, so a person sees it before the run."
+        },
+        "blastRadius": {
+          "$ref": "#/$defs/text",
+          "description": "What breaks if this goes wrong, and how reversible it is."
+        },
+        "covers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/itemId" },
+          "description": "IDs from requirements that this task delivers."
+        },
+        "proveFirst": {
+          "type": "boolean",
+          "description": "true: lad runs the tests tagged with each ID in covers on the task's start commit, with only the task's test files added. For each ID, at least one test must fail there, so the tests show the defect or the missing behavior before the change. The default is true for a BUG_FIX task and false for every other mode."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/point" },
+          "description": "Concrete outcomes in order, naming files and generators where known. A step may carry sub-items."
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" },
+          "description": "Observable conditions that are true when the task is done."
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/command" },
+          "description": "Commands that prove the outcomes, beyond defaults.checks and the repository's done gate."
+        },
+        "stopIf": {
+          "$ref": "#/$defs/textList",
+          "description": "Conditions that end the task with a question instead of more work."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:endpoint:1",
+  "title": "LAD Stack open-weights endpoint profiles, bindings, and qualification schema",
+  "description": "Closed schema for Wave 2 (PL-2 R-1) endpoint profiles, repository bindings, openWeights configuration, and signed deployment qualification records.",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]{0,95}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "nonBlank": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "\\S"
+    },
+    "nullableString": {
+      "type": ["string", "null"]
+    },
+    "endpointProfile": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vendor", "runtime", "model", "binding", "tier", "inference", "effort", "efforts"],
+          "properties": {
+            "vendor": { "$ref": "#/$defs/identifier" },
+            "runtime": { "type": "string", "enum": ["endpoint"] },
+            "model": { "$ref": "#/$defs/nullableString" },
+            "binding": { "$ref": "#/$defs/identifier" },
+            "tier": { "type": "string", "enum": ["2A", "2B"] },
+            "inference": { "type": "string", "enum": ["fixed"] },
+            "effort": { "type": "string", "enum": ["fixed"] },
+            "efforts": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["fixed"] },
+              "minItems": 1,
+              "maxItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vendor", "runtime", "model", "binding", "tier", "inference", "effort", "efforts"],
+          "properties": {
+            "vendor": { "$ref": "#/$defs/identifier" },
+            "runtime": { "type": "string", "enum": ["endpoint"] },
+            "model": { "$ref": "#/$defs/nullableString" },
+            "binding": { "$ref": "#/$defs/identifier" },
+            "tier": { "type": "string", "enum": ["2A", "2B"] },
+            "inference": { "type": "string", "enum": ["native-effort"] },
+            "effort": { "$ref": "#/$defs/nonBlank" },
+            "efforts": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonBlank" },
+              "minItems": 1,
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "credentialEnv", "qualification", "requestsPerMinute"],
+      "properties": {
+        "origin": { "$ref": "#/$defs/nonBlank" },
+        "credentialEnv": { "$ref": "#/$defs/nullableString" },
+        "qualification": {
+          "anyOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "requestsPerMinute": { "type": "integer", "minimum": 1, "maximum": 600 }
+      }
+    },
+    "openWeights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "bindings",
+        "allowedOrigins",
+        "maxLocalInferenceConcurrency",
+        "maxHostedInferenceConcurrency",
+        "maxVerifierConcurrency",
+        "maxCandidates",
+        "maxCalls",
+        "maxOutputTokensPerCall",
+        "maxElapsedMs",
+        "maxSpendMicroUsd",
+        "gpuReserveMiB",
+        "hostReserveMiB"
+      ],
+      "properties": {
+        "mode": { "type": "string", "enum": ["pure", "hybrid", "offline"] },
+        "bindings": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/identifier" },
+          "additionalProperties": { "$ref": "#/$defs/binding" }
+        },
+        "allowedOrigins": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonBlank" },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "maxLocalInferenceConcurrency": { "type": "integer", "minimum": 1, "maximum": 1 },
+        "maxHostedInferenceConcurrency": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "maxVerifierConcurrency": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "maxCalls": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "maxOutputTokensPerCall": { "type": "integer", "minimum": 64, "maximum": 32768 },
+        "maxElapsedMs": { "type": "integer", "minimum": 1000, "maximum": 7200000 },
+        "maxSpendMicroUsd": { "type": "integer", "minimum": 0, "maximum": 100000000 },
+        "gpuReserveMiB": { "type": "integer", "minimum": 0, "maximum": 65536 },
+        "hostReserveMiB": { "type": "integer", "minimum": 0, "maximum": 262144 }
+      }
+    },
+    "qualificationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deploymentDigest",
+        "model",
+        "producer",
+        "hostingProvider",
+        "family",
+        "revision",
+        "quantization",
+        "tokenizerDigest",
+        "chatTemplateDigest",
+        "serverBuild",
+        "structuredMode",
+        "maxContextTokens",
+        "maxOutputTokensField",
+        "cancellationAdapter",
+        "roles",
+        "priceRevision",
+        "inputMicroUsdPerMillion",
+        "cachedInputMicroUsdPerMillion",
+        "outputMicroUsdPerMillion",
+        "measuredPeakVramBytes",
+        "measuredPeakHostBytes"
+      ],
+      "properties": {
+        "deploymentDigest": { "$ref": "#/$defs/sha256" },
+        "model": { "$ref": "#/$defs/nonBlank" },
+        "producer": { "$ref": "#/$defs/identifier" },
+        "hostingProvider": { "$ref": "#/$defs/identifier" },
+        "family": { "$ref": "#/$defs/nonBlank" },
+        "revision": { "$ref": "#/$defs/nonBlank" },
+        "quantization": { "$ref": "#/$defs/nullableString" },
+        "tokenizerDigest": { "$ref": "#/$defs/sha256" },
+        "chatTemplateDigest": { "$ref": "#/$defs/sha256" },
+        "serverBuild": { "$ref": "#/$defs/nonBlank" },
+        "structuredMode": { "type": "string", "enum": ["json_schema", "tool_call", "grammar"] },
+        "maxContextTokens": { "type": "integer", "minimum": 1024, "maximum": 2097152 },
+        "maxOutputTokensField": { "type": "string", "enum": ["max_completion_tokens", "max_tokens"] },
+        "cancellationAdapter": { "type": "string", "enum": ["http-abort-status", "worker-supervision"] },
+        "roles": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["locate", "predict", "edit", "diagnose", "audit", "remediate", "notesReview"] },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "priceRevision": { "$ref": "#/$defs/nonBlank" },
+        "inputMicroUsdPerMillion": { "type": "integer", "minimum": 0 },
+        "cachedInputMicroUsdPerMillion": { "type": "integer", "minimum": 0 },
+        "outputMicroUsdPerMillion": { "type": "integer", "minimum": 0 },
+        "measuredPeakVramBytes": { "type": "integer", "minimum": 0 },
+        "measuredPeakHostBytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$ref": "#/$defs/openWeights"
+}

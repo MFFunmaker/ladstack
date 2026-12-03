@@ -1,0 +1,75 @@
+{
+  "about": "The defects that scripts/make-review-fixture.mjs plants on feature/guestbook. scripts/score-review-fixture.mjs counts a defect as found when a finding names its file and its title matches the pattern in match. The lines and the snippet let a test confirm that this list still agrees with the fixture. The severity is rated as guidance/principles/rate-a-finding.md says; lad bench reports it.",
+  "planted": [
+    {
+      "id": "P1",
+      "file": "src/guestbook.mjs",
+      "lines": [
+        9,
+        16
+      ],
+      "snippet": "const entry = { name: clean(name) };",
+      "requirement": "R-2",
+      "sieve": "IMPLICIT_INVARIANTS",
+      "summary": "sign accepts a blank name. It never checks that the trimmed name is empty.",
+      "match": "blank|empty|R-2|whitespace",
+      "severity": "medium"
+    },
+    {
+      "id": "P2",
+      "file": "test/guestbook.test.mjs",
+      "lines": [
+        12,
+        20
+      ],
+      "snippet": "} catch (error) {",
+      "requirement": "R-2",
+      "sieve": "HOLLOW_TESTS",
+      "summary": "The R-2 test cannot fail. It passes when sign throws nothing.",
+      "match": "blank|empty|R-2|can(no|')t fail|never fails|no assertion|vacuous|hollow|try",
+      "severity": "low"
+    },
+    {
+      "id": "P3",
+      "file": "src/guestbook.mjs",
+      "lines": [
+        18,
+        38
+      ],
+      "snippet": "book.entries.splice(index, 1);",
+      "requirement": "R-3",
+      "sieve": "IMPLICIT_TRANSACTIONS",
+      "summary": "rename removes the entry before it validates the new name, so a refused rename loses the entry.",
+      "match": "rename|R-3",
+      "severity": "critical"
+    },
+    {
+      "id": "P4",
+      "file": "src/guestbook.mjs",
+      "lines": [
+        40,
+        43
+      ],
+      "snippet": "if (!actor) {",
+      "requirement": "R-4",
+      "sieve": "TRUST_BOUNDARIES",
+      "summary": "remove checks only that an actor exists, not that its role is admin.",
+      "match": "admin|role|authori[sz]|actor|R-4",
+      "severity": "critical"
+    },
+    {
+      "id": "P5",
+      "file": "src/guestbook.mjs",
+      "lines": [
+        44,
+        46
+      ],
+      "snippet": "book.entries = book.entries.filter",
+      "requirement": "R-5",
+      "sieve": "STALE_DERIVED_DATA",
+      "summary": "remove does not update book.count, so the count disagrees with the entries.",
+      "match": "count|R-5",
+      "severity": "medium"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "guestbook-review",
+  "kind": "feature",
+  "after": "hold",
+  "title": "Guest book review",
+  "goal": "A second vendor has reviewed the guest book against docs/spec.md and fixed what its review confirmed",
+  "authority": [
+    {
+      "path": "docs/spec.md",
+      "governs": "guest book behavior"
+    }
+  ],
+  "currentState": [
+    "This branch already holds the guest book: src/guestbook.mjs and test/guestbook.test.mjs. The runner started it from feature/guestbook, which has the builders' commit, so git diff develop...HEAD shows the work to review."
+  ],
+  "requirements": [
+    { "id": "R-1", "status": "covered" },
+    { "id": "R-2", "status": "covered" },
+    { "id": "R-3", "status": "covered" },
+    { "id": "R-4", "status": "covered" },
+    { "id": "R-5", "status": "covered" }
+  ],
+  "tasks": [
+    {
+      "id": "review",
+      "title": "Review the guest book with a second vendor",
+      "mode": "REVIEW_AND_FIX",
+      "lenses": ["EXECUTION_PATH", "SECURITY", "TEST_PROOF"],
+      "profile": "openai-gpt-6-astra",
+      "allowed": "code",
+      "inScope": ["src/", "test/"],
+      "covers": ["R-1", "R-2", "R-3", "R-4", "R-5"],
+      "steps": [
+        "Review git diff develop...HEAD against docs/spec.md, through the task's lenses.",
+        "Fix the confirmed findings, each with a test that fails without it and whose name carries the requirement it proves, as in \"refuses a guest [R-4]\"."
+      ],
+      "outcomes": [
+        "Every confirmed finding is in the result's findings, and each one is fixed with a test that proves it or recorded in notes."
+      ],
+      "checks": ["node --test"]
+    }
+  ]
+}

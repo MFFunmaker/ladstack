@@ -1,0 +1,16 @@
+{
+  "anthropic-opus-5.5": { "vendor": "anthropic", "runtime": "claude", "model": "claude-opus-5-5", "effort": "high", "efforts": ["high", "xhigh", "max"] },
+  "anthropic-fable-5.1": { "vendor": "anthropic", "runtime": "claude", "model": "claude-fable-5-1", "effort": "high", "efforts": ["high", "xhigh", "max"] },
+  "anthropic-fable-5.2": { "vendor": "anthropic", "runtime": "claude", "model": "claude-fable-5-2", "effort": "high", "efforts": ["high", "xhigh", "max"] },
+  "openai-gpt-6-astra": { "vendor": "openai", "runtime": "codex", "model": "gpt-6-astra", "effort": "high", "efforts": ["high", "xhigh", "max", "ultra"] },
+  "openai-gpt-6.1-sol": { "vendor": "openai", "runtime": "codex", "model": null, "effort": "high", "efforts": ["high", "xhigh", "max", "ultra"] },
+  "openai-gpt-6.2-astra": { "vendor": "openai", "runtime": "codex", "model": "gpt-6.2-astra", "effort": "high", "efforts": ["high", "xhigh", "max", "ultra"] },
+  "openai-gpt-6.2-sol": { "vendor": "openai", "runtime": "codex", "model": "gpt-6.2-sol", "effort": "high", "efforts": ["high", "xhigh", "max", "ultra"] },
+  "google-gemini-4-hydrogen": { "vendor": "google", "runtime": "agy", "model": "gemini-4-hydrogen", "effort": "high", "efforts": ["high", "xhigh"] },
+  "google-gemini-4-neon": { "vendor": "google", "runtime": "agy", "model": "gemini-4-neon", "effort": "high", "efforts": ["high", "xhigh"] },
+  "google-gemini-4-carbon": { "vendor": "google", "runtime": "agy", "model": "gemini-4-carbon", "effort": "high", "efforts": ["high"] },
+  "xai-grok-4.6": { "vendor": "xai", "runtime": "grok", "model": "grok-4.6", "effort": "high", "efforts": ["high"] },
+  "xai-grok-4.7": { "vendor": "xai", "runtime": "grok", "model": null, "effort": "high", "efforts": ["high"] },
+  "gemma-local-leaf": { "vendor": "google", "runtime": "endpoint", "model": null, "effort": "fixed", "efforts": ["fixed"], "binding": "gpu", "tier": "2B", "inference": "fixed" },
+  "qwen-hosted-cluster": { "vendor": "alibaba", "runtime": "endpoint", "model": null, "effort": "fixed", "efforts": ["fixed"], "binding": "cloud", "tier": "2A", "inference": "fixed" }
+}

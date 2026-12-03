@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:result:1",
+  "title": "LAD Stack task result",
+  "description": "What an agent returns at the end of a task, through its runtime's structured output. Every field is required and arrays may be empty, so the schema stays within what Claude Code, Codex, and Grok Build all accept. lad decides completion from its own checks, not from this result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "questions", "decisions", "guidanceUsed", "steps", "findings", "domainChecks", "dependenciesAdded", "commitMessage", "commits", "noChange", "notes", "noteReview", "findingReview", "coverage", "brief", "story", "requirementReview", "walk", "handoff"],
+  "properties": {
+    "status": {
+      "enum": ["done", "needs_input", "blocked"],
+      "description": "done: the task is finished and committed. needs_input: a question only the operator can answer; questions must not be empty. blocked: the task cannot continue; summary says why."
+    },
+    "summary": {
+      "type": "string",
+      "description": "What changed and why, or why the task stopped."
+    },
+    "questions": {
+      "type": "array",
+      "description": "Questions for the operator. Required when status is needs_input; otherwise empty.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "options", "recommendation", "recommended"],
+        "properties": {
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Possible answers, when there is a small set."
+          },
+          "recommendation": {
+            "type": ["string", "null"],
+            "description": "The answer you recommend and its consequence, or null."
+          },
+          "recommended": {
+            "type": ["integer", "null"],
+            "description": "The index in options, from 0, of the option you recommend. null when you recommend none of them, or when options is empty."
+          },
+          "findingRefs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional origin-qualified or local finding IDs (e.g. \"run/0/audit#1:finding:F-1\", \"audit:F-1\", or \"F-1\") that this question solely concerns."
+          },
+          "dispositionOnly": {
+            "type": "boolean",
+            "description": "True when the question asks solely whether to accept or fix the linked rare Critical finding(s), with no other permission or product decision."
+          },
+          "kind": {
+            "enum": ["rare-critical-disposition", "blocking"],
+            "description": "Discriminated routing kind. Use \"rare-critical-disposition\" with empty question text and explicit findingRefs to park a rare Critical Accept/Fix disposition deterministically (the runner synthesizes the prompt from the finding record). Use \"blocking\" for any other operator decision."
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "Each choice you made that the task, the spec, the punch list's decisions, and the code did not settle, and that is not routine: a product rule, a policy, who may see or do something, or how money or time is counted. The operator reads these after the run. A REVIEW_AND_FIX, CLOSING_AUDIT, or REMEDIATION task returns such a choice as a question instead. Empty when you made none.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision", "options", "chose", "why", "finding"],
+        "properties": {
+          "decision": { "type": "string", "description": "What had to be decided, in one sentence." },
+          "options": { "type": "array", "items": { "type": "string" }, "description": "The options you considered, including the one you chose." },
+          "chose": { "type": "string", "description": "The option you chose." },
+          "why": { "type": "string", "description": "Why, and what the operator would change to choose another option." },
+          "finding": { "type": ["string", "null"], "description": "The id of the finding or requirement this decision belongs to, or null." }
+        }
+      }
+    },
+    "guidanceUsed": {
+      "type": "array",
+      "description": "Every principle, playbook, lens, and sieve file you read, and the choice in this task it changed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "why"],
+        "properties": {
+          "file": { "type": "string" },
+          "why": { "type": "string" }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "One entry for each numbered step of the task's playbook, in order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "status", "evidence"],
+        "properties": {
+          "step": {
+            "type": "integer",
+            "description": "The playbook step's number, from 1."
+          },
+          "status": {
+            "enum": ["done", "skipped"]
+          },
+          "evidence": {
+            "type": "string",
+            "description": "For done, what shows the step happened: a test, a command and its result, a file. For skipped, why the step didn't apply."
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Each defect a review, an audit, or a hardening task confirmed, fixed or not. Empty for other tasks.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "lens", "severity", "conditions", "likelihood", "confidence", "title", "affects", "trigger", "location", "fixed", "proofTest"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A short ID that is unique in this result, such as F-1. The runner and the report use it to name the finding."
+          },
+          "lens": {
+            "enum": ["ARCHITECTURE", "DDD", "DEPENDENCIES", "EXECUTION_PATH", "INTERFACE_USABILITY", "NAMING", "PERFORMANCE", "RESOURCE_LIFECYCLE", "SCHEMA_MIGRATION", "SECURITY", "TEST_PROOF"],
+            "description": "The lens the finding belongs to."
+          },
+          "severity": {
+            "enum": ["critical", "high", "medium", "low"],
+            "description": "The effect of one occurrence, on the scale in principles/rate-a-finding.md. The likelihood does not change it."
+          },
+          "conditions": {
+            "type": "string",
+            "description": "Everything that must be true for the defect to occur, as a worked example with explicit values: the user and their role, the records and their values, the times with their zone, the amounts, and the steps in order. A reader must be able to write the failing test from it. Write \"none\" when every use of the path causes it."
+          },
+          "likelihood": {
+            "enum": ["deliberate", "routine", "uncommon", "rare"],
+            "description": "How often the conditions occur. deliberate: a person who gains from the defect can cause them. routine: normal use causes them. uncommon: one unusual condition. rare: two or more unusual conditions at the same time."
+          },
+          "confidence": {
+            "enum": ["confirmed", "high-confidence", "hypothesis"],
+            "description": "Whether the defect exists. This is not the likelihood."
+          },
+          "title": {
+            "type": "string",
+            "description": "The defect and its effect on a user, in one sentence."
+          },
+          "affects": {
+            "type": "string",
+            "description": "For a person who knows the application's screens and emails, not its code: the feature it affects and what goes wrong there, in one or two plain sentences. Name the screen, the email, or the job, and the people. No class, method, table, queue, connection, or transaction words."
+          },
+          "trigger": {
+            "type": "string",
+            "description": "For the same person: exactly how it happens, in plain words. Who does what, on which screen, when, and what else must be true. Short numbered steps in one string are fine. Say how often a real business would meet this."
+          },
+          "location": {
+            "type": "string",
+            "description": "Each place of the defect as path:line, from the repository root, such as app/Rules.php:42, then the function or the flow it lives in. The runner reads git blame on these lines to find which commit of the run made the defect."
+          },
+          "fixed": {
+            "type": "boolean",
+            "description": "true when this task fixed it, with a test that fails without the fix."
+          },
+          "proofTest": {
+            "type": ["string", "null"],
+            "description": "The name of the test that fails when the defect is present, exactly as the test runner's name filter takes it. Give it for every finding you fixed: the runner runs that test on the task's start commit with your test files added, where it must fail, and at your last commit, where it must pass. null when no test in the repository shows the defect."
+          }
+        }
+      }
+    },
+    "domainChecks": {
+      "type": "array",
+      "description": "For each domain the task names or whose words match it (guidance/domains/): each standard you applied, with its source, and each compliance question that applies, with what you found. Never state that the code complies with a law or a standard; a person answers the questions. Empty when no domain applies.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["domain", "kind", "item", "source", "note"],
+        "properties": {
+          "domain": { "enum": ["TIME", "MONEY"] },
+          "kind": { "enum": ["applied", "question"], "description": "applied: a standard or rule the code now follows. question: a compliance question for a person." },
+          "item": { "type": "string", "description": "The standard, rule, or question, in one sentence." },
+          "source": { "type": ["string", "null"], "description": "Where the standard or rule comes from, such as a URL or a document, or null." },
+          "note": { "type": "string", "description": "For applied: where the code follows it and which test proves it. For question: what you found, and what a person must decide." }
+        }
+      }
+    },
+    "dependenciesAdded": {
+      "type": "array",
+      "description": "Every package you added, planned or approved.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manager", "name", "version", "planned", "findings"],
+        "properties": {
+          "manager": { "enum": ["composer", "npm"] },
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "planned": {
+            "type": "boolean",
+            "description": "true when the punch list's dependencies named it."
+          },
+          "findings": {
+            "type": "string",
+            "description": "What the dependencies lens found: advisories, maintenance, install-time scripts, runtime footprint."
+          }
+        }
+      }
+    },
+    "commitMessage": {
+      "type": ["string", "null"],
+      "description": "Used only when the runtime's sandbox cannot commit and lad commits for you: the message of the commit of every change that commits does not list. Otherwise null."
+    },
+    "commits": {
+      "type": "array",
+      "description": "Used only when the runtime's sandbox cannot commit and lad commits for you: the commits to make, in order, each with its message and the paths it holds, so that each fix gets its own commit. A path can be in one commit only. lad commits the changes these don't list with commitMessage. Otherwise empty.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["message", "paths"],
+        "properties": {
+          "message": { "type": "string", "description": "The commit message, in the commit style." },
+          "paths": { "type": "array", "items": { "type": "string" }, "description": "Repository-relative paths of the changed files this commit holds." }
+        }
+      }
+    },
+    "noChange": {
+      "type": ["string", "null"],
+      "description": "Why the task needed no commit, with the evidence. Required when a task that may change files ends done without one; otherwise null."
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Out-of-scope follow-ups you noticed."
+    },
+    "noteReview": {
+      "type": "array",
+      "description": "Your check of each note that the prompt lists under \"Notes to check\": whether it still holds at your last commit. Empty when the prompt lists none.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["note", "status", "evidence"],
+        "properties": {
+          "note": { "type": "string", "description": "The note's handle, as the prompt gives it." },
+          "status": { "enum": ["open", "resolved", "no-action", "judge"], "description": "open: the note still holds and meets the risk bar for a fix. resolved: it no longer holds, because the code already does what it asks, it repeats another note, or it is wrong. no-action: it holds or records a fact, but asks for no change, or it is below the risk bar; the runner dismisses the note with the evidence as the reason. judge: it holds only in a case that the risk bar sends to a person; the evidence says in plain words what it affects and how it happens. A NOTES_REVIEW task uses no-action and judge." },
+          "evidence": { "type": "string", "description": "What shows the status: a file and line, a test, or the note it repeats." }
+        }
+      }
+    },
+    "findingReview": {
+      "type": "array",
+      "description": "For a REMEDIATION task: what became of each finding that the prompt lists under \"The audit's findings\", by its id. Empty for every other task.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["finding", "status", "evidence"],
+        "properties": {
+          "finding": { "type": "string", "description": "The finding's id, as the audit gave it." },
+          "status": { "enum": ["fixed", "disputed", "open"], "description": "fixed: you fixed it; list it in findings with fixed true and its proofTest. disputed: you tested it and it does not hold. open: it holds, and you did not fix it, because a person must decide or the fix is out of scope." },
+          "evidence": { "type": "string", "description": "For fixed, the commit. For disputed, the test or the code that shows the defect does not occur. For open, why it is not fixed." }
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "description": "For a review, a post-review, or an audit: each file that the reviewed commits change, and what you checked in it. The runner sends back a result that leaves out a changed file. Empty for every other task.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "units", "checks", "result"],
+        "properties": {
+          "path": { "type": "string", "description": "The file's path from the repository root, as git shows it." },
+          "units": { "type": "array", "items": { "type": "string" }, "description": "The functions, rules, templates, or tests in the file that you checked. Empty only when result is no-behavior." },
+          "checks": { "type": "string", "description": "What you checked them with: the lenses, the sieves, and the case-table rows, in short." },
+          "result": { "enum": ["clean", "findings", "no-behavior"], "description": "clean: you checked it and found no defect to report. findings: it holds at least one finding in findings. no-behavior: the file changes no behavior, such as a document or a generated file; say why in checks." }
+        }
+      }
+    },
+    "brief": {
+      "type": "array",
+      "description": "For an AUDIT_BRIEF task: one entry for each requirement, for each decision that sets a rule, and for each domain rule that the work must keep. The auditor starts from these entries. Empty for every other task.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subject", "claim", "loci", "conditions", "questions"],
+        "properties": {
+          "subject": { "type": "string", "description": "The ID of the requirement or of the decision, as the punch list writes it, or the name of the domain rule, such as \"MONEY: every total equals the sum of its lines\"." },
+          "claim": { "type": "string", "description": "What must be true, in one sentence, from the punch list or the domain file. Not what the code does." },
+          "loci": { "type": "array", "items": { "type": "string" }, "description": "Each place where the code implements the claim or a test proves it: path:line from the repository root, then the function or the test name. Give every entry point that reaches the rule, not only the first." },
+          "conditions": { "type": "string", "description": "What the code branches on at those places: each input, state, role, constant, threshold, and comparison, with its exact value and operator as the code writes it." },
+          "questions": { "type": "array", "items": { "type": "string" }, "description": "Each way the claim could be false in this code, as one question that names the function, the constant, or the path, and the case to try: a value at a limit, an entry point that skips the rule, two actions in the other order, a missing input, a role that must be refused. No question that names no code." }
+        }
+      }
+    },
+    "story": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "For an AUDIT_BRIEF task: the punch list's main story from its first action to its last result, one step in each entry, with explicit values: who acts and in which role, on which record, with which amounts and times. It crosses the work of every task and holds at least one value at a limit. Empty for every other task."
+    },
+    "requirementReview": {
+      "type": "array",
+      "description": "For the first CLOSING_AUDIT task of a punch list: your verdict on each requirement that the prompt lists under \"Requirements to judge\". The runner sends back a result that leaves one out. Empty for every other task.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement", "verdict", "evidence", "proves", "finding"],
+        "properties": {
+          "requirement": { "type": "string", "description": "The requirement ID, as the prompt gives it." },
+          "verdict": { "enum": ["met", "broken", "unproven"], "description": "met: you traced the code that makes it true on every entry point, and a test would fail without that code. broken: a finding shows that it is false. unproven: the code may be right, but nothing you could run or read proves it." },
+          "evidence": { "type": "string", "description": "For met: the code as path:line, and the test that proves it. For broken: what is false. For unproven: what proof is missing." },
+          "proves": { "type": "string", "description": "What its tests actually prove, in one sentence, against what the requirement says. Name each part of the requirement that no test reaches. Write \"No test\" when there is none." },
+          "finding": { "type": ["string", "null"], "description": "For broken: the id of the finding in findings. null for met and unproven." }
+        }
+      }
+    },
+    "walk": {
+      "type": "array",
+      "description": "For the first CLOSING_AUDIT task of a punch list: the main story walked through the code, one entry for each step, in order. With a brief, use the steps under \"The story to walk\". Without one, write the story yourself, with explicit values, in at least five steps. Empty for every other task.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "verdict", "evidence", "finding"],
+        "properties": {
+          "stepId": { "type": "string", "description": "Cryptographic stepId = SHA256(canonicalJSON([storyDigest, ordinal, exactText]))." },
+          "step": { "type": "string", "description": "The step, with its values." },
+          "verdict": { "enum": ["holds", "breaks", "unproven"], "description": "holds: the code does this step and keeps every rule that applies at it. breaks: a rule fails at this step. unproven: you could not trace or run the step." },
+          "evidence": { "type": "string", "description": "The code that handles the step, as path:line, what it guarantees there, and what it only assumes from an earlier step." },
+          "finding": { "type": ["string", "null"], "description": "For breaks: the id of the finding in findings. null otherwise." },
+          "missingEvidence": { "type": ["string", "null"], "description": "For unproven: the specific evidence that is missing." },
+          "negativeSearch": { "type": ["string", "null"], "description": "Documented negative search supporting an absent implementation." }
+        }
+      }
+    },
+    "handoff": {
+      "type": ["string", "null"],
+      "description": "For the agents of later tasks, not for the operator: what they must know that the code doesn't show. Give every decision you made, every name you introduced, and all the work you left unfinished. Do not put a count in place of a list. null when the runner says no later task receives it, or when there is nothing to say."
+    }
+  }
+}

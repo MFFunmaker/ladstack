@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "component-library-sample",
+  "kind": "feature",
+  "title": "Component library sample",
+  "goal": "Provide accessible button, card, and badge primitives for the web app.",
+  "authority": [
+    {
+      "path": "docs/specs/ui-primitives.md",
+      "governs": "visual tokens and accessibility rules"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "build-primitives",
+      "title": "Build UI primitives",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "goal": "Core UI components render with keyboard and screen-reader support.",
+      "allowed": "code",
+      "lenses": ["INTERFACE_USABILITY"],
+      "steps": [
+        "Implement button, card, and badge components with focus-visible rings."
+      ],
+      "outcomes": [
+        "All primitives pass contrast and keyboard navigation tests."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review UI primitives",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "Verify accessibility and markup semantics.",
+      "allowed": "code",
+      "steps": [
+        "Audit the new primitives for keyboard traps and missing ARIA labels."
+      ],
+      "outcomes": [
+        "No accessibility defect remains."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "blindspots": [
+    "No privacy, billing, moderation, or third-party auth flows are touched by static UI primitives."
+  ],
+  "done": [
+    "All primitive components render and pass accessibility checks."
+  ]
+}

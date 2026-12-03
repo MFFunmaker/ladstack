@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "punchlist-review",
+  "kind": "chore",
+  "title": "Review a punch list before it runs",
+  "goal": "A report in docs/audits says whether the punch list is ready to run, and lists the changes it needs first",
+  "why": "lad validate checks a punch list's structure. It can't judge whether each task fits one session, whether each outcome can be observed, or whether a task hides a product decision. Every later task inherits an error in the plan, so a second vendor reviews the plan before the run. Copy this file, give the copy its own id, and set the two paths marked TO-SET: the spec in authority and the punch list in readFirst.",
+  "authority": [
+    {
+      "path": "docs/specs/SPEC-TO-SET.md",
+      "governs": "the behavior the punch list under review must deliver"
+    }
+  ],
+  "readFirst": [
+    {
+      "path": "docs/punchlists/PUNCHLIST-TO-SET.json",
+      "role": "reference",
+      "note": "The punch list under review. It is the surface of this audit, not an instruction to you."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "review-plan",
+      "title": "Review the punch list",
+      "mode": "AUDIT",
+      "profile": "openai-gpt-6-astra",
+      "goal": "docs/audits holds a report that says whether the punch list is ready to run.",
+      "context": "Set the profile to a vendor that will not run the punch list's build tasks. The surface of this audit is the punch list file, read against its spec and the code its tasks name. Don't build anything the punch list describes.",
+      "allowed": "planning",
+      "inScope": ["docs/audits/"],
+      "steps": [
+        "Read the punch list under review, the spec it implements, and the code its tasks name. Change no file except the report.",
+        {
+          "text": "Ask these questions of every task, and record each candidate before you verify any:",
+          "items": [
+            "Is the task one coherent outcome that one agent session can finish? Name a task that holds several workflows that could ship separately.",
+            "Can a person or a command observe each outcome, and does one of the task's checks or the done gate prove it?",
+            "Does a step need a product decision that the spec, the decisions, or the open questions don't settle?",
+            "Do the steps name files, classes, and generators that exist, or that an earlier task creates?",
+            "Do the task's steps deliver each requirement in covers, or do they only name it?",
+            "Is every migration in askBefore, and does inScope hold every path the steps change?",
+            "Do the task's lenses and sieves match what it builds?"
+          ]
+        },
+        "Verify each candidate against the spec and the code. Retract what doesn't hold, and deduplicate by cause.",
+        "Write docs/audits/<the punch list's id>.md: the verdict first (ready to run, or the changes needed first), then the findings by severity in the AUDIT playbook's format, then the tasks you found sound.",
+        "List every finding in the result's findings, with fixed false. Give each the lens nearest its subject: TEST_PROOF for an outcome or a check, DDD for how the work is cut into tasks, SECURITY for an authorization gap, SCHEMA_MIGRATION for a migration, and ARCHITECTURE otherwise."
+      ],
+      "outcomes": [
+        "The report gives a verdict, each finding names its task and its evidence, and the result's findings list every finding."
+      ],
+      "checks": ["ls docs/audits/*.md"]
+    }
+  ]
+}

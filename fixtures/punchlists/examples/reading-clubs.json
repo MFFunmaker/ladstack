@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "reading-clubs",
+  "kind": "feature",
+  "title": "Reading clubs",
+  "goal": "A reader can enter a club into a published reading season, invite teammates by verified email, track weekly discussion rounds, and let moderators manage rosters end to end.",
+  "authority": [
+    {
+      "path": "docs/specs/reading-clubs.md",
+      "governs": "reading club behavior",
+      "version": "draft v2, 2026-07-05"
+    },
+    {
+      "path": "docs/specs/membership-checkout.md",
+      "governs": "enrollment and order machinery",
+      "version": "draft v5"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "OD-2",
+      "question": "Should club moderators see non-member reader profiles?",
+      "default": "Nothing beyond the club contact card ships until a later privacy review.",
+      "recommendation": "Keep the default to minimize profile exposure."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "§8",
+      "status": "covered",
+      "summary": "Notifications and side effects."
+    },
+    {
+      "id": "§2",
+      "status": "rejected",
+      "summary": "Retired concepts.",
+      "reason": "Spec non-goals."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "roster-linking",
+      "title": "Link club roster emails",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "goal": "Verified member emails link automatically to their club roster slot.",
+      "allowed": "code",
+      "covers": ["§8"],
+      "steps": [
+        "Match verified reader emails on enrollment and send the welcome notice."
+      ],
+      "outcomes": [
+        "Verified teammates see the club under My Clubs after enrollment."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "discussion-rounds",
+      "title": "Schedule discussion rounds",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "goal": "Moderators publish weekly discussion prompts and record attendance.",
+      "allowed": "code",
+      "covers": ["§8"],
+      "steps": [
+        "Create the discussion round aggregate, schedule actions, and notification trigger."
+      ],
+      "outcomes": [
+        "Published rounds appear in the club schedule and notify linked members."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review reading clubs",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "A second vendor verifies reading club workflows and fixes confirmed defects.",
+      "allowed": "code",
+      "steps": [
+        "Audit roster linking, discussion scheduling, and notifications."
+      ],
+      "outcomes": [
+        "Every confirmed defect is fixed and covered by a regression test."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "done": [
+    "Readers can enroll clubs, link verified teammates, and complete discussion rounds."
+  ]
+}

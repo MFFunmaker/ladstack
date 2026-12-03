@@ -1,0 +1,68 @@
+{
+  "gate": [
+    "npm run check",
+    "node scripts/check-guidance.mjs",
+    "npm test"
+  ],
+  "defaultProfile": "anthropic-opus-5.5",
+  "defaultEffort": "xhigh",
+  "wrapper": null,
+  "writableRoots": [],
+  "base": "develop",
+  "requirementTests": {
+    "paths": [
+      "runner/test"
+    ],
+    "tag": "\\[(?:[a-z0-9-]+:)?{id}\\]",
+    "run": "mkdir -p coverage && node --disable-warning=ExperimentalWarning --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=coverage/lad-junit.xml --test-name-pattern='\\[(?:[a-z0-9-]+:)?(?:{idsPattern})\\]' \"runner/test/**/*.test.ts\"",
+    "runOne": "mkdir -p coverage && node --disable-warning=ExperimentalWarning --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=coverage/lad-junit.xml --test-name-pattern={test} \"runner/test/**/*.test.ts\"",
+    "report": "coverage/lad-junit.xml"
+  },
+  "frozen": [
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "scripts/check-guidance.mjs"
+  ],
+  "caps": {
+    "memoryMax": "24G",
+    "cpuQuota": "1600%"
+  },
+  "audits": {
+    "composer": null,
+    "npm": "npm audit --audit-level=critical"
+  },
+  "punchListDirectory": "docs/punchlists",
+  "ownerAnswers": "docs/owner-answers.md",
+  "risk": {
+    "deployment": "A local single-developer Node 24 CLI and loopback-only watch web UI (lad / lad watch) running on a Linux, WSL, or macOS workstation against local Git repositories and local or remote AI coding runtimes. It is not a multi-tenant public web server.",
+    "impossible": [
+      "Unauthenticated remote network traffic reaching the watch server on a non-loopback interface when bound to 127.0.0.1",
+      "A distributed multi-node cluster sharing ~/.local/state/ladstack over a network filesystem"
+    ],
+    "fix": {
+      "critical": [
+        "deliberate",
+        "routine",
+        "uncommon"
+      ],
+      "high": [
+        "deliberate",
+        "routine",
+        "uncommon"
+      ],
+      "medium": [],
+      "low": []
+    },
+    "person": {
+      "critical": [
+        "rare"
+      ],
+      "high": [
+        "rare"
+      ],
+      "medium": [],
+      "low": []
+    }
+  }
+}
