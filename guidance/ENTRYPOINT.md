@@ -22,7 +22,7 @@ Read this first. It tells you what else to read for your task. Paths are relativ
    - `SPEC_TO_PUNCHLIST`: turn a settled spec into a punch list.
    - `NOTES_TO_PUNCHLIST`: turn chosen notes from earlier runs into a punch list.
    - `NOTES_REVIEW`: give chosen notes from earlier runs a verdict each (act on it, no action, or outdated), without changing code.
-5. **Scan `lenses/INDEX.md` and `domains/INDEX.md`.** Read any other lens whose trigger matches the files or concerns the task touches, and any domain whose words match them. A domain covers work where an error costs money or breaks a rule, such as time and pay.
+5. **Scan `lenses/INDEX.md` and `domains/INDEX.md`.** Read any other lens whose trigger matches the files or concerns the task touches, and any domain whose words match them. A domain covers work where an error costs money or breaks a rule, such as time, pay, access, and personal data.
 6. **Record what you read** in the result's `guidanceUsed`, with the choice each file changed in this task.
 
 ## Ground rules

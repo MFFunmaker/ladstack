@@ -15,7 +15,7 @@ The prompts LAD Stack agents read. An agent starts at [ENTRYPOINT.md](ENTRYPOINT
 | `modes/` | One playbook per task type, as numbered steps. | The one the task names. |
 | `lenses/` | Concerns that cut across playbooks, indexed in a generated `lenses/INDEX.md`. | Those the task names, plus any whose trigger matches. |
 | `sieves/` | One question per class of defect, with its Discover, Prove, and Repair lines, indexed in a generated `sieves/INDEX.md`. | Those the task names. A spec-writing task runs every sieve with the `spec` scope. |
-| `domains/` | Subjects where an error costs money or breaks a rule, such as time and pay: hazards, invariants and their tests, standards, and compliance questions, indexed in a generated `domains/INDEX.md`. | Those the task names, plus any whose words match. |
+| `domains/` | Subjects where an error costs money or breaks a rule, such as time, pay, access, and personal data: hazards, invariants and their tests, standards, and compliance questions, indexed in a generated `domains/INDEX.md`. None of it is legal advice: see ["The domain guidance is not legal advice"](../README.md#the-domain-guidance-is-not-legal-advice). | Those the task names, plus any whose words match. |
 | `models/` | Optional notes per model profile. | The one for the running profile. |
 | `NOTICE.md` | Attribution for the principles adapted from pstack and for the sieves. | Never; it's for maintainers. |
 
@@ -45,6 +45,7 @@ A profile needs a note only when its model needs guidance the rest of this folde
 - A sieve file's frontmatter has `name`, `applies`, `proof` (`test`, `seam`, `mutation`, or `argument`), `scopes` (`spec`, `diff`, `app`), and `lens` (the lens its findings report under). Its body is the title and the three lines. Keep each line one sentence, and don't add a checklist: a sieve with a checklist is a lens.
 - No file has a word limit. Keep a sentence when it changes what an agent does, and remove it when it does not. Do not shorten a rule until it loses a condition, an example, or the name of the wrong result it prevents.
 - After any change, run `node scripts/check-guidance.mjs`. It rebuilds `PRINCIPLES.md`, `lenses/INDEX.md`, `sieves/INDEX.md`, and `domains/INDEX.md` from the frontmatter and fails if the committed copies differ (`--write` updates them). It also checks the frontmatter, references, and banned phrasing.
+- A domain file says what a law or a standard requires, so each such statement gives its provision and its source, and a legal point is a question for the owners, never a conclusion. State the month in which you checked the provisions, and check a provision against its source again before you change the statement. The repository's README states the limits of these files for a reader; keep it true when a domain file changes.
 - A new principle, lens, or sieve names the failure it prevents, in its text or in the commit that adds it. Every file adds a trigger that each agent must compare with its work, so a file that prevents nothing has a cost.
 - `lad report` lists the files no task read in the last five runs. When a file stays on that list, fix its trigger or remove the file. A sieve is read only when a task names it, so judge a sieve by its findings.
 - Never ask a model to show or reproduce its reasoning. Some models refuse such prompts, and the check rejects them.

@@ -171,7 +171,7 @@
         "additionalProperties": false,
         "required": ["domain", "kind", "item", "source", "note"],
         "properties": {
-          "domain": { "enum": ["TIME", "MONEY"] },
+          "domain": { "enum": ["TIME", "MONEY", "ACCESS", "PERSONAL_DATA"] },
           "kind": { "enum": ["applied", "question"], "description": "applied: a standard or rule the code now follows. question: a compliance question for a person." },
           "item": { "type": "string", "description": "The standard, rule, or question, in one sentence." },
           "source": { "type": ["string", "null"], "description": "Where the standard or rule comes from, such as a URL or a document, or null." },

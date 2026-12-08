@@ -38,7 +38,15 @@ export type Lens =
     | 'TEST_PROOF';
 
 /** A subject where an error costs money or breaks a rule: a file in guidance/domains. */
-export type Domain = 'TIME' | 'MONEY';
+export type Domain = 'TIME' | 'MONEY' | 'ACCESS' | 'PERSONAL_DATA';
+
+/** What a task does not do when a word of a domain is in its text and the domain does not apply. It ends the warning that asks for the task's domains. */
+const outsideDomain = {
+    TIME: 'computes and stores no time',
+    MONEY: 'computes and stores no money or paid time',
+    ACCESS: 'changes no sign-in, session, token, role, or permission code',
+    PERSONAL_DATA: 'collects, stores, shows, sends, and deletes no data about a person',
+} satisfies Record<Domain, string>;
 
 /** Text, or text with one level of sub-items. */
 export type Point = string | { text: string; items: string[] };
@@ -116,7 +124,7 @@ export interface Task {
     lenses?: Lens[];
     /** Sieve names from guidance/sieves. The schema holds the list, and scripts/check-guidance.mjs keeps it equal to the files. */
     sieves?: string[];
-    /** Domain names from guidance/domains, such as TIME and MONEY. */
+    /** Domain names from guidance/domains, such as TIME and ACCESS. */
     domains?: Domain[];
     profile?: string;
     /** The main agent's effort. */
@@ -339,7 +347,7 @@ function semanticFindings(punchList: PunchList, options: ValidationOptions): Fin
             findings.push({
                 severity: 'warning',
                 where: `${taskLabel(task, index)}.domains`,
-                message: `the task mentions "${word}", so the ${domain} domain may apply; list the domains that apply in domains, or [] when the task computes and stores no ${domain === 'TIME' ? 'time' : 'money or paid time'}`,
+                message: `the task mentions "${word}", so the ${domain} domain may apply; list the domains that apply in domains, or [] when the task ${(outsideDomain as Record<string, string>)[domain] ?? 'does no work in that domain'}`,
             });
         }
     });

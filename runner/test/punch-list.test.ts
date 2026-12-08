@@ -76,7 +76,7 @@ describe('domains', () => {
     it('reads the trigger words of each domain from its file', () => {
         const words = domainWords();
 
-        assert.deepEqual(Object.keys(words).sort(), ['MONEY', 'TIME']);
+        assert.deepEqual(Object.keys(words).sort(), ['ACCESS', 'MONEY', 'PERSONAL_DATA', 'TIME']);
         assert.ok(words['TIME']?.includes('time zone'));
         assert.ok(words['MONEY']?.includes('payroll'));
     });
@@ -95,6 +95,7 @@ describe('domains', () => {
 
         assert.deepEqual(warnings(validate(document)), [
             'tasks[0] (post-aggregate).domains: the task mentions "payroll", so the MONEY domain may apply; list the domains that apply in domains, or [] when the task computes and stores no money or paid time',
+            'tasks[0] (post-aggregate).domains: the task mentions "export", so the PERSONAL_DATA domain may apply; list the domains that apply in domains, or [] when the task collects, stores, shows, sends, and deletes no data about a person',
             'tasks[0] (post-aggregate).domains: the task mentions "workweek", so the TIME domain may apply; list the domains that apply in domains, or [] when the task computes and stores no time',
         ]);
         assert.equal(isRunnable(validate(document)), true, 'a warning never stops a run');
@@ -115,7 +116,7 @@ describe('domains', () => {
         const document = minimalPunchList() as unknown as { tasks: Record<string, unknown>[] };
         document.tasks[0]!['domains'] = ['WEATHER'];
 
-        assert.match(errorsOf(validate(document)).join('\n'), /domains\[0\]: must be one of TIME, MONEY/);
+        assert.match(errorsOf(validate(document)).join('\n'), /domains\[0\]: must be one of TIME, MONEY, ACCESS, PERSONAL_DATA/);
     });
 });
 

@@ -14,6 +14,18 @@ Laravel-and-DDD Stack: opinionated Laravel + DDD architecture guidance ([`guidan
 | [`brand/`](brand/README.md) | LAD Stack logo, icons, and SVG generation source. |
 | [`CHORES.md`](CHORES.md) / [`DREAMS.md`](DREAMS.md) | Maintainer engineering backlog (`CHORES.md`) and long-term design explorations (`DREAMS.md`). |
 
+## The domain guidance is not legal advice
+
+[`guidance/domains/`](guidance/domains/INDEX.md) holds the files about subjects where an error can break a law, a contract, or a security standard: [`ACCESS.md`](guidance/domains/ACCESS.md) for sign-in, sessions, roles, and permissions, [`PERSONAL_DATA.md`](guidance/domains/PERSONAL_DATA.md) for data about people and privacy laws such as the GDPR and the CCPA, [`MONEY.md`](guidance/domains/MONEY.md) for money and pay, and [`TIME.md`](guidance/domains/TIME.md) for dates and times. These files name laws, regulations, court decisions, and standards. Before you rely on one, know its limits:
+
+- **No file is legal advice.** The files are engineering guidance. They tell an agent which hazards to look for, which tests to write, and which questions to send to you. The authors are not your lawyers, and no file is a substitute for one.
+- **A file can be wrong, incomplete, or out of date.** Laws, regulations, and standards change, and a court can change what a provision means. `ACCESS.md` and `PERSONAL_DATA.md` state the month in which their provisions were checked against their sources. After that month, nobody has checked a provision until a maintainer updates the file. Some provisions were read from a copy or a summary, because the publisher sells the text or its site refuses automated requests. No file names every law: your country, your state, your industry, and your contracts can add duties that no file mentions. Read the current text at the source that the file gives with each statement.
+- **Compliance is your responsibility.** You decide which laws, contracts, and standards apply to your product, and you make sure that the product meets each of them, those that these files mention and those that they do not. An agent that follows a domain file does not make your code compliant, and a run that ends with no open question is not evidence that it is. Where the answer matters, ask a qualified lawyer, and for a security standard a qualified assessor.
+
+The guidance keeps to these limits. It tells an agent never to state that code complies with a law or a standard, and each compliance question comes to you, in the result's `domainChecks` and in `lad report`. The answer is yours to give.
+
+LAD Stack comes with no warranty, as its [license](LICENSE) says.
+
 ## Use
 
 Requires Node 24 or later, and systemd user scopes for the resource caps.

@@ -188,6 +188,8 @@ const generated = {
         '',
         'Never state that code complies with a law or a standard. In the result\'s `domainChecks`, list each standard you applied, with its source, and each compliance question that applies, with what you found, for a person to answer.',
         '',
+        'These files are not legal advice, and a provision in them can be out of date. The [README](../../README.md#the-domain-guidance-is-not-legal-advice) of LAD Stack states what that means for a reader.',
+        '',
         '| Domain | Applies when | Words |',
         '| --- | --- | --- |',
         ...domains.map((domain) => `| [\`${domain.id}\`](${domain.id}.md) | ${domain.meta.applies} | ${(domain.meta.words ?? []).join(', ')} |`),

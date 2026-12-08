@@ -305,7 +305,7 @@
       "description": "One question about one class of defect, with the proof it needs and where its repair belongs. The agent reads the sieve and applies it to the task's scope."
     },
     "domain": {
-      "enum": ["TIME", "MONEY"],
+      "enum": ["TIME", "MONEY", "ACCESS", "PERSONAL_DATA"],
       "description": "A subject where an error costs money or breaks a rule. The agent reads the domain's hazards, invariants, standards, and compliance questions, and reports them in the result's domainChecks."
     },
     "authoritySource": {
