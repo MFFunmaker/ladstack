@@ -1,0 +1,206 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "obligations-sample",
+  "kind": "feature",
+  "after": "hold",
+  "title": "Compiled obligations sample",
+  "goal": "Every build task, requirement, and step compiles into tracked obligations for the brief and first audit.",
+  "authority": [
+    {
+      "path": "docs/specs/sample-kernel.md",
+      "governs": "Requirements R-1 through R-5"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R-1",
+      "severity": "critical",
+      "summary": "Pin authority bytes and turn every material step into a tracked obligation.",
+      "status": "covered"
+    },
+    {
+      "id": "R-2",
+      "severity": "high",
+      "summary": "Project phase schemas and preserve v1 payload compatibility.",
+      "status": "covered"
+    },
+    {
+      "id": "R-3",
+      "severity": "critical",
+      "summary": "Isolate builder output and capture private checkpoints.",
+      "status": "covered"
+    },
+    {
+      "id": "R-4",
+      "severity": "critical",
+      "summary": "Bind each check to its subject and reset services between runs.",
+      "status": "covered"
+    },
+    {
+      "id": "R-5",
+      "severity": "high",
+      "summary": "Enable warm checks only after cold-reference parity.",
+      "status": "covered"
+    }
+  ],
+  "defaults": {
+    "checks": [
+      "npm test"
+    ]
+  },
+  "guardrails": [
+    "Stop on one leak, invented observation, or lost legacy field."
+  ],
+  "tasks": [
+    {
+      "id": "pin",
+      "title": "Pin authority bytes",
+      "goal": "Pin authority bytes and compile step obligations.",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "allowed": "code",
+      "profile": "anthropic-opus-5.5",
+      "effort": "xhigh",
+      "inScope": ["src/kernel.ts", "test/kernel.test.ts"],
+      "domains": [],
+      "covers": ["R-1"],
+      "proveFirst": true,
+      "steps": [
+        "Exercise authority byte drift without requirement ID changes.",
+        "Pin authority bytes into immutable snapshots and compile Obligation records."
+      ],
+      "outcomes": [
+        "Authority bytes are pinned and step obligations are tracked."
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Project phase schemas",
+      "goal": "Project phase schemas and round-trip v1 payloads.",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "allowed": "code",
+      "profile": "anthropic-opus-5.5",
+      "effort": "xhigh",
+      "inScope": ["src/schemas.ts", "test/schemas.test.ts"],
+      "domains": [],
+      "covers": ["R-2"],
+      "steps": [
+        "Exercise v1 question and archived note decoding.",
+        "Project phase schemas via phaseWire and decode via decodePhase."
+      ],
+      "outcomes": [
+        "Phase schemas round-trip cleanly."
+      ]
+    },
+    {
+      "id": "capture",
+      "title": "Capture private checkpoints",
+      "goal": "Isolate builder output and capture private changes.",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "allowed": "code",
+      "profile": "anthropic-opus-5.5",
+      "effort": "xhigh",
+      "inScope": ["src/candidate.ts", "test/candidate.test.ts"],
+      "domains": [],
+      "covers": ["R-3"],
+      "proveFirst": true,
+      "steps": [
+        "Exercise two sequential fixes touching the same file.",
+        "Capture each fix as a distinct private checkpoint."
+      ],
+      "outcomes": [
+        "Builder output is isolated and privately captured."
+      ]
+    },
+    {
+      "id": "observe",
+      "title": "Bind isolated observations",
+      "goal": "Bind each check to its subject and reset services per observation.",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "allowed": "code",
+      "profile": "anthropic-opus-5.5",
+      "effort": "xhigh",
+      "inScope": ["src/verifier.ts", "test/verifier.test.ts"],
+      "domains": [],
+      "covers": ["R-4"],
+      "proveFirst": true,
+      "steps": [
+        "Exercise a second observation attempting to read cached state.",
+        "Reset services between observations and reject sealed checks."
+      ],
+      "outcomes": [
+        "Checks run isolated with zero cross-observation leakage."
+      ]
+    },
+    {
+      "id": "qualify-warm",
+      "title": "Qualify warm checks",
+      "goal": "Enable warm checks only after parity with the cold reference.",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "allowed": "code",
+      "profile": "anthropic-opus-5.5",
+      "effort": "xhigh",
+      "inScope": ["src/verifier.ts", "test/verifier.test.ts"],
+      "domains": [],
+      "covers": ["R-5"],
+      "steps": [
+        "Exercise ten paired cold-vs-warm snapshots.",
+        "Enable warm execution only after parity and latency thresholds hold."
+      ],
+      "outcomes": [
+        "Warm mode activates only after verified parity."
+      ]
+    },
+    {
+      "id": "brief",
+      "title": "Prepare audit brief",
+      "goal": "Map each obligation to a location, condition, and falsifying question.",
+      "mode": "AUDIT_BRIEF",
+      "allowed": "read-only",
+      "profile": "google-gemini-4-neon",
+      "effort": "xhigh",
+      "inScope": [],
+      "domains": [],
+      "steps": [
+        "Map each obligation to a location, condition, and question."
+      ],
+      "outcomes": [
+        "Every obligation is mapped."
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Run closing audit",
+      "goal": "Audit the built range and every obligation independently.",
+      "mode": "CLOSING_AUDIT",
+      "allowed": "read-only",
+      "profile": "openai-gpt-6.2-astra",
+      "effort": "max",
+      "inScope": [],
+      "domains": [],
+      "steps": [
+        "Audit the built range and every obligation independently."
+      ],
+      "outcomes": [
+        "Every obligation has a verdict."
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Remediate audit findings",
+      "goal": "Repair routed defects with one witnessed commit per finding.",
+      "mode": "REMEDIATION",
+      "allowed": "code",
+      "profile": "anthropic-opus-5.5",
+      "effort": "xhigh",
+      "inScope": ["src/", "test/"],
+      "domains": [],
+      "steps": [
+        "Repair routed defects with one witnessed commit per finding."
+      ],
+      "outcomes": [
+        "Every routed defect is fixed and witnessed."
+      ]
+    }
+  ]
+}

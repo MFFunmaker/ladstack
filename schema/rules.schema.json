@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ladstack:schema:rules:1",
+  "title": "LAD Stack Finite Decision-Table Contract (PL-3 R-1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "obligationId",
+    "publicEntry",
+    "authorityDigest",
+    "deploymentDigest",
+    "catalogDigest",
+    "actors",
+    "actions",
+    "axes",
+    "controls",
+    "rows"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "obligationId": { "$ref": "#/$defs/id" },
+    "publicEntry": { "$ref": "#/$defs/id" },
+    "authorityDigest": { "$ref": "#/$defs/digest" },
+    "deploymentDigest": { "$ref": "#/$defs/digest" },
+    "catalogDigest": { "$ref": "#/$defs/digest" },
+    "actors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "actions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "axes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/axis" },
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "controls": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/control" },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "rows": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/row" },
+      "minItems": 1,
+      "maxItems": 256
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:/-]+$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot", "unit", "value"],
+      "properties": {
+        "slot": { "$ref": "#/$defs/id" },
+        "unit": { "$ref": "#/$defs/id" },
+        "value": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "facts"],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": ["allow", "refuse", "return"]
+        },
+        "facts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fact" },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      }
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "values"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "values": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    },
+    "axisAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis", "value"],
+      "properties": {
+        "axis": { "$ref": "#/$defs/id" },
+        "value": { "$ref": "#/$defs/id" }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "action", "given"],
+      "properties": {
+        "actor": { "$ref": "#/$defs/id" },
+        "action": { "$ref": "#/$defs/id" },
+        "given": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/axisAssignment" },
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis", "anyOf"],
+      "properties": {
+        "axis": { "$ref": "#/$defs/id" },
+        "anyOf": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "at", "authorityRef", "expectedObservation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "at": { "$ref": "#/$defs/cell" },
+        "authorityRef": { "$ref": "#/$defs/id" },
+        "expectedObservation": { "$ref": "#/$defs/outcome" }
+      }
+    },
+    "choiceOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expectedObservation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "expectedObservation": { "$ref": "#/$defs/outcome" }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "options"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/choiceOption" },
+          "minItems": 2,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      }
+    },
+    "neighborControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "controlId"],
+      "properties": {
+        "from": { "$ref": "#/$defs/cell" },
+        "controlId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "row": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "authorityRef",
+            "rank",
+            "actor",
+            "action",
+            "unit",
+            "precondition",
+            "neighborControl",
+            "expectedObservation"
+          ],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "authorityRef": { "$ref": "#/$defs/id" },
+            "rank": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "actor": { "$ref": "#/$defs/id" },
+            "action": { "$ref": "#/$defs/id" },
+            "unit": { "$ref": "#/$defs/id" },
+            "precondition": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/condition" },
+              "minItems": 0,
+              "maxItems": 8,
+              "uniqueItems": true
+            },
+            "neighborControl": { "$ref": "#/$defs/neighborControl" },
+            "expectedObservation": { "$ref": "#/$defs/outcome" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "authorityRef",
+            "rank",
+            "actor",
+            "action",
+            "unit",
+            "precondition",
+            "neighborControl",
+            "ownerChoice"
+          ],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "authorityRef": { "$ref": "#/$defs/id" },
+            "rank": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "actor": { "$ref": "#/$defs/id" },
+            "action": { "$ref": "#/$defs/id" },
+            "unit": { "$ref": "#/$defs/id" },
+            "precondition": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/condition" },
+              "minItems": 0,
+              "maxItems": 8,
+              "uniqueItems": true
+            },
+            "neighborControl": { "$ref": "#/$defs/neighborControl" },
+            "ownerChoice": { "$ref": "#/$defs/choice" }
+          }
+        }
+      ]
+    }
+  }
+}

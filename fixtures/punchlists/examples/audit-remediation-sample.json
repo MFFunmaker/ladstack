@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "audit-remediation-sample",
+  "kind": "bugfix",
+  "title": "Audit remediation sample",
+  "goal": "Fix each confirmed finding of the billing audit about the void of an invoice.",
+  "authority": [
+    {
+      "path": "docs/specs/invoice-void.md",
+      "governs": "void rules and customer notices"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "A-2",
+      "severity": "medium",
+      "status": "covered",
+      "summary": "A voided invoice keeps its customer notice in the queue."
+    },
+    {
+      "id": "A-7",
+      "status": "rejected",
+      "summary": "Hypothesis: two clerks can void one invoice at the same time.",
+      "reason": "Disproved in triage: the use case locks the invoice row before it reads the status."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-1",
+      "title": "Notices of a voided invoice",
+      "decision": "Cancel each queued notice when its invoice is voided.",
+      "basis": "default",
+      "date": "2026-02-10",
+      "details": [
+        {
+          "text": "Scope:",
+          "items": [
+            "a notice that was sent stays in the record;"
+          ]
+        }
+      ],
+      "rationale": "The outbox table is the record of what the customer received."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "cancel-queued-notices",
+      "title": "Cancel the queued notices of a voided invoice",
+      "mode": "BUG_FIX",
+      "goal": "A void cancels each queued notice of the invoice, and no notice goes out after the void.",
+      "allowed": "code",
+      "covers": ["A-2"],
+      "steps": [
+        {
+          "text": "Add unit and feature tests for:",
+          "items": [
+            "a void with one queued notice;",
+            "a void while the sender holds the notice;"
+          ]
+        },
+        "Cancel the queued notices in the transaction of the void."
+      ],
+      "outcomes": [
+        "No notice of a voided invoice is sent after the void commits."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the remediation",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "A second vendor confirms that the fix holds on each path that voids an invoice.",
+      "allowed": "code",
+      "steps": [
+        "Check each caller of the void use case against the new tests."
+      ],
+      "outcomes": [
+        "No confirmed gap remains."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "done": [
+    "Each High finding has a fix and a proof.",
+    "Each Medium finding has a fix and a regression test."
+  ]
+}

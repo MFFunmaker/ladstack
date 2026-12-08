@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "credit-note-verification",
+  "kind": "feature",
+  "title": "Credit note verification",
+  "goal": "Prove that each invoice rule also holds for a credit note.",
+  "why": "A credit note uses the invoice rules again. Each shared rule must hold for it.",
+  "authority": [
+    {
+      "path": "docs/specs/credit-notes.md",
+      "governs": "credit note rules"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "verify-credit-notes",
+      "title": "Verify the credit note rules",
+      "mode": "FEATURE_HARDENING",
+      "goal": "Each path that issues or voids a credit note keeps the invoice rules.",
+      "allowed": "code",
+      "steps": [
+        "Add feature tests for the issue, the void, and the number sequence of a credit note."
+      ],
+      "outcomes": [
+        "Each shared rule has an automated test for a credit note."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the credit note tests",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "A second vendor confirms that no shared rule lacks a test.",
+      "allowed": "code",
+      "steps": [
+        "Read the new tests against the specification and fix each confirmed gap."
+      ],
+      "outcomes": [
+        "No confirmed gap remains."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "done": [
+    "Each credit note test passes."
+  ]
+}

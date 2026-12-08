@@ -1,0 +1,60 @@
+{
+  "$schema": "../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "farewell-codex",
+  "kind": "feature",
+  "title": "Farewell, built by Codex",
+  "goal": "The greeter says goodbye as docs/spec.md describes",
+  "authority": [
+    {
+      "path": "docs/spec.md",
+      "governs": "farewell behavior"
+    }
+  ],
+  "currentState": [
+    "src/greet.mjs exports greet(name); test/greet.test.mjs covers it with node --test."
+  ],
+  "requirements": [
+    { "id": "R-1", "status": "covered" },
+    { "id": "R-2", "status": "covered" }
+  ],
+  "tasks": [
+    {
+      "id": "add-farewell",
+      "title": "Add farewell",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "lenses": ["TEST_PROOF"],
+      "goal": "farewell(name) says goodbye and refuses an empty name.",
+      "allowed": "code",
+      "inScope": ["src/", "test/"],
+      "profile": "openai-gpt-6-astra",
+      "covers": ["R-1", "R-2"],
+      "steps": [
+        "Export farewell(name) from src/greet.mjs.",
+        "Add tests in test/greet.test.mjs whose names carry the requirement they prove, as in \"says goodbye [R-1]\"."
+      ],
+      "outcomes": [
+        "farewell('Ada') returns 'Goodbye, Ada.', and farewell('  ') throws a RangeError."
+      ],
+      "checks": ["node --test"]
+    },
+    {
+      "id": "review",
+      "title": "Review the branch with a second vendor",
+      "mode": "REVIEW_AND_FIX",
+      "lenses": ["TEST_PROOF"],
+      "profile": "anthropic-opus-5.5",
+      "goal": "A model from another vendor has reviewed the branch and fixed what its review confirmed.",
+      "allowed": "code",
+      "inScope": ["src/", "test/"],
+      "steps": [
+        "Review git diff develop...HEAD through the TEST_PROOF lens.",
+        "Fix the confirmed findings, each with a test that fails without it."
+      ],
+      "outcomes": [
+        "Every confirmed finding is fixed with a test that proves it, or recorded in notes."
+      ],
+      "checks": ["node --test"]
+    }
+  ]
+}

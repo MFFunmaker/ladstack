@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "invoice-reminders",
+  "kind": "feature",
+  "title": "Invoice reminders",
+  "goal": "A billing clerk can schedule reminders for an issued invoice, the customer gets each reminder once, and a void stops the reminders that remain.",
+  "authority": [
+    {
+      "path": "docs/specs/invoice-reminders.md",
+      "governs": "reminder behavior",
+      "version": "revision 3, 2026-03-12"
+    },
+    {
+      "path": "docs/specs/billing-notifications.md",
+      "governs": "notification delivery",
+      "version": "revision 1"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-1",
+      "question": "Does a reminder also go to a second contact of the customer?",
+      "default": "A reminder goes to the billing contact only.",
+      "recommendation": "Keep the default until the specification names a second contact."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REM-1",
+      "status": "covered",
+      "summary": "The customer gets each reminder once."
+    },
+    {
+      "id": "REM-4",
+      "status": "rejected",
+      "summary": "Reminders by text message.",
+      "reason": "The specification lists this as a non-goal."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "schedule-reminders",
+      "title": "Schedule reminders",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "goal": "A clerk schedules reminders for an issued invoice, and each reminder is stored with its send date.",
+      "allowed": "code",
+      "covers": ["REM-1"],
+      "steps": [
+        "Add the reminder schedule to the Invoice aggregate, with a write use case and a repository method."
+      ],
+      "outcomes": [
+        "A scheduled reminder shows on the invoice page with its send date."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "send-reminders",
+      "title": "Send due reminders",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "goal": "A due reminder is sent once, and a voided invoice sends none.",
+      "allowed": "code",
+      "covers": ["REM-1"],
+      "steps": [
+        "Add the scheduled command that claims each due reminder, sends it, and records the send."
+      ],
+      "outcomes": [
+        "A second run of the command sends nothing for a reminder that was sent."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review invoice reminders",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "A second vendor has reviewed the reminder workflow and fixed each confirmed defect.",
+      "allowed": "code",
+      "steps": [
+        "Review the schedule, the send command, and the stop after a void."
+      ],
+      "outcomes": [
+        "Each confirmed defect has a fix and a regression test."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "done": [
+    "A clerk can schedule reminders, each reminder is sent once, and a void stops the rest."
+  ]
+}

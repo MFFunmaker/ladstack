@@ -1,0 +1,43 @@
+{
+    "name": "ladstack/laravel-ddd-reference",
+    "description": "Reference bounded context, architecture tests, and static analysis rules for the LAD Stack Laravel + DDD standard.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4.1",
+        "laravel/framework": "^13.2",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "nikic/php-parser": "^5.0",
+        "pestphp/pest": "^5.0",
+        "phpstan/phpstan": "^2.1",
+        "spaze/phpstan-disallowed-calls": "^4.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "analyse": "phpstan analyse --no-progress",
+        "verify": "@php verify.php"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

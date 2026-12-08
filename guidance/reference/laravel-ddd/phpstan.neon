@@ -1,0 +1,772 @@
+includes:
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
+
+parameters:
+    # Production repositories must run at least level 6 (TEST-09; level 8 recommended
+    # for greenfield Domain and Application). The reference ships at level 6 so unused
+    # AccessPort properties and calls on mixed receivers are caught alongside the
+    # disallowed-calls rules below.
+    level: 6
+    paths:
+        - app
+
+    # Every path pattern below starts at the directory that holds this file.
+    filesRootDir: %rootDir%/../../..
+
+    # Domain and Application never read the system clock or perform direct native I/O.
+    # These are denylists: PHP has no closed list of pure functions. When you find a
+    # function that reads the clock or the environment and is not listed, add it here
+    # with a planted control in violations/.
+    disallowedFunctionCalls:
+        -
+            # Each of these reads the system clock or the default time zone, or builds a
+            # date from text that can be relative to the present time. date_create*()
+            # covers date_create(), date_create_immutable(), and both *_from_format()
+            # forms, which fill every field that the format omits from the clock.
+            function:
+                - 'time()'
+                - 'microtime()'
+                - 'hrtime()'
+                - 'gettimeofday()'
+                - 'uniqid()'
+                - 'date()'
+                - 'gmdate()'
+                - 'idate()'
+                - 'getdate()'
+                - 'localtime()'
+                - 'mktime()'
+                - 'gmmktime()'
+                - 'strtotime()'
+                - 'strftime()'
+                - 'gmstrftime()'
+                - 'date_create*()'
+                - 'date_default_timezone_get()'
+                - 'date_default_timezone_set()'
+            message: 'Domain and Application do not read the clock or the default time zone. Take the instant from Psr\Clock\ClockInterface in the use case and pass it on.'
+            errorIdentifier: 'ddd.clock.function'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # These calendar functions use the current year or the current time when
+            # the first argument is omitted. With an explicit integer they are pure.
+            function:
+                - 'easter_date()'
+                - 'easter_days()'
+                - 'unixtojd()'
+            message: 'Pass the year or the timestamp explicitly. Without it, this function reads the system clock.'
+            errorIdentifier: 'ddd.clock.implicitNow'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+            allowParamsInAllowed:
+                -
+                    position: 1
+                    typeString: int
+        -
+            function:
+                # Files and directories
+                - 'file()'
+                - 'file_*()'
+                - 'readfile()'
+                - 'fopen()'
+                - 'fread()'
+                - 'fwrite()'
+                - 'fputs()'
+                - 'fgets()'
+                - 'fgetc()'
+                - 'fgetcsv()'
+                - 'fputcsv()'
+                - 'fpassthru()'
+                - 'fscanf()'
+                - 'tmpfile()'
+                - 'tempnam()'
+                - 'unlink()'
+                - 'rename()'
+                - 'copy()'
+                - 'mkdir()'
+                - 'rmdir()'
+                - 'touch()'
+                - 'chmod()'
+                - 'chown()'
+                - 'chgrp()'
+                - 'symlink()'
+                - 'link()'
+                - 'readlink()'
+                - 'realpath()'
+                - 'glob()'
+                - 'scandir()'
+                - 'opendir()'
+                - 'dir()'
+                - 'is_file()'
+                - 'is_dir()'
+                - 'is_link()'
+                - 'is_readable()'
+                - 'is_writable()'
+                - 'is_writeable()'
+                - 'is_executable()'
+                - 'filesize()'
+                - 'filemtime()'
+                - 'filectime()'
+                - 'fileatime()'
+                - 'fileperms()'
+                - 'stat()'
+                - 'lstat()'
+                - 'disk_free_space()'
+                - 'disk_total_space()'
+                - 'parse_ini_file()'
+                - 'move_uploaded_file()'
+                - 'md5_file()'
+                - 'sha1_file()'
+                - 'hash_file()'
+                - 'hash_hmac_file()'
+                - 'mime_content_type()'
+                - 'getimagesize()'
+                - 'simplexml_load_file()'
+                # Network
+                - 'curl_*()'
+                - 'fsockopen()'
+                - 'pfsockopen()'
+                - 'stream_socket_*()'
+                - 'stream_get_contents()'
+                - 'socket_*()'
+                - 'ftp_*()'
+                - 'dns_*()'
+                - 'checkdnsrr()'
+                - 'getmxrr()'
+                - 'gethostbyname()'
+                - 'gethostbynamel()'
+                - 'gethostbyaddr()'
+                - 'get_headers()'
+                - 'mail()'
+                - 'mb_send_mail()'
+                - 'header()'
+                - 'setcookie()'
+                - 'setrawcookie()'
+                # Processes
+                - 'exec()'
+                - 'shell_exec()'
+                - 'system()'
+                - 'passthru()'
+                - 'popen()'
+                - 'proc_*()'
+                - 'pcntl_*()'
+                - 'posix_*()'
+                - 'sleep()'
+                - 'usleep()'
+                - 'time_nanosleep()'
+                - 'time_sleep_until()'
+                # Environment, logs, and stores
+                - 'getenv()'
+                - 'putenv()'
+                - 'ini_get()'
+                - 'ini_set()'
+                - 'setlocale()'
+                - 'locale_get_default()'
+                - 'locale_set_default()'
+                - 'filter_input()'
+                - 'filter_input_array()'
+                - 'getallheaders()'
+                - 'apache_request_headers()'
+                - 'gethostname()'
+                - 'getmypid()'
+                - 'getcwd()'
+                - 'chdir()'
+                - 'sys_get_temp_dir()'
+                - 'error_log()'
+                - 'syslog()'
+                - 'openlog()'
+                - 'session_*()'
+                - 'apcu_*()'
+                - 'mysqli_*()'
+                - 'pg_*()'
+            message: 'Domain and Application do not reach the filesystem, the network, a process, the environment, or a data store directly, and do not sleep (IMP-09). Introduce a port and an Infrastructure adapter.'
+            errorIdentifier: 'ddd.io.function'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # Unseeded or ambient randomness breaks Domain and Application determinism (DOM-17).
+            function:
+                - 'random_int()'
+                - 'random_bytes()'
+                - 'openssl_random_pseudo_bytes()'
+                - 'password_hash()'
+                - 'rand()'
+                - 'mt_rand()'
+                - 'srand()'
+                - 'mt_srand()'
+                - 'lcg_value()'
+                - 'array_rand()'
+                - 'shuffle()'
+                - 'str_shuffle()'
+            message: 'Domain and Application never call ambient randomness (DOM-17). Inject a port in Application/{Context}/Contracts when entropy is needed.'
+            errorIdentifier: 'ddd.random.function'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+
+    # $_SERVER['REQUEST_TIME'] is a clock read. Every superglobal is ambient input.
+    disallowedSuperglobals:
+        -
+            superglobal:
+                - '$GLOBALS'
+                - '$_SERVER'
+                - '$_ENV'
+                - '$_GET'
+                - '$_POST'
+                - '$_COOKIE'
+                - '$_FILES'
+                - '$_REQUEST'
+                - '$_SESSION'
+            message: 'Domain and Application read no superglobal. The entrypoint passes each value in the Request DTO.'
+            errorIdentifier: 'ddd.ambient.superglobal'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+
+    disallowedStaticCalls:
+        -
+            # instance() wraps the instant that the clock returned. Every other
+            # static call (now, today, parse, create, ...) can read the clock.
+            # Carbon declares methods across CarbonImmutable, Carbon\Traits\*, and CarbonInterface.
+            method:
+                - 'Carbon\CarbonImmutable::*()'
+                - 'Carbon\Traits\*::*()'
+                - 'Carbon\CarbonInterface::*()'
+            exclude:
+                - '*::instance()'
+            message: 'In Domain and Application the only static call on CarbonImmutable is instance().'
+            errorIdentifier: 'ddd.clock.static'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            method:
+                - 'DateTime::*()'
+                - 'DateTimeImmutable::*()'
+            message: 'Domain and Application use CarbonImmutable only, never native DateTime or DateTimeImmutable factories.'
+            errorIdentifier: 'ddd.clock.static'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # A system actor passes checks that a user does not (ENT-05). Only an entrypoint
+            # that no web request controls may build one. A webhook controller may
+            # build one after it verifies the signature of the request.
+            method: 'App\Application\Shared\DTOs\Actor::system()'
+            message: 'Only a command, a job, a listener, or a verified webhook builds a system actor.'
+            errorIdentifier: 'ddd.actor.system'
+            allowIn:
+                - app/Console/*
+                - app/Jobs/*
+                - app/Listeners/*
+                - app/Http/Webhooks/*
+        -
+            # Entrypoints may read $request->user()->uuid only (ENT-06), never query User or any Eloquent model directly.
+            method:
+                - 'App\Models\User::*()'
+                - 'Illuminate\Database\Eloquent\Model::*()'
+            message: 'Entrypoints never query or mutate App\Models\User or Eloquent models directly. Read $request->user()->uuid only.'
+            errorIdentifier: 'ddd.entrypoint.userQuery'
+            allowExceptIn:
+                - app/Http/*
+                - app/Livewire/*
+                - app/View/*
+                - app/Console/*
+                - app/Jobs/*
+                - app/Listeners/*
+                - app/Rules/*
+                - app/Policies/*
+                - app/Events/*
+                - app/Mail/*
+                - app/Notifications/*
+
+        -
+            method:
+                - 'Locale::getDefault()'
+                - 'Locale::setDefault()'
+            message: 'Domain and Application never read or change the ambient PHP locale (TIME-04).'
+            errorIdentifier: 'ddd.io.function'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+
+    disallowedMethodCalls:
+        -
+            # Entrypoints never call instance methods on User or any Eloquent model (ENT-01, ENT-06).
+            method:
+                - 'App\Models\User::*()'
+                - 'Illuminate\Database\Eloquent\Model::*()'
+            message: 'Entrypoints never query or mutate App\Models\User or Eloquent models directly. Read $request->user()->uuid only.'
+            errorIdentifier: 'ddd.entrypoint.userQuery'
+            allowExceptIn:
+                - app/Http/*
+                - app/Livewire/*
+                - app/View/*
+                - app/Console/*
+                - app/Jobs/*
+                - app/Listeners/*
+                - app/Rules/*
+                - app/Policies/*
+                - app/Events/*
+                - app/Mail/*
+                - app/Notifications/*
+        -
+            # Allowlist of deterministic CarbonImmutable instance methods in Domain and Application (TIME-04).
+            # Carbon declares methods on CarbonImmutable, Carbon\Traits\*, CarbonInterface,
+            # DateTimeImmutable, and DateTimeInterface; matching all of them prevents trait-declared
+            # methods such as Carbon\Traits\Date::nowWithSameTz() from slipping past the allowlist.
+            # Every unlisted method (nowWithSameTz, isPast, isFuture, isCurrent*, ago, fromNow,
+            # calendar, diffForHumans, toMutable, modify, carbonize, etc.) is forbidden by default.
+            method:
+                - 'Carbon\CarbonImmutable::*()'
+                - 'Carbon\Traits\*::*()'
+                - 'Carbon\CarbonInterface::*()'
+                - 'DateTimeImmutable::*()'
+                - 'DateTimeInterface::*()'
+            exclude:
+                # Constructors are reported under ddd.clock.new below
+                - '*::__construct()'
+                # Formatting & serialization
+                - '*::format()'
+                - '*::toIso8601String()'
+                - '*::toRfc3339String()'
+                - '*::toAtomString()'
+                - '*::toDateString()'
+                - '*::toTimeString()'
+                - '*::toDateTimeString()'
+                - '*::toDateTimeLocalString()'
+                - '*::toW3cString()'
+                - '*::getTimestamp()'
+                - '*::getTimestampMs()'
+                - '*::getOffset()'
+                - '*::getTimezone()'
+                - '*::getOffsetString()'
+                # Pure timezone & calendar arithmetic
+                - '*::utc()'
+                - '*::setTimezone()'
+                - '*::shiftTimezone()'
+                - '*::copy()'
+                - '*::clone()'
+                - '*::add*()'
+                - '*::sub*()'
+                - '*::startOf*()'
+                - '*::endOf*()'
+                - '*::setTime()'
+                - '*::setDate()'
+                - '*::setTimeFromTimeString()'
+                - '*::setDateTime()'
+                - '*::setUnit()'
+                - '*::setMicrosecond()'
+                - '*::floor*()'
+                - '*::ceil*()'
+                - '*::round*()'
+                # Pure calendar predicates that inspect only the instant itself
+                - '*::isLastOfMonth()'
+                - '*::isStartOfDay()'
+                - '*::isEndOfDay()'
+                - '*::isMidnight()'
+                - '*::isMidday()'
+                - '*::isMonday()'
+                - '*::isTuesday()'
+                - '*::isWednesday()'
+                - '*::isThursday()'
+                - '*::isFriday()'
+                - '*::isSaturday()'
+                - '*::isSunday()'
+                - '*::isLeapYear()'
+                - '*::isUtc()'
+                - '*::isDST()'
+                # Handled by the explicit-instant rules below (must pass non-null DateTimeInterface, never omitted, null, or string like 'now'/'today')
+                - '*::equalTo()'
+                - '*::eq()'
+                - '*::notEqualTo()'
+                - '*::ne()'
+                - '*::greaterThan()'
+                - '*::gt()'
+                - '*::greaterThanOrEqualTo()'
+                - '*::gte()'
+                - '*::lessThan()'
+                - '*::lt()'
+                - '*::lessThanOrEqualTo()'
+                - '*::lte()'
+                - '*::isAfter()'
+                - '*::isBefore()'
+                - '*::isSameDay()'
+                - '*::isSameMonth()'
+                - '*::isSameYear()'
+                - '*::isSameHour()'
+                - '*::isSameMinute()'
+                - '*::isSameSecond()'
+                - '*::isSameUnit()'
+                - '*::isSameAs()'
+                - '*::between()'
+                - '*::betweenIncluded()'
+                - '*::betweenExcluded()'
+                - '*::closest()'
+                - '*::farthest()'
+                - '*::diff()'
+                - '*::diffInDays()'
+                - '*::diffInHours()'
+                - '*::diffInMinutes()'
+                - '*::diffInSeconds()'
+                - '*::diffInMilliseconds()'
+                - '*::diffInMicroseconds()'
+                - '*::diffInWeeks()'
+                - '*::diffInMonths()'
+                - '*::diffInQuarters()'
+                - '*::diffInYears()'
+                - '*::diffAsCarbonInterval()'
+                - '*::diffAsDateInterval()'
+                - '*::min()'
+                - '*::max()'
+                - '*::average()'
+                - '*::isBirthday()'
+            message: 'This CarbonImmutable method is not on the deterministic allowlist (it may read the clock or produce a mutable date). Compare with an explicit instant instead.'
+            errorIdentifier: 'ddd.clock.method'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # Methods taking one instant at position 1: omitting it, passing null, or passing a
+            # relative string ('now', 'today') can read the system clock. Require a non-null DateTimeInterface.
+            method:
+                - 'Carbon\CarbonImmutable::equalTo()'
+                - 'Carbon\Traits\*::equalTo()'
+                - 'Carbon\CarbonImmutable::eq()'
+                - 'Carbon\Traits\*::eq()'
+                - 'Carbon\CarbonImmutable::notEqualTo()'
+                - 'Carbon\Traits\*::notEqualTo()'
+                - 'Carbon\CarbonImmutable::ne()'
+                - 'Carbon\Traits\*::ne()'
+                - 'Carbon\CarbonImmutable::greaterThan()'
+                - 'Carbon\Traits\*::greaterThan()'
+                - 'Carbon\CarbonImmutable::gt()'
+                - 'Carbon\Traits\*::gt()'
+                - 'Carbon\CarbonImmutable::greaterThanOrEqualTo()'
+                - 'Carbon\Traits\*::greaterThanOrEqualTo()'
+                - 'Carbon\CarbonImmutable::gte()'
+                - 'Carbon\Traits\*::gte()'
+                - 'Carbon\CarbonImmutable::lessThan()'
+                - 'Carbon\Traits\*::lessThan()'
+                - 'Carbon\CarbonImmutable::lt()'
+                - 'Carbon\Traits\*::lt()'
+                - 'Carbon\CarbonImmutable::lessThanOrEqualTo()'
+                - 'Carbon\Traits\*::lessThanOrEqualTo()'
+                - 'Carbon\CarbonImmutable::lte()'
+                - 'Carbon\Traits\*::lte()'
+                - 'Carbon\CarbonImmutable::isAfter()'
+                - 'Carbon\Traits\*::isAfter()'
+                - 'Carbon\CarbonImmutable::isBefore()'
+                - 'Carbon\Traits\*::isBefore()'
+                - 'Carbon\CarbonImmutable::isSameDay()'
+                - 'Carbon\Traits\*::isSameDay()'
+                - 'Carbon\CarbonImmutable::isSameMonth()'
+                - 'Carbon\Traits\*::isSameMonth()'
+                - 'Carbon\CarbonImmutable::isSameYear()'
+                - 'Carbon\Traits\*::isSameYear()'
+                - 'Carbon\CarbonImmutable::isSameHour()'
+                - 'Carbon\Traits\*::isSameHour()'
+                - 'Carbon\CarbonImmutable::isSameMinute()'
+                - 'Carbon\Traits\*::isSameMinute()'
+                - 'Carbon\CarbonImmutable::isSameSecond()'
+                - 'Carbon\Traits\*::isSameSecond()'
+                - 'Carbon\CarbonImmutable::diff()'
+                - 'Carbon\Traits\*::diff()'
+                - 'DateTimeImmutable::diff()'
+                - 'DateTimeInterface::diff()'
+                - 'Carbon\CarbonImmutable::diffInDays()'
+                - 'Carbon\Traits\*::diffInDays()'
+                - 'Carbon\CarbonImmutable::diffInHours()'
+                - 'Carbon\Traits\*::diffInHours()'
+                - 'Carbon\CarbonImmutable::diffInMinutes()'
+                - 'Carbon\Traits\*::diffInMinutes()'
+                - 'Carbon\CarbonImmutable::diffInSeconds()'
+                - 'Carbon\Traits\*::diffInSeconds()'
+                - 'Carbon\CarbonImmutable::diffInMilliseconds()'
+                - 'Carbon\Traits\*::diffInMilliseconds()'
+                - 'Carbon\CarbonImmutable::diffInMicroseconds()'
+                - 'Carbon\Traits\*::diffInMicroseconds()'
+                - 'Carbon\CarbonImmutable::diffInWeeks()'
+                - 'Carbon\Traits\*::diffInWeeks()'
+                - 'Carbon\CarbonImmutable::diffInMonths()'
+                - 'Carbon\Traits\*::diffInMonths()'
+                - 'Carbon\CarbonImmutable::diffInQuarters()'
+                - 'Carbon\Traits\*::diffInQuarters()'
+                - 'Carbon\CarbonImmutable::diffInYears()'
+                - 'Carbon\Traits\*::diffInYears()'
+                - 'Carbon\CarbonImmutable::diffAsCarbonInterval()'
+                - 'Carbon\Traits\*::diffAsCarbonInterval()'
+                - 'Carbon\CarbonImmutable::diffAsDateInterval()'
+                - 'Carbon\Traits\*::diffAsDateInterval()'
+                - 'Carbon\CarbonImmutable::min()'
+                - 'Carbon\Traits\*::min()'
+                - 'Carbon\CarbonImmutable::max()'
+                - 'Carbon\Traits\*::max()'
+                - 'Carbon\CarbonImmutable::average()'
+                - 'Carbon\Traits\*::average()'
+                - 'Carbon\CarbonImmutable::isBirthday()'
+                - 'Carbon\Traits\*::isBirthday()'
+            message: 'Pass an explicit non-null DateTimeInterface instant (omitting it, passing null, or passing a string can read the system clock).'
+            errorIdentifier: 'ddd.clock.implicitNow'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+            allowParamsInAllowed:
+                -
+                    position: 1
+                    typeString: DateTimeInterface
+        -
+            # Methods taking two instants at positions 1 and 2.
+            method:
+                - 'Carbon\CarbonImmutable::between()'
+                - 'Carbon\Traits\*::between()'
+                - 'Carbon\CarbonImmutable::betweenIncluded()'
+                - 'Carbon\Traits\*::betweenIncluded()'
+                - 'Carbon\CarbonImmutable::betweenExcluded()'
+                - 'Carbon\Traits\*::betweenExcluded()'
+                - 'Carbon\CarbonImmutable::closest()'
+                - 'Carbon\Traits\*::closest()'
+                - 'Carbon\CarbonImmutable::farthest()'
+                - 'Carbon\Traits\*::farthest()'
+            message: 'Pass two explicit non-null DateTimeInterface instants (passing null or a string can read the system clock).'
+            errorIdentifier: 'ddd.clock.implicitNow'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+            allowParamsInAllowed:
+                -
+                    position: 1
+                    typeString: DateTimeInterface
+                -
+                    position: 2
+                    typeString: DateTimeInterface
+        -
+            # Methods taking a unit/format at position 1 and the comparison instant at position 2.
+            method:
+                - 'Carbon\CarbonImmutable::isSameUnit()'
+                - 'Carbon\Traits\*::isSameUnit()'
+                - 'Carbon\CarbonImmutable::isSameAs()'
+                - 'Carbon\Traits\*::isSameAs()'
+            message: 'Pass an explicit non-null DateTimeInterface instant as argument 2 (passing null or a string can read the system clock).'
+            errorIdentifier: 'ddd.clock.implicitNow'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+            allowParamsInAllowed:
+                -
+                    position: 2
+                    typeString: DateTimeInterface
+        -
+            # Week-boundary methods read first_day_of_week from the ambient Carbon locale
+            # when called with no argument or null (TIME-04). Require an explicit non-null
+            # int or Carbon\WeekDay.
+            method:
+                - 'Carbon\CarbonImmutable::startOfWeek()'
+                - 'Carbon\Traits\*::startOfWeek()'
+                - 'Carbon\CarbonImmutable::endOfWeek()'
+                - 'Carbon\Traits\*::endOfWeek()'
+                - 'Carbon\CarbonImmutable::floorWeek()'
+                - 'Carbon\Traits\*::floorWeek()'
+                - 'Carbon\CarbonImmutable::ceilWeek()'
+                - 'Carbon\Traits\*::ceilWeek()'
+                - 'Carbon\CarbonImmutable::roundWeek()'
+                - 'Carbon\Traits\*::roundWeek()'
+            message: 'Pass an explicit non-null Carbon\WeekDay or int week-boundary day (omitting it or passing null depends on the ambient locale, TIME-04).'
+            errorIdentifier: 'ddd.clock.locale'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+            allowParamsInAllowed:
+                -
+                    position: 1
+                    typeString: 'Carbon\WeekDay|int'
+        -
+            # Dynamic unit boundary/arithmetic and weekday helpers read either the ambient
+            # Carbon locale ('week') or global static Carbon::getWeekendDays() ('weekday').
+            # Call explicit unit methods such as startOfDay(), startOfWeek($day), addDays(),
+            # or inspect dayOfWeekIso / isSaturday() / isSunday() instead (TIME-04).
+            method:
+                - 'Carbon\CarbonImmutable::startOf()'
+                - 'Carbon\Traits\*::startOf()'
+                - 'Carbon\CarbonImmutable::endOf()'
+                - 'Carbon\Traits\*::endOf()'
+                - 'Carbon\CarbonImmutable::add()'
+                - 'Carbon\Traits\*::add()'
+                - 'Carbon\CarbonImmutable::sub()'
+                - 'Carbon\Traits\*::sub()'
+                - 'Carbon\CarbonImmutable::subtract()'
+                - 'Carbon\Traits\*::subtract()'
+                - 'Carbon\CarbonImmutable::addUnit()'
+                - 'Carbon\Traits\*::addUnit()'
+                - 'Carbon\CarbonImmutable::subUnit()'
+                - 'Carbon\Traits\*::subUnit()'
+                - 'Carbon\CarbonImmutable::addUnitNoOverflow()'
+                - 'Carbon\Traits\*::addUnitNoOverflow()'
+                - 'Carbon\CarbonImmutable::subUnitNoOverflow()'
+                - 'Carbon\Traits\*::subUnitNoOverflow()'
+                - 'Carbon\CarbonImmutable::addWeekday()'
+                - 'Carbon\Traits\*::addWeekday()'
+                - 'Carbon\CarbonImmutable::addWeekdays()'
+                - 'Carbon\Traits\*::addWeekdays()'
+                - 'Carbon\CarbonImmutable::subWeekday()'
+                - 'Carbon\Traits\*::subWeekday()'
+                - 'Carbon\CarbonImmutable::subWeekdays()'
+                - 'Carbon\Traits\*::subWeekdays()'
+            message: 'Use explicit deterministic unit methods (e.g. startOfDay(), startOfWeek(WeekDay::Monday->value), addDays(), isSaturday()) instead of locale- or global-weekend-dependent helpers (TIME-04).'
+            errorIdentifier: 'ddd.clock.locale'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # A permitted CarbonImmutable method can return a Carbon object that is not a date:
+            # getTimezone() and the timezone property return a CarbonTimeZone, and
+            # diffAsCarbonInterval() returns a CarbonInterval. Some methods of these objects
+            # read the system clock: CarbonTimeZone::toOffsetName() takes the offset that the
+            # zone has at the present time, and CarbonInterval::toPeriod() starts the period at
+            # the present time. Every method that CarbonTimeZone declares is forbidden, so only
+            # the methods of PHP's own DateTimeZone remain (getName(), getOffset($instant),
+            # getLocation(), getTransitions()). verify.php calls every other method of these
+            # objects that takes no argument under two test clocks and multiple locales.
+            method:
+                - 'Carbon\CarbonTimeZone::*()'
+                - 'Carbon\CarbonInterval::toPeriod()'
+                - 'Carbon\CarbonInterval::forHumans()'
+                - 'Carbon\CarbonInterval::getSettings()'
+                - 'Carbon\CarbonInterval::getLocalTranslator()'
+                - 'Carbon\CarbonInterval::locale()'
+                - 'Carbon\CarbonPeriod::*()'
+                - 'Carbon\CarbonPeriodImmutable::*()'
+            message: 'This method reads the system clock or the ambient locale. From a time zone, take getName() or getOffset($instant). Build no period from an interval and do not format localized prose in Domain or Application.'
+            errorIdentifier: 'ddd.clock.returned'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            method:
+                - 'DateTime::__construct()'
+                - 'DateTimeImmutable::__construct()'
+                - 'Carbon\CarbonImmutable::__construct()'
+            message: 'Domain and Application do not construct date objects directly. Take the instant from Psr\Clock\ClockInterface in the use case.'
+            errorIdentifier: 'ddd.clock.new'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+
+    disallowedProperties:
+        -
+            property: 'Carbon\CarbonImmutable::$age'
+            message: 'CarbonImmutable::$age reads the system clock. Compute age against an explicit instant.'
+            errorIdentifier: 'ddd.clock.property'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # Magic properties whose value changes with the ambient Carbon locale (TIME-04).
+            property:
+                - 'Carbon\CarbonImmutable::$dayName'
+                - 'Carbon\CarbonImmutable::$firstWeekDay'
+                - 'Carbon\CarbonImmutable::$hourOfWeek'
+                - 'Carbon\CarbonImmutable::$lastWeekDay'
+                - 'Carbon\CarbonImmutable::$locale'
+                - 'Carbon\CarbonImmutable::$localeDayOfWeek'
+                - 'Carbon\CarbonImmutable::$localeMonth'
+                - 'Carbon\CarbonImmutable::$meridiem'
+                - 'Carbon\CarbonImmutable::$microsecondOfWeek'
+                - 'Carbon\CarbonImmutable::$millisecondOfWeek'
+                - 'Carbon\CarbonImmutable::$minDayName'
+                - 'Carbon\CarbonImmutable::$minuteOfWeek'
+                - 'Carbon\CarbonImmutable::$monthName'
+                - 'Carbon\CarbonImmutable::$secondOfWeek'
+                - 'Carbon\CarbonImmutable::$shortDayName'
+                - 'Carbon\CarbonImmutable::$shortLocaleDayOfWeek'
+                - 'Carbon\CarbonImmutable::$shortLocaleMonth'
+                - 'Carbon\CarbonImmutable::$shortMonthName'
+                - 'Carbon\CarbonImmutable::$upperMeridiem'
+                - 'Carbon\CarbonImmutable::$week'
+            message: 'This CarbonImmutable property depends on the ambient locale (TIME-04). Use ISO/numeric fields (such as dayOfWeekIso or isoWeek) or format localized text in the entrypoint.'
+            errorIdentifier: 'ddd.clock.property'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+
+    disallowedClasses:
+        -
+            # Domain and Application use CarbonImmutable only (TIME-03).
+            class: 'Carbon\Carbon'
+            message: 'Domain and Application use CarbonImmutable only.'
+            errorIdentifier: 'ddd.clock.mutable'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # IntlCalendar::getNow() and a new IntlCalendar read the system clock;
+            # IntlDateFormatter and IntlTimeZone read the default time zone or locale.
+            class:
+                - 'DateTime'
+                - 'DateTimeImmutable'
+                - 'IntlCalendar'
+                - 'IntlGregorianCalendar'
+                - 'IntlDateFormatter'
+                - 'IntlTimeZone'
+            message: 'Domain and Application use CarbonImmutable only, never DateTime, DateTimeImmutable, or the date/time-zone classes of the intl extension.'
+            errorIdentifier: 'ddd.clock.native'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            class:
+                - 'Random\Randomizer'
+                - 'Random\Engine'
+                - 'Random\CryptoSafeEngine'
+                - 'Random\Engine\Mt19937'
+                - 'Random\Engine\PcgOneseq128XslRr64'
+                - 'Random\Engine\Secure'
+                - 'Random\Engine\Xoshiro256StarStar'
+            message: 'Domain and Application never use Random\Randomizer or Random\Engine implementations directly (DOM-17). Inject a port when entropy is needed.'
+            errorIdentifier: 'ddd.random.class'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*
+        -
+            # PHP's own classes for files, databases, XML/HTML I/O, and network services (IMP-09).
+            # Pest cannot report them, because toOnlyUse() ignores every class that PHP defines.
+            # SplFileInfo is forbidden too because SplFileInfo::openFile() performs direct
+            # filesystem I/O (including file creation/truncation). Pass a pure DTO instead (INF-12).
+            class:
+                - 'PDO'
+                - 'PDOStatement'
+                - 'Pdo\Pgsql'
+                - 'Pdo\Mysql'
+                - 'Pdo\Sqlite'
+                - 'Pdo\Dblib'
+                - 'Pdo\Firebird'
+                - 'Pdo\Odbc'
+                - 'DOMDocument'
+                - 'SimpleXMLElement'
+                - 'XMLReader'
+                - 'Dom\HTMLDocument'
+                - 'Dom\XMLDocument'
+                - 'ResourceBundle'
+                - 'mysqli'
+                - 'SQLite3'
+                - 'SplFileInfo'
+                - 'SplFileObject'
+                - 'SplTempFileObject'
+                - 'DirectoryIterator'
+                - 'FilesystemIterator'
+                - 'RecursiveDirectoryIterator'
+                - 'GlobIterator'
+                - 'ZipArchive'
+                - 'Phar'
+                - 'PharData'
+                - 'finfo'
+                - 'SoapClient'
+                - 'Redis'
+                - 'Memcached'
+            message: 'Domain and Application do not reach the filesystem, the network, or a data store directly. Introduce a port and an Infrastructure adapter.'
+            errorIdentifier: 'ddd.io.class'
+            allowExceptIn:
+                - app/Domain/*
+                - app/Application/*

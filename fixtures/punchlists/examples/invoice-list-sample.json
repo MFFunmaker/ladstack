@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "invoice-list-sample",
+  "kind": "feature",
+  "title": "Invoice list sample",
+  "goal": "Show a billing clerk the issued invoices with their due dates on one page.",
+  "authority": [
+    {
+      "path": "docs/specs/invoice-list.md",
+      "governs": "columns, order, and empty state of the invoice list"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "build-invoice-list",
+      "title": "Build the invoice list",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "lenses": ["INTERFACE_USABILITY"],
+      "allowed": "code",
+      "steps": [
+        "Add the read use case and the page that lists issued invoices in due date order."
+      ],
+      "outcomes": [
+        "The list shows each issued invoice once, in due date order, on wide and narrow screens."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the invoice list",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "A second vendor has checked the order, the empty state, and the links.",
+      "allowed": "code",
+      "steps": [
+        "Check the list for a wrong order, a missing empty state, and links that lead nowhere."
+      ],
+      "outcomes": [
+        "No confirmed defect remains."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ]
+}

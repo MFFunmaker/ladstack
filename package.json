@@ -1,0 +1,53 @@
+{
+  "name": "ladstack",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Laravel-and-DDD Stack: agent guidance, a JSON punch-list format, and the lad runner.",
+  "homepage": "https://ladstack.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MFFunmaker/ladstack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MFFunmaker/ladstack/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "lad": "runner/src/cli.ts"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "brand/",
+    "!brand/source/",
+    "guidance/",
+    "!guidance/reference/laravel-ddd/vendor/",
+    "!guidance/reference/laravel-ddd/.phpunit.cache/",
+    "runner/prices.json",
+    "runner/profiles.json",
+    "runner/src/",
+    "runner/web/",
+    "schema/",
+    "scripts/slice-php.php",
+    "templates/"
+  ],
+  "scripts": {
+    "lad": "node --disable-warning=ExperimentalWarning runner/src/cli.ts",
+    "check": "tsc -p .",
+    "test": "node --disable-warning=ExperimentalWarning --test \"runner/test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "acorn": "8.19.0",
+    "ajv": "8.20.0",
+    "iconv-lite": "0.7.3",
+    "saxes": "6.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  }
+}

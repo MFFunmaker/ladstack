@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../schema/punchlist.schema.json",
+  "schemaVersion": 1,
+  "id": "status-badge-sample",
+  "kind": "feature",
+  "title": "Status badge sample",
+  "goal": "Give the invoice pages one badge component for the states draft, issued, and void.",
+  "authority": [
+    {
+      "path": "docs/specs/status-badge.md",
+      "governs": "badge labels, colors, and accessibility rules"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "build-status-badge",
+      "title": "Build the status badge",
+      "mode": "FEATURE_IMPLEMENTATION",
+      "goal": "The badge shows each state with a text label and a color that passes the contrast rule.",
+      "allowed": "code",
+      "lenses": ["INTERFACE_USABILITY"],
+      "steps": [
+        "Add the badge component with one variant for each state."
+      ],
+      "outcomes": [
+        "Each variant passes the contrast test and has a text label."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the status badge",
+      "mode": "REVIEW_AND_FIX",
+      "profile": "openai-gpt-6-astra",
+      "goal": "A second vendor has checked the markup and the accessibility of the badge.",
+      "allowed": "code",
+      "steps": [
+        "Check each variant for a missing label and for a color that carries the only signal."
+      ],
+      "outcomes": [
+        "No accessibility defect remains."
+      ],
+      "checks": [
+        "php artisan test --compact"
+      ]
+    }
+  ],
+  "blindspots": [
+    "The badge reads no data and changes no state, so no money, time, or access rule applies to it."
+  ],
+  "done": [
+    "Each badge variant renders and passes the accessibility checks."
+  ]
+}
