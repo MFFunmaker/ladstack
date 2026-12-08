@@ -296,7 +296,7 @@ describe('Critical settlement and non-redundant decision loop regressions', () =
         const config = {
             base: 'develop', wrapper: null, ownerAnswers: 'docs/owner-answers.md', gate: ['true'], defaultProfile: 'anthropic-opus-5.5',
             settings: {}, frozen: [], requirementTests: null, audits: { composer: null, npm: null }, writableRoots: [],
-            caps: { memoryMax: '24G', cpuQuota: '1600%' }, punchListDirectory: 'docs/punchlists', risk: defaultRiskBar,
+            caps: { memoryMax: '24G', cpuQuota: '1600%' }, punchListDirectory: 'docs/punchlists', specDirectory: 'docs/specs', auditDirectory: 'docs/audits', risk: defaultRiskBar,
         };
 
         const remPrompt = taskPrompt(list, list.tasks[1]!, run, config, process.cwd());

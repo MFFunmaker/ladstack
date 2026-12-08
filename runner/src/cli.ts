@@ -7,11 +7,13 @@ import { branchName, effectiveAfter, isRunnable, validatePunchListText } from '.
 import type { ValidationOptions, ValidationReport } from './punch-list.ts';
 import { notesCommand, notesUsage } from './ledger-command.ts';
 import { noteCommand } from './notes.ts';
+import { startCommand, startUsage } from './start-command.ts';
 import { renderPunchList } from './show.ts';
 
 const usage = `Usage:
   lad validate <punch-list.json> [--repo <dir>] [--json]
   lad show <punch-list.json>
+${startUsage}
 ${runUsage}
   lad note <text> [--type <type>] [--file <path>[:<line>]] [--agent <name>]
   lad note --close <id> --how fixed|finding|moved|retracted --reason <text>
@@ -24,6 +26,11 @@ ${settingsUsage}
 validate checks a punch list against the schema and its cross-references.
 With --repo, it also checks that every path the punch list names exists there,
 and uses the repository's ladstack.json for the default profile.
+
+start needs no punch list: it writes one from a few words for one kind of work
+(a spec, a punch list from a spec, a feature, a bug fix, a hardening, a schema
+change, or an audit) and runs it. With no kind, it lists the kinds and what
+each one needs. --no-run writes the punch list and starts nothing.
 
 run executes punch lists in order, one agent session per task, and decides
 completion from its own checks. The other commands act on the latest run.
@@ -57,6 +64,10 @@ export function main(argv: string[]): number | Promise<number> {
 
     if (runCommands.includes(command)) {
         return runCommand(command, rest);
+    }
+
+    if (command === 'start') {
+        return startCommand(rest);
     }
 
     if (command === 'note') {

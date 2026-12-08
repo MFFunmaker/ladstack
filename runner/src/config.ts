@@ -57,8 +57,12 @@ export interface RepositoryConfig {
     caps: Caps;
     /** Audit commands run after a lockfile changes. */
     audits: { composer: string | null; npm: string | null };
-    /** Where the repository keeps its punch lists, relative to it. A punch list made from notes goes here. */
+    /** Where the repository keeps its punch lists, relative to it. A punch list made from notes or from a spec goes here. */
     punchListDirectory: string;
+    /** Where the repository keeps its specs, relative to it. A spec or a plan of a schema change that lad start writes goes here. */
+    specDirectory: string;
+    /** Where the repository keeps its audit reports, relative to it. An audit that lad start runs with a report file writes it here. */
+    auditDirectory: string;
     /** The file, relative to the repository, where the owners answer domain questions. An answered question is not asked again. */
     ownerAnswers: string;
     /** What the application runs on, the conditions that can't occur there, and which findings are fixed, judged, or recorded. */
@@ -129,6 +133,15 @@ export function loadRepositoryConfig(root: string): RepositoryConfig {
         problems.push('punchListDirectory must be a path inside the repository, such as docs/punchlists');
     }
 
+    const specDirectory = raw['specDirectory'] ?? 'docs/specs';
+    const auditDirectory = raw['auditDirectory'] ?? 'docs/audits';
+
+    for (const [key, value] of [['specDirectory', specDirectory], ['auditDirectory', auditDirectory]] as const) {
+        if (typeof value !== 'string' || value.trim() === '' || isAbsolute(value) || value.includes('..')) {
+            problems.push(`${key} must be a path inside the repository, such as ${key === 'specDirectory' ? 'docs/specs' : 'docs/audits'}`);
+        }
+    }
+
     const ownerAnswers = raw['ownerAnswers'] ?? 'docs/owner-answers.md';
 
     if (typeof ownerAnswers !== 'string' || isAbsolute(ownerAnswers) || ownerAnswers.includes('..')) {
@@ -190,6 +203,8 @@ export function loadRepositoryConfig(root: string): RepositoryConfig {
             npm: audits.npm === undefined ? `${prefix}npm audit --audit-level=critical` : audits.npm,
         },
         punchListDirectory: (punchListDirectory as string).replace(/\/+$/, ''),
+        specDirectory: (specDirectory as string).replace(/\/+$/, ''),
+        auditDirectory: (auditDirectory as string).replace(/\/+$/, ''),
         ownerAnswers: ownerAnswers as string,
         risk: risk.bar,
         ...(verifier === null ? {} : { verifier }),

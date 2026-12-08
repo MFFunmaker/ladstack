@@ -42,9 +42,9 @@ function notesSection(file: string): string[] {
     ];
 }
 
-/** The commands the runner runs when a task returns done. */
+/** The commands the runner runs when a task returns done, each one time: a check that repeats a command of the done gate adds no run. */
 export function taskChecks(punchList: PunchList, task: Task, config: RepositoryConfig): string[] {
-    return [...config.gate, ...(task.checks ?? punchList.defaults?.checks ?? [])];
+    return [...new Set([...config.gate, ...(task.checks ?? punchList.defaults?.checks ?? [])])];
 }
 
 /**

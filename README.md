@@ -35,6 +35,7 @@ npm install
 npm run lad -- validate path/to/punch-list.json --repo path/to/repository
 npm run lad -- show path/to/punch-list.json
 npm run lad -- run a.json b.json --repo path/to/repository [--after merge|pause|hold]
+npm run lad -- start [<kind> "<subject>" [options]] --repo path/to/repository
 npm run lad -- status --repo path/to/repository
 npm run lad -- watch --repo path/to/repository [--port 4170]
 npm run lad -- answer "Editors publish; authors only draft." --repo path/to/repository
@@ -50,6 +51,33 @@ npm run lad -- profiles
 
 `run` exits 0 when the queue finishes, 2 when it waits for you (a question, a pause, or a held branch), and 1 when it fails or stops. It holds a branch, whatever its `after` setting, when the closing review leaves a critical finding open. Its state and the agents' transcripts are in `~/.local/state/ladstack/`, outside the repository.
 
+### Start work with no punch list
+
+`lad start` writes a punch list from a few words and runs it as `lad run` does. With no kind, it lists the kinds of work:
+
+| Kind | Playbook | You give | The run leaves |
+| --- | --- | --- | --- |
+| `spec` | `SPEC_WRITING` | The feature in one sentence | A spec in `specDirectory`. The agent asks you questions as it writes. |
+| `punch-list` | `SPEC_TO_PUNCHLIST` | `--spec <path>` | A punch list in `punchListDirectory` |
+| `feature` | `FEATURE_IMPLEMENTATION` | The behavior in one sentence | The behavior, with tests that prove it |
+| `bug-fix` | `BUG_FIX` | What should happen, and `--brief` with what happens now | The fix, with a test that fails without it |
+| `hardening` | `FEATURE_HARDENING` | The feature's name | A fix for each gap that matters, each with its test |
+| `schema-change` | `MIGRATION_SCHEMA_CHANGE` | The change, and `--brief` with the requirement that needs it | The migration, or a plan of it with `--output plan` |
+| `audit` | `AUDIT` | The surface, and one `--lens` or more | Findings, and a report file with `--output report` |
+
+```bash
+npm run lad -- start bug-fix "A void cancels each queued notice of the invoice." --brief "After a void, the notice still goes out." --repo <dir>
+npm run lad -- start audit "The invoice void flow" --lens security --lens test-proof --path app/Billing --repo <dir>
+npm run lad -- start punch-list --spec docs/specs/invoice-void.md --no-run --repo <dir>
+```
+
+- The punch list and your request go in the repository's state directory, outside the repository, so the working tree stays clean. `--no-run` writes them and starts nothing. A request with a problem, such as a path that does not exist, writes nothing.
+- A run that changes code (a feature, a bug fix, a hardening, or a schema change) ends with a closing audit and a remediation. The runner gives the audit a model from another vendor than the work, and the remediation a model from another vendor than the audit. `--audit-profile` and `--remediation-profile` name other models. With `--domain money` or `--domain time`, a second audit and remediation follow the first.
+- The branch gets its name from your words, such as `bugfix/void-cancels-each-queued-notice-of-the`. It is held for your review after the run, unless `--after` says `merge` or `pause`. An audit with no report file changes no file, so it has no branch.
+- A bug fix must prove its requirement on the start commit when `ladstack.json` has `requirementTests`; see "Proof on the start commit".
+- `--path` limits a feature, a bug fix, or a hardening to those paths. For a spec and an audit, it names what the agent reads.
+- The other playbooks start no run this way. `lad notes plan` and `lad notes review` start the two that read the notes ledger. The audit brief, the closing audit, the remediation, the closing review, and the post-review check work that a run has made, so a punch list places them after that work.
+
 ### Watch a run in a browser
 
 `lad watch` serves one page at `http://localhost:4170` that shows the repository's latest run, and follows a newer run when it starts. The terminal output and `lad status` stay as they are; the page is a second view of the same files.
@@ -59,6 +87,7 @@ npm run lad -- profiles
 - **The activity chart:** above the console, a chart shows the selected task's reads, edits, commands, tests, commits, and messages over the time of its turns. It has three forms: dots, ridgelines, and blocks. Each form has a flat view (2D), which is the default, and a view with depth (3D), which you can drag to turn. In 3D each kind of action has its own step, so the dots and the blocks show each kind apart; in 2D they stack the kinds in one column. A wait of more than 5 minutes between two turns is not on the time axis: a gap marks it and gives its length, with a yellow hatch when the run waited for your answer. Point at a column, or use the arrow keys, to read its counts. The page keeps your choice of form and view. The 3D view needs WebGL 2; without it, the page keeps the flat view.
 - **What it can do:** answer a question, send a message to the agent, change the model and effort of a task, stop the run before its next turn, and continue a run that stopped. Each of these is also a command.
 - **Merge a held branch:** a held run shows "Merge into develop" in place of "Resume". It asks once more, with the branch's name and a choice to delete the branch after, then runs `lad resume --merge [--delete-branch]`: the runner merges with `--no-ff` and its own message, runs the done gate again when the base moved since the branch started, and continues the run. A merge that conflicts stops and changes nothing. To end a stopped run early, for example before a second audit pair that a follow-up doesn't need, `lad resume --merge --skip-rest` marks the tasks that have not started as skipped by you and merges the branch; it refuses while a task is part-way through.
+- **Start work:** "Start work", at the top of the list, shows each kind of work that `lad start` knows, in the order of the work: plan, build, check. Choose a kind, and the page shows what its playbook does, what you give, what you get, and a form for your words. Below the form, "The run" lists the tasks that the run will have and the model of each, with a list to choose another model that the vendor rules allow. It also shows the branch that the run makes, and it follows the form as you write. "Start the run" writes the punch list and starts it. The kinds that need a choice made elsewhere (notes to plan or to review, and a punch list to run) open that place. "Checks inside a run" lists the playbooks that never start a run. When the repository has no run, the page opens here; when no run is in progress, the header has a "Start work" button.
 - **Start a run:** "Punch lists", below the notes ledger, lists the punch lists in `punchListDirectory` as ready (valid, and no run of the repository ran it), ran, or invalid, with why `lad run` refuses it. Choose a ready one, choose what happens after it (merge into develop, merge then pause, or hold the branch for your review), and start it, when no other run is in the way.
 - **A start that can't happen:** before the page starts a run, a review, or a plan, it makes every check that `lad run` makes, and it refuses with the same reasons. For example, it names the paths with changes that are not committed. A refused start changes nothing: no note is marked, and no punch list stays behind. The start buttons are off while a reason holds, and they say it. If a start fails after those checks, a notice at the top says that nothing ran, with what the runner wrote.
 - **How it reads:** it follows the system's light or dark theme, works with the keyboard alone and with a screen reader, and keeps still when the system asks for reduced motion. The activity list is a terminal that colors the parts of each line: the command, its subcommand, flags, strings, paths, operators, and exit codes. It keeps its place while you read earlier rows. Below it, "Show" narrows it to the agent's messages, the commands, or the checks, and a switch shows long commands in full or as their first three lines.
@@ -128,7 +157,8 @@ Each target repository has a `ladstack.json` at its root:
 - `wrapper` is optional: set it to `null` (or omit it) to run commands directly on the host instead of through a container wrapper like `lando`.
 - `writableRoots` lists directories outside the repository that Codex's sandbox may write (for example, Lando writes `~/.lando` on every command). The sandbox already reaches Docker when a container wrapper is used, so DCG, the branch, and the caps are the real guards, as they are for Claude Code.
 - `ownerAnswers` is the file where the owners answer domain questions, `docs/owner-answers.md` by default. When it exists, every prompt names it, and agents don't raise a question that it answers. Each prompt also lists the domain questions that the run's earlier tasks raised, so a later task doesn't raise one again.
-- `punchListDirectory` is where a punch list made from notes goes, `docs/punchlists` by default.
+- `punchListDirectory` is where a punch list made from notes or from a spec goes, `docs/punchlists` by default.
+- `specDirectory` is where a spec or a plan of a schema change that `lad start` writes goes, and where the watch page finds the specs to plan, `docs/specs` by default. `auditDirectory` is where an audit's report file goes, `docs/audits` by default.
 - `audits` can override the commands run after a lockfile changes. They default to `composer audit` and `npm audit --audit-level=critical` through the wrapper.
 - The caps apply to each agent session and each check. Work a wrapper hands to Docker, such as Lando's containers, runs outside them.
 - `risk` is the application's risk bar. Every prompt gives it to the agent:

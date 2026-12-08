@@ -986,6 +986,64 @@ pre {
 .field label { font-size: 0.9rem; }
 .field select { width: 100%; }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 0.9rem; margin-top: 0.75rem; }
+/* ---------- start work: the kinds of work in a list, and the chosen kind's form beside it ---------- */
+
+.start { display: grid; grid-template-columns: minmax(12rem, 16.5rem) minmax(0, 1fr); gap: clamp(0.75rem, 1.6vw, 1.1rem); align-items: start; }
+.start-kinds { display: grid; gap: 2px; }
+.start-kinds section { display: grid; gap: 2px; }
+.start-kinds h3 { margin: 1rem 0 0.25rem; padding-inline: 0.65rem; font: 650 1rem/1.3 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.start-kinds section:first-child h3 { margin-block-start: 0.35rem; }
+.start-kinds .task[aria-pressed="true"] { background: var(--chip); box-shadow: var(--raise); }
+.start-kinds .task[aria-pressed="true"] .name { font-weight: 680; color: var(--ink-strong); }
+/* The checks start no run, so a line sets their entry apart from the kinds of work. */
+.start-kinds .apart { margin-block-start: 0.8rem; padding-block-start: 0.6rem; border-block-start: 1px solid var(--line); }
+.start-blocker { margin: 0; max-width: 76ch; color: var(--warn); font-weight: 600; text-wrap: pretty; }
+.start-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.start-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.75rem; }
+.start-title h3 { margin: 0; font-size: 1.45rem; }
+.start-does { margin: 0.5rem 0 0; max-width: 64ch; text-wrap: pretty; }
+.start-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.45rem 1.1rem; margin: 0.95rem 0 0; max-width: 72ch; }
+.start-facts dt { color: var(--muted); font-size: 0.9rem; font-weight: 600; line-height: 1.6; }
+.start-facts dd { margin: 0; text-wrap: pretty; }
+.start-card > .hint, .start-card > .reply.info { margin: 0.8rem 0 0; max-width: 72ch; }
+.start-fields, .start-run { display: grid; grid-template-columns: minmax(0, 1fr); margin: 1.3rem 0 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); }
+.start-fields { gap: 1.2rem; }
+.start-fields input[type="text"], .start-fields textarea, .start-fields select { width: 100%; }
+.start-fields textarea.paths { min-block-size: 3.6rem; font: 0.86rem/1.5 var(--mono); }
+.field-label { font-size: 0.9rem; font-weight: 650; }
+.start-fields .seg { justify-self: start; }
+/* A tray where more than one choice can be on: each chosen one is a raised chip with a check mark. */
+.pick-mark { color: var(--good); font-weight: 700; }
+.pick-notes { display: grid; gap: 0.3rem; margin: 0.2rem 0 0; padding: 0; list-style: none; max-width: 76ch; color: var(--muted); font-size: 0.82rem; }
+.pick-notes b { color: var(--ink); font-weight: 650; }
+.start-run { gap: 0.9rem; }
+.start-run h4 { margin: 0; font: 650 0.9rem/1.3 var(--sans); }
+.start-tasks { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; counter-reset: start-task; }
+.start-tasks li { display: grid; grid-template-columns: 1.4rem minmax(9rem, 1fr) minmax(0, 15rem) minmax(0, 8rem); gap: 0.25rem 0.75rem; align-items: center; counter-increment: start-task; }
+.start-tasks li::before { content: counter(start-task); color: var(--muted); font: 600 1.1rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.start-task-name { display: grid; gap: 0.1rem; min-width: 0; }
+.start-task-name b { font-weight: 620; }
+.start-task-name code { color: var(--muted); font: 500 0.6875rem/1.35 var(--mono); }
+.start-tasks select { width: 100%; min-block-size: 2.5rem; padding-block: 0.35rem; font-size: 0.92rem; }
+.start-tasks .fixed { padding-inline: 0.8rem; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.start-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.5rem; margin: 0; color: var(--muted); }
+.start-run .field { max-width: 26rem; }
+.start-problems { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; color: var(--bad); font-weight: 600; }
+@media (max-width: 68rem) {
+    .start { grid-template-columns: minmax(0, 1fr); }
+    .start-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.3rem; }
+    .start-kinds section { display: contents; }
+    .start-kinds h3 { flex-basis: 100%; margin: 0.55rem 0 0; }
+    .start-kinds section:first-child h3 { margin-block-start: 0; }
+    .start-kinds .task { width: auto; }
+    .start-kinds .apart { flex-basis: 100%; }
+}
+@media (max-width: 40rem) {
+    .start-tasks li { grid-template-columns: 1.4rem minmax(0, 1fr); }
+    .start-tasks li > :nth-child(n + 2) { grid-column: 2; }
+    .start-tasks .fixed { padding-inline: 0; }
+}
+
 /* The message to the agent: a recessed field, when to deliver it, and a Sneeze key to send it. */
 .message-card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .message-card textarea { min-block-size: 4.5rem; box-shadow: var(--sink); }
@@ -1062,6 +1120,7 @@ pre {
             <h1 id="headline" tabindex="-1">Loading the run</h1>
         </div>
         <div class="actions">
+            <button id="start-work" class="btn primary" type="button" hidden>Start work</button>
             <button id="stop" class="btn" type="button" hidden>Stop before the next turn</button>
             <button id="resume" class="btn primary" type="button" hidden>Resume the run</button>
             <button id="merge" class="btn primary" type="button" aria-controls="merge-confirm" aria-expanded="false" hidden>Merge into develop</button>
@@ -2293,6 +2352,8 @@ function renderHeader() {
     const abandonOpen = abandonable && !$('abandon-confirm').hidden;
     const resumeHidden = Boolean(activity) || abandonOpen || !(run && !run.driven && ['stopped', 'failed', 'paused', 'blocked', 'held'].includes(run.status)) || Boolean(held);
 
+    // With no run to finish, the next action is to start one. The key is not shown where the kinds of work already show.
+    $('start-work').hidden = !view || Boolean(activity) || selected === START || !(!run || isTerminalRunStatus(run.status));
     $('stop').hidden = stopHidden;
     $('stop').disabled = stopping;
     $('stop').textContent = stopping ? 'Stopping after this turn…' : 'Stop before the next turn';
@@ -2631,7 +2692,7 @@ function renderLists() {
     if (signature === signatures.lists) return;
 
     signatures.lists = signature;
-    keepFocus($('lists'), () => $('lists').replaceChildren(ledgerEntry(), punchListsEntry(), ...lists.map((list) => listBlock(list, activeKey))));
+    keepFocus($('lists'), () => $('lists').replaceChildren(startAsideEntry(), ledgerEntry(), punchListsEntry(), ...lists.map((list) => listBlock(list, activeKey))));
 }
 
 function listBlock(list, activeKey) {
@@ -5763,7 +5824,10 @@ function startBlocker() {
     if (run && !isTerminalRunStatus(run.status)) {
         if (run.driven || run.status === 'running') return 'A run is working. Start this one when it ends.';
 
-        return `The latest run is ${STATUS_WORDS[run.status] ?? run.status}. Finish or abandon it first${run.status === 'held' ? ': merge or abandon from the buttons at the top' : ''}.`;
+        // The word for a run that waits is a verb already, so it takes no "is".
+        const stands = run.status === 'needs_input' ? STATUS_WORDS.needs_input : `is ${STATUS_WORDS[run.status] ?? run.status}`;
+
+        return `The latest run ${stands}. Finish or abandon it first${run.status === 'held' ? ': merge or abandon from the buttons at the top' : ''}.`;
     }
 
     // The server knows what the page can't see, such as changes in the working tree that are not committed.
@@ -5800,6 +5864,337 @@ function punchListActions() {
         h('div', { class: 'line' },
             h('button', { type: 'submit', class: 'btn primary', disabled: blocker !== null, 'data-key': 'punchlist-start' }, `Start ${entry.id}`),
             blocker ? h('p', { class: 'hint' }, blocker) : null));
+}
+
+/* ---------- start work: each kind of work, its form, and the run that it would start ---------- */
+
+/** The value of selected while the kinds of work show in place of a task. */
+const START = '@start';
+/** The entry for the playbooks that check work a run has made. It is no kind of work, so it starts nothing. */
+const START_CHECKS = '@checks';
+const START_GROUPS = [['plan', 'Plan'], ['build', 'Build'], ['check', 'Check']];
+const START_ORDER = ['spec', 'punch-list', 'notes-plan', 'run', 'feature', 'bug-fix', 'hardening', 'schema-change', 'audit', 'notes-review'];
+let startData = null;
+let startKind = null;
+/** What the server says the form's request would start: where the run works, its tasks, and what to correct. */
+let startPreview = null;
+let startPreviewTimer = null;
+let startPreviewCount = 0;
+const startDrafts = {};
+
+const startDraft = (id) => (startDrafts[id] ??= { subject: '', brief: '', spec: '', paths: '', lenses: [], domains: [], output: '', after: '', profile: '', effort: '', auditProfile: '', remediationProfile: '' });
+const startEntries = () => [...(startData?.kinds ?? []), ...(startData?.elsewhere ?? [])].sort((a, b) => START_ORDER.indexOf(a.id) - START_ORDER.indexOf(b.id));
+const startEntry = () => startEntries().find((entry) => entry.id === startKind) ?? null;
+
+async function loadStart() {
+    try {
+        const answer = await (await fetch('/api/start')).json();
+
+        // Without ladstack.json the server has no kinds to give, and says why.
+        startData = answer.kinds ? answer : { error: (answer.lines ?? []).join('\n') || 'The page got no kinds of work from lad watch.' };
+    } catch {
+        return;
+    }
+
+    const ids = [...startEntries().map((entry) => entry.id), START_CHECKS];
+
+    if (!ids.includes(startKind)) startKind = storedChoice('lad.start.kind', ids, startData.kinds?.[0]?.id ?? null);
+    renderLists();
+
+    if (selected === START) {
+        renderDetail(true);
+        previewStart();
+    }
+}
+
+/** Shows the kinds of work, with one of them chosen when the caller names it. */
+function openStart(kind = null) {
+    if (kind) chooseStartKind(kind, false);
+    choose(START);
+    loadStart();
+}
+
+function chooseStartKind(id, draw = true) {
+    startKind = id;
+    storeChoice('lad.start.kind', id);
+    startPreview = null;
+    clearReply('start');
+
+    if (draw) {
+        renderDetail(true);
+        previewStart();
+    }
+}
+
+/** The form's request as the server reads it. A value the operator left alone is empty, and the server chooses it. */
+function startBody(entry) {
+    const draft = startDraft(entry.id);
+    const has = (id) => entry.fields.some((field) => field.id === id);
+    const inOrder = (values, chosen) => values.map((value) => value.id).filter((id) => chosen.includes(id));
+
+    return {
+        kind: entry.id,
+        ...(has('subject') ? { subject: draft.subject } : {}),
+        ...(has('brief') ? { brief: draft.brief } : {}),
+        ...(has('spec') ? { spec: draft.spec } : {}),
+        ...(has('paths') ? { paths: draft.paths.split('\n').map((path) => path.trim()).filter(Boolean) } : {}),
+        ...(has('lenses') ? { lenses: inOrder(startData.lenses, draft.lenses) } : {}),
+        ...(has('domains') ? { domains: inOrder(startData.domains, draft.domains) } : {}),
+        ...(has('output') ? { output: draft.output } : {}),
+        after: draft.after, profile: draft.profile, effort: draft.effort, auditProfile: draft.auditProfile, remediationProfile: draft.remediationProfile,
+    };
+}
+
+function scheduleStartPreview() {
+    clearTimeout(startPreviewTimer);
+    startPreviewTimer = setTimeout(previewStart, 280);
+}
+
+/** Asks the server what the form's request would start. The server writes nothing and starts nothing for this. */
+async function previewStart() {
+    const entry = startEntry();
+
+    clearTimeout(startPreviewTimer);
+    if (!entry?.fields) return;
+
+    const count = ++startPreviewCount;
+    let answer;
+
+    try {
+        answer = await (await fetch('/api/start', { method: 'POST', headers: { 'content-type': 'application/json', 'x-lad-token': TOKEN }, body: JSON.stringify({ ...startBody(entry), preview: true }) })).json();
+    } catch {
+        return;
+    }
+
+    // A later request, or another kind, has made this answer old.
+    if (count !== startPreviewCount || startKind !== entry.id) return;
+
+    startPreview = { kind: entry.id, plan: answer.plan ?? null, tasks: answer.tasks ?? [], lines: answer.lines ?? [] };
+
+    const place = $('start-run');
+
+    if (place && selected === START) keepFocus(place, () => place.replaceChildren(...startRunParts(entry).filter(Boolean)));
+}
+
+function startAsideEntry() {
+    return h('button', { type: 'button', class: 'task', 'aria-current': selected === START ? 'true' : null, 'data-key': 'start', onclick: () => openStart() },
+        h('span', { class: 'name' }, 'Start work'));
+}
+
+function startHead() {
+    const repository = (view?.repository ?? '').split('/').filter(Boolean).at(-1) ?? '';
+    const blocker = startBlocker();
+
+    return h('header', { class: 'task-head' },
+        h('div', { class: 'title-row' },
+            h('p', { class: 'eyebrow' }, `Start work · ${repository}`),
+            h('h2', { id: 'task-title', tabindex: '-1' }, blocker ? 'A new run must wait' : 'A new run can start'),
+            // The reason shows here too, above the form, so the operator knows it before the work of filling the form in.
+            blocker ? h('p', { class: 'start-blocker' }, blocker) : h('p', { class: 'meta' }, startData?.base ? `It starts from ${startData.base}. The runner writes its punch list from what you give here.` : '')));
+}
+
+/** Moves the focus through the kinds of work with the arrow keys. Enter or Space chooses the kind that has the focus. */
+function moveInKinds(event) {
+    const buttons = [...event.currentTarget.querySelectorAll('.task')];
+    const index = buttons.indexOf(document.activeElement);
+    const next = { ArrowDown: index + 1, ArrowRight: index + 1, ArrowUp: index - 1, ArrowLeft: index - 1, Home: 0, End: buttons.length - 1 }[event.key];
+
+    if (index < 0 || next === undefined || !buttons[next]) return;
+
+    event.preventDefault();
+    buttons.forEach((button) => button.setAttribute('tabindex', button === buttons[next] ? '0' : '-1'));
+    buttons[next].focus();
+}
+
+/** The kinds of work in the order of the work: plan it, build it, check it. The chosen kind is a raised chip, as a chosen task is. */
+function startKinds() {
+    const waiting = { 'notes-plan': ledgerCount('offered'), 'notes-review': ledgerCount('offered'), run: punchListCount('ready') };
+    const words = { 'notes-plan': 'offered', 'notes-review': 'offered', run: 'ready' };
+    const button = (id, name) => h('button', { type: 'button', class: 'task', 'aria-pressed': String(startKind === id), tabindex: startKind === id ? '0' : '-1', 'data-key': `start-kind:${id}`, onclick: () => chooseStartKind(id) },
+        h('span', { class: 'name' }, name, waiting[id] ? h('span', { class: 'tab-count count', 'aria-hidden': 'true' }, String(waiting[id])) : null),
+        waiting[id] ? h('span', { class: 'vh' }, `${waiting[id]} ${words[id]}`) : null);
+
+    return h('nav', { class: 'start-kinds', 'aria-label': 'Kinds of work', onkeydown: moveInKinds },
+        START_GROUPS.map(([group, title]) => h('section', {}, h('h3', {}, title), startEntries().filter((entry) => entry.group === group).map((entry) => button(entry.id, entry.name)))),
+        h('div', { class: 'apart' }, button(START_CHECKS, 'Checks inside a run')));
+}
+
+/** A field's name and hint above its control. A set of buttons has no label element, so its name is a text that the group points to. */
+function startField(entry, field) {
+    const draft = startDraft(entry.id);
+    const id = `start-${field.id}`;
+    const again = () => {
+        renderDetail(true);
+        previewStart();
+    };
+    const typed = (key) => (event) => {
+        draft[key] = event.target.value;
+        scheduleStartPreview();
+    };
+    const group = (control) => h('div', { class: 'field' }, h('span', { class: 'field-label', id: `${id}-label` }, field.label), h('p', { class: 'hint', id: `${id}-hint` }, field.hint), control);
+
+    if (field.id === 'subject') return field_(id, field, h('input', { type: 'text', value: draft.subject, required: field.required, autocomplete: 'off', oninput: typed('subject') }));
+    if (field.id === 'brief') return field_(id, field, h('textarea', { rows: '4', required: field.required, oninput: typed('brief') }, draft.brief));
+    if (field.id === 'paths') return field_(id, field, h('textarea', { class: 'paths', rows: '2', spellcheck: 'false', autocapitalize: 'off', oninput: typed('paths') }, draft.paths));
+
+    if (field.id === 'spec') {
+        const specs = startData.specs ?? [];
+
+        // The list shows its first file as chosen, so the draft names that file too.
+        if (!specs.includes(draft.spec)) draft.spec = specs[0] ?? '';
+
+        return specs.length
+            ? field_(id, field, h('select', { onchange: (event) => { draft.spec = event.target.value; previewStart(); } }, specs.map((path) => option(path, path, draft.spec))))
+            : group(h('p', { class: 'reply info' }, `No spec is in ${startData.directories.specs}. Write one first, and merge its branch.`));
+    }
+
+    if (field.id === 'output') {
+        draft.output ||= field.choices[0].value;
+
+        return group(segment(field.label, field.choices.map((choice) => [choice.value, choice.label]), draft.output, (value) => {
+            draft.output = value;
+            previewStart();
+        }, { key: 'start-output' }));
+    }
+
+    // Lenses and domains: each button is one value, and more than one can be on. A chosen value says below what it covers.
+    const values = field.id === 'lenses' ? startData.lenses : startData.domains;
+    const chosen = draft[field.id];
+    const toggle = (value) => () => {
+        draft[field.id] = chosen.includes(value) ? chosen.filter((other) => other !== value) : [...chosen, value];
+        again();
+    };
+
+    return group([
+        h('div', { class: 'seg', role: 'group', 'aria-labelledby': `${id}-label`, 'aria-describedby': `${id}-hint` },
+            values.map((value) => h('button', { type: 'button', 'aria-pressed': String(chosen.includes(value.id)), 'data-key': `${id}:${value.id}`, onclick: toggle(value.id) },
+                chosen.includes(value.id) ? h('span', { class: 'pick-mark', 'aria-hidden': 'true' }, '✓') : null, value.name))),
+        chosen.length ? h('ul', { class: 'pick-notes' }, values.filter((value) => chosen.includes(value.id)).map((value) => h('li', {}, h('b', {}, value.name), ` ${value.applies}`))) : null,
+    ]);
+}
+
+/** A labeled control of the start form, with the field's hint as its description. */
+function field_(id, { label, hint }, control) {
+    return field(id, label, hint, control);
+}
+
+/**
+ * The run that the form's request would start: its tasks in order with the model of each, where it works, and what
+ * happens after it. The operator can change each model that the rules leave open: the auditor comes from another vendor
+ * than the work, and the remediation from another vendor than the auditor, so each list holds only the models that fit.
+ */
+function startRunParts(entry) {
+    const draft = startDraft(entry.id);
+    const preview = startPreview?.kind === entry.id ? startPreview : null;
+    const tasks = preview?.tasks?.length ? preview.tasks : entry.tasks;
+    const plan = preview?.plan ?? null;
+    const runnable = (view?.profiles ?? []).filter((profile) => profile.cannotRun === null);
+    const vendor = (id) => profileById(id)?.vendor;
+    const main = tasks[0];
+    const audit = tasks.find((task) => task.role === 'audit');
+    const remediation = tasks.find((task) => task.role === 'remediation');
+    // A change of a model can make a later choice wrong, so the later choices go back to the server's.
+    const change = (key, clears = []) => (event) => {
+        draft[key] = event.target.value;
+        for (const other of clears) draft[other] = '';
+        previewStart();
+    };
+    const models = (key, task, fits, clears) => h('select', { 'aria-label': `${task.title}: model profile`, 'data-key': `start-${key}`, onchange: change(key, clears) },
+        runnable.filter((profile) => fits(profile) || profile.id === task.profile).map((profile) => option(profile.id, profile.id, task.profile)));
+    const rows = tasks.map((task) => h('li', {},
+        h('span', { class: 'start-task-name' }, h('b', {}, task.title), h('code', {}, task.mode)),
+        task === main ? models('profile', task, () => true, ['effort', 'auditProfile', 'remediationProfile'])
+            : task === audit ? models('auditProfile', task, (profile) => profile.vendor !== vendor(main.profile), ['remediationProfile'])
+                : task === remediation ? models('remediationProfile', task, (profile) => profile.vendor !== vendor(audit?.profile), [])
+                    : h('span', { class: 'fixed' }, task.profile),
+        task === main
+            ? h('select', { 'aria-label': `${task.title}: effort`, 'data-key': 'start-effort', onchange: change('effort') }, (profileById(task.profile)?.efforts ?? [task.effort]).map((effort) => option(effort, EFFORT_NOTES[effort] ?? effort, task.effort)))
+            : h('span', { class: 'fixed' }, task.effort)));
+    const where = !plan ? []
+        : plan.branch ? [h('span', {}, 'Branch'), h('code', { class: 'ic' }, plan.branch), h('span', {}, `from ${plan.base}.`)]
+            : [h('span', {}, `No branch: the run changes no file, so it works on ${plan.base}.`)];
+    const writes = plan?.output ? [h('span', {}, 'It writes'), h('code', { class: 'ic' }, plan.output)] : [];
+    // An empty field is no news while the operator still writes; the server names it when the operator starts the run.
+    const problems = (preview?.lines ?? []).filter((line) => !/^(Fill in|Choose) /.test(line));
+
+    return [
+        h('h4', { id: 'start-run-title' }, 'The run'),
+        h('ol', { class: 'start-tasks', 'aria-labelledby': 'start-run-title' }, rows),
+        where.length || writes.length ? h('p', { class: 'start-where' }, where, writes) : null,
+        main?.allowed !== 'read-only'
+            ? field('start-after', 'After the run', null, h('select', { onchange: change('after') }, AFTER_CHOICES.map(([value, text]) => option(value, text(startData.base), draft.after || 'hold'))))
+            : null,
+        problems.length ? h('ul', { class: 'start-problems' }, problems.map((line) => h('li', {}, line))) : null,
+    ];
+}
+
+/** The playbooks that never start a run, each with what it does. */
+function startChecksCard() {
+    return h('section', { class: 'card start-card', 'aria-labelledby': 'start-name' },
+        h('header', { class: 'start-title' }, h('h3', { id: 'start-name' }, 'Checks inside a run')),
+        h('p', { class: 'start-does' }, 'A run never starts with one of these playbooks, because each one checks work that the run has made. The runner adds a closing audit and a remediation to each run that changes code, on models from other vendors than the work. A punch list from a spec can name the others.'),
+        h('dl', { class: 'start-facts' }, (startData.checks ?? []).map((check) => [h('dt', {}, h('code', { class: 'ic short' }, check.mode)), h('dd', {}, check.does)])));
+}
+
+/** The chosen kind: what its playbook does, what the operator gives and gets, and its form. */
+function startCard() {
+    if (!startData) return h('div', { class: 'card' }, h('p', { class: 'hint' }, 'Loading the kinds of work.'));
+    if (startData.error) return h('div', { class: 'card' }, h('p', { class: 'reply bad' }, startData.error));
+    if (startKind === START_CHECKS) return startChecksCard();
+
+    const entry = startEntry();
+
+    if (!entry) return '';
+
+    const top = [
+        h('header', { class: 'start-title' }, h('h3', { id: 'start-name' }, entry.name), entry.mode ? h('code', { class: 'ic short' }, entry.mode) : null),
+        h('p', { class: 'start-does' }, entry.does),
+        h('dl', { class: 'start-facts' }, h('dt', {}, 'You give'), h('dd', {}, entry.give), h('dt', {}, 'You get'), h('dd', {}, entry.get)),
+    ];
+
+    // A kind that needs a choice made in another place of the page: the notes to plan or review, or the punch list to run.
+    if (entry.where) {
+        const count = entry.where === 'ledger' ? ledgerCount('offered') : punchListCount('ready');
+
+        return h('section', { class: 'card start-card', 'aria-labelledby': 'start-name' }, top,
+            h('div', { class: 'line' },
+                h('button', { type: 'button', class: 'btn', 'data-key': 'start-open', onclick: () => {
+                    choose(entry.where === 'ledger' ? LEDGER : PUNCHLISTS);
+                    if (entry.where === 'punchlists') loadPunchLists();
+                } }, entry.where === 'ledger' ? 'Open the notes ledger' : 'Open the punch lists'),
+                h('p', { class: 'hint' }, entry.where === 'ledger' ? `${plural(count, 'note is', 'notes are')} offered.` : `${plural(count, 'punch list is', 'punch lists are')} ready.`)));
+    }
+
+    const blocker = startBlocker();
+    const submit = async (event) => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+
+        button.disabled = true;
+        const reply = await post('/api/start', startBody(entry));
+
+        showReply('start', reply);
+
+        if (reply.ok) {
+            delete startDrafts[entry.id];
+            startPreview = null;
+        }
+
+        await loadView();
+        renderDetail(true);
+        previewStart();
+    };
+
+    return h('form', { class: 'card start-card', 'aria-labelledby': 'start-name', onsubmit: submit },
+        top,
+        entry.instead ? h('p', { class: 'hint' }, entry.instead) : null,
+        entry.warning ? h('p', { class: 'reply info' }, entry.warning) : null,
+        h('div', { class: 'start-fields' }, entry.fields.map((field) => startField(entry, field))),
+        h('div', { class: 'start-run', id: 'start-run' }, startRunParts(entry)),
+        h('div', { class: 'line' },
+            h('button', { type: 'submit', class: 'btn primary', disabled: blocker !== null || (entry.problems ?? []).length > 0, 'data-key': 'start-go' }, 'Start the run'),
+            blocker || entry.problems?.length ? h('p', { class: 'hint' }, blocker ?? entry.problems.join(' ')) : null),
+        replyLine('start'));
 }
 
 const PANELS = { Activity: activityPanel, Notes: notesPanel, Checks: checksPanel, Findings: findingsPanel, Result: resultPanel, Settings: settingsPanel };
@@ -6187,6 +6582,24 @@ function detailSignature(task) {
 
 /** Draws the chosen task again when what it shows has changed. While the user works in one of its fields, it waits. */
 function renderDetail(force = false) {
+    if (selected === START) {
+        // The form's words and the run they would start are not in the signature: the form keeps them, and a preview draws its own part.
+        const signature = `start:${JSON.stringify([startData, startKind, view?.blocker, view?.start?.status, view?.run?.status, view?.run?.driven, (view?.profiles ?? []).map((profile) => [profile.id, profile.cannotRun]), ledger ? ledgerCount('offered') : null, punchListData ? punchListCount('ready') : null])}`;
+
+        if (!force && signature === signatures.detail) return;
+        if (!force && busyIn($('detail'))) {
+            detailWaits = true;
+
+            return;
+        }
+
+        signatures.detail = signature;
+        detailWaits = false;
+        keepFocus($('detail'), () => $('detail').replaceChildren(startHead(), h('div', { class: 'start' }, startKinds(), startCard())));
+
+        return;
+    }
+
     if (selected === PUNCHLISTS) {
         const signature = `punchlists:${JSON.stringify([punchListData, punchListFilter, punchListChosen, view?.run?.status, view?.run?.driven])}`;
 
@@ -6250,7 +6663,8 @@ function renderDetail(force = false) {
 
 /** Draws the page again from the latest view. */
 function render() {
-    if (selected !== LEDGER && selected !== PUNCHLISTS && (followActive || !taskById(selected))) selected = activeTaskKey();
+    // A repository with no run has no task to show, so the page opens on the kinds of work that can start one.
+    if (selected !== LEDGER && selected !== PUNCHLISTS && selected !== START && (followActive || !taskById(selected))) selected = activeTaskKey() ?? (view && !view.run ? START : null);
 
     renderHeader();
     renderLists();
@@ -6566,10 +6980,15 @@ $('merge-confirm').addEventListener('submit', async (event) => {
     }
 });
 $('header-reply').dataset.reply = 'header';
+$('start-work').addEventListener('click', () => {
+    openStart();
+    $('task-title')?.focus({ preventScroll: true });
+});
 
 loadView().then(connect);
 loadLedger();
 loadPunchLists();
+loadStart();
 setInterval(loadView, 10000);
 setInterval(() => {
     if (view && !document.hidden) renderNow();

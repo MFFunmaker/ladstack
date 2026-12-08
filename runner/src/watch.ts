@@ -19,6 +19,8 @@ import { allProfiles, findProfile, runtimeAbilities, subagentProfileIds, unrunna
 import type { SettingsLayer } from './profiles.ts';
 import { mergeHeldBranchDetailed, settingsOf } from './run.ts';
 import { isTerminalRunStatus, repositoryStateDirectory, RunStore } from './state.ts';
+import { discardStart, planStart, startView, writeStart } from './start.ts';
+import type { PlannedTask, StartInput } from './start.ts';
 import type { InboxRequest, RunState } from './state.ts';
 
 const pagePath = fileURLToPath(new URL('../web/watch.html', import.meta.url));
@@ -933,6 +935,56 @@ export function ledgerAction(repository: string, body: Record<string, unknown>, 
     return { ok: true, lines: [wrote, 'Its run is starting; the page shows it when the first task begins.'] };
 }
 
+/** The operator's request from the page's form, with each value as the type that planStart reads. */
+function startInput(body: Record<string, unknown>): StartInput {
+    const text = (key: string): string | undefined => (typeof body[key] === 'string' ? body[key] : undefined);
+    const texts = (key: string): string[] | undefined => (Array.isArray(body[key]) ? body[key].filter((value): value is string => typeof value === 'string') : undefined);
+
+    return {
+        kind: text('kind') ?? '', subject: text('subject'), brief: text('brief'), spec: text('spec'), paths: texts('paths'), lenses: texts('lenses'), domains: texts('domains'),
+        output: text('output'), after: text('after'), profile: text('profile'), effort: text('effort'), auditProfile: text('auditProfile'), remediationProfile: text('remediationProfile'),
+    };
+}
+
+/** What a request to start work gave: the lines for the page, the run it would start, and that run's tasks. */
+export interface StartOutcome {
+    ok: boolean;
+    lines: string[];
+    plan: { id: string; title: string; branch: string | null; base: string; output: string | null; after: After | null } | null;
+    tasks: PlannedTask[];
+}
+
+/**
+ * Starts work from the page's form with no punch list written by hand: writes the punch list of the request and starts
+ * its run, when no other run is in the way. With preview, it starts nothing and writes nothing: the reply is the run
+ * that the request would start, or what the operator must correct. Returns what happened, as lines for the page.
+ */
+export function startWork(repository: string, body: Record<string, unknown>, start: Starter = (directory, args) => startRunner(directory, repository, args), check: StartCheck = (files, after) => planRun(repository, files, {}, after).problems): StartOutcome {
+    const { plan, problems, tasks } = planStart(repository, startInput(body));
+    const shown = plan === null ? null : { id: plan.id, title: plan.title, branch: plan.branch, base: plan.base, output: plan.output, after: plan.after };
+
+    if (body['preview'] === true) return { ok: plan !== null, lines: problems, plan: shown, tasks };
+    if (plan === null) return { ok: false, lines: problems, plan: null, tasks };
+
+    const blocker = runBlocker(repository);
+
+    if (blocker !== null) return { ok: false, lines: [`The run can't start now, because ${blocker}.`], plan: shown, tasks };
+
+    // The punch list is written first, because lad run's checks read it. A run that can't start leaves nothing behind.
+    const file = writeStart(plan);
+    const refused = check([file]);
+
+    if (refused.length > 0) {
+        discardStart(plan);
+
+        return { ok: false, lines: [`The run of ${plan.id} can't start, and nothing changed:`, ...refused.map((problem) => `- ${problem}`)], plan: shown, tasks };
+    }
+
+    launch(repository, start, plan.directory, ['run', file], `the run of ${plan.id}`, plan.id);
+
+    return { ok: true, lines: [`The run of ${plan.id} is starting; the page shows it when its first task begins.`], plan: shown, tasks };
+}
+
 /**
  * Why a run from the page can't start now, or null when it can: another run is in the way, systemd can't start it,
  * or the working tree has changes that are not committed, which lad run refuses.
@@ -942,6 +994,10 @@ function runBlocker(repository: string, checkSystemd = true): string | null {
     const unfinished = RunStore.unfinished(repository);
     const blocking = unfinished[0];
 
+    // A start from the page has a process and no run yet. A second start then would lose against the first one's lease.
+    const starting = startStatus(repository);
+
+    if (starting?.status === 'starting') return `${starting.what} is starting`;
     if (latest !== null && latest.isDriven(repository)) return 'a process drives the latest run';
     if (blocking !== undefined) return `the latest run, ${blocking.state.runId}, is ${STATUS_WORDS[blocking.state.status] ?? blocking.state.status}; finish it first${blocking.state.status === 'held' ? ' (merge its branch with the Merge button at the top)' : ''}`;
     if (checkSystemd && !systemdScopesWork()) return "systemd user scopes don't work for this server";
@@ -1029,11 +1085,19 @@ export function watchServer(repository: string): { handle: (request: IncomingMes
             }
         }
 
+        if (request.method === 'GET' && url.pathname === '/api/start') {
+            try {
+                return json(response, 200, startView(repository));
+            } catch (error) {
+                return json(response, 500, { ok: false, lines: [(error as Error).message] });
+            }
+        }
+
         if (request.method === 'GET' && url.pathname === '/api/events') {
             return followEvents(repository, request, response);
         }
 
-        if (request.method === 'POST' && ['/api/request', '/api/continue', '/api/abandon', '/api/ledger', '/api/punchlists'].includes(url.pathname)) {
+        if (request.method === 'POST' && ['/api/request', '/api/continue', '/api/abandon', '/api/ledger', '/api/punchlists', '/api/start'].includes(url.pathname)) {
             if (request.headers['x-lad-token'] !== token) {
                 return json(response, 403, { ok: false, lines: ['Reload the page; this request did not come from it.'] });
             }
@@ -1065,6 +1129,13 @@ export function watchServer(repository: string): { handle: (request: IncomingMes
                         const outcome = startPunchList(repository, body);
 
                         return json(response, outcome.ok ? 200 : 409, outcome);
+                    }
+
+                    if (url.pathname === '/api/start') {
+                        const outcome = startWork(repository, body);
+
+                        // A preview answers what the request would start, so a request with a problem is an answer too.
+                        return json(response, outcome.ok || body['preview'] === true ? 200 : 409, outcome);
                     }
 
                     if (url.pathname === '/api/continue') {
@@ -1189,7 +1260,7 @@ export function watch(repository: string, port: number): Promise<number> {
             resolve(1);
         });
         server.listen(port, '127.0.0.1', () => {
-            process.stdout.write(`Watching ${repository} at http://localhost:${port}\nThe page shows the latest run and follows a new one when it starts. Press Ctrl-C to stop this page; a run is not stopped by it.\n`);
+            process.stdout.write(`Watching ${repository} at http://localhost:${port}\nThe page shows the latest run and follows a new one when it starts. "Start work" on the page starts a run with no punch list. Press Ctrl-C to stop this page; a run is not stopped by it.\n`);
         });
         process.once('SIGINT', () => {
             server.closeAllConnections();

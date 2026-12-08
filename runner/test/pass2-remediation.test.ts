@@ -129,7 +129,7 @@ describe('Combined Pass 2 remediation probes across Waves 1, 2, and 3', () => {
         const promptText = taskPrompt(v2List, v2List.tasks[1]!, fakeRun, {
             base: 'develop', wrapper: null, ownerAnswers: 'docs/owner-answers.md', gate: ['true'], defaultProfile: 'anthropic-opus-5.5',
             settings: {}, frozen: ['ladstack.json'], requirementTests: null, audits: { composer: null, npm: null }, writableRoots: [],
-            caps: { memoryMax: '24G', cpuQuota: '1600%' }, punchListDirectory: 'docs/punchlists', risk: defaultRiskBar,
+            caps: { memoryMax: '24G', cpuQuota: '1600%' }, punchListDirectory: 'docs/punchlists', specDirectory: 'docs/specs', auditDirectory: 'docs/audits', risk: defaultRiskBar,
         }, process.cwd());
         assert.match(promptText, /OBL-1/);
 
@@ -709,7 +709,7 @@ describe('Combined Pass 2 remediation probes across Waves 1, 2, and 3', () => {
         }, {
             base: 'develop', wrapper: null, ownerAnswers: 'docs/owner-answers.md', gate: ['true'], defaultProfile: 'anthropic-opus-5.5',
             settings: {}, frozen: ['ladstack.json'], requirementTests: null, audits: { composer: null, npm: null }, writableRoots: [],
-            caps: { memoryMax: '24G', cpuQuota: '1600%' }, punchListDirectory: 'docs/punchlists', risk: defaultRiskBar,
+            caps: { memoryMax: '24G', cpuQuota: '1600%' }, punchListDirectory: 'docs/punchlists', specDirectory: 'docs/specs', auditDirectory: 'docs/audits', risk: defaultRiskBar,
         }, process.cwd());
         for (const id of expectedIds) {
             assert.ok(prompt.includes(id), `audit prompt must include exact compiled obligation ID ${id}`);

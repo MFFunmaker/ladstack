@@ -275,7 +275,7 @@ describe('strict proof admission and bounded execution', () => {
         const baseConfig = {
             base: 'develop', wrapper: null, ownerAnswers: 'docs/owner-answers.md', gate: ['true'], defaultProfile: 'anthropic-opus-5.5', frozen: ['ladstack.json'],
             requirementTests: { paths: ['test'], tag: '\\[{id}\\]', run: 'run-r1', runOne: 'run-one {test}', report: 'report.xml' },
-            audits: { composer: null, npm: null }, writableRoots: [], caps, punchListDirectory: 'docs/punchlists',
+            audits: { composer: null, npm: null }, writableRoots: [], caps, punchListDirectory: 'docs/punchlists', specDirectory: 'docs/specs', auditDirectory: 'docs/audits',
             settings: {}, risk: defaultRiskBar,
         };
 

@@ -301,7 +301,7 @@ describe('audits', () => {
         const baseConfig = {
             base: 'develop', wrapper: null, ownerAnswers: 'docs/owner-answers.md', gate: ['true'], defaultProfile: 'anthropic-opus-5.5', frozen: ['ladstack.json'],
             requirementTests: null, audits: { composer: 'composer audit --format=json', npm: null }, writableRoots: [], caps: { memoryMax: '4G', cpuQuota: '400%' },
-            punchListDirectory: 'docs/punchlists', settings: {}, risk: defaultRiskBar,
+            punchListDirectory: 'docs/punchlists', specDirectory: 'docs/specs', auditDirectory: 'docs/audits', settings: {}, risk: defaultRiskBar,
         };
         const runAuditCase = (outcome: { exitCode: number; stdout: string; stderr?: string; truncated?: boolean; timedOut?: boolean }) => verifyTask({
             git: new Git(root), root, config: baseConfig, punchList: list, task,
@@ -443,7 +443,7 @@ describe('audits', () => {
                 base: 'develop', wrapper: null, ownerAnswers: 'docs/owner-answers.md', gate: ['expensive-gate'], defaultProfile: 'anthropic-opus-5.5', frozen: ['ladstack.json'],
                 requirementTests: cfg.requirementTests !== undefined ? cfg.requirementTests : defaultReqTests,
                 audits: { composer: null, npm: null }, writableRoots: [], caps: { memoryMax: '4G', cpuQuota: '400%' },
-                punchListDirectory: 'docs/punchlists', settings: {}, risk: defaultRiskBar,
+                punchListDirectory: 'docs/punchlists', specDirectory: 'docs/specs', auditDirectory: 'docs/audits', settings: {}, risk: defaultRiskBar,
             };
 
             return {
