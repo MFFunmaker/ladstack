@@ -72,7 +72,7 @@ npm run lad -- start punch-list --spec docs/specs/invoice-void.md --no-run --rep
 ```
 
 - The punch list and your request go in the repository's state directory, outside the repository, so the working tree stays clean. `--no-run` writes them and starts nothing. A request with a problem, such as a path that does not exist, writes nothing.
-- A run that changes code (a feature, a bug fix, a hardening, or a schema change) ends with a closing audit and a remediation. The runner gives the audit a model from another vendor than the work, and the remediation a model from another vendor than the audit. `--audit-profile` and `--remediation-profile` name other models. With `--domain money` or `--domain time`, a second audit and remediation follow the first.
+- A run that changes code (a feature, a bug fix, a hardening, or a schema change) ends with a closing audit and a remediation. The runner gives the audit a model from another vendor than the work, and the remediation a model from another vendor than the audit. `--audit-profile` and `--remediation-profile` name other models. With a domain, such as `--domain money` or `--domain personal-data`, a second audit and remediation follow the first.
 - The branch gets its name from your words, such as `bugfix/void-cancels-each-queued-notice-of-the`. It is held for your review after the run, unless `--after` says `merge` or `pause`. An audit with no report file changes no file, so it has no branch.
 - A bug fix must prove its requirement on the start commit when `ladstack.json` has `requirementTests`; see "Proof on the start commit".
 - `--path` limits a feature, a bug fix, or a hardening to those paths. For a spec and an audit, it names what the agent reads.
