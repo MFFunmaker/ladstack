@@ -6,7 +6,7 @@ Laravel-and-DDD Stack: opinionated Laravel + DDD architecture guidance ([`guidan
 
 | Path | What it holds |
 | --- | --- |
-| [`guidance/`](guidance/README.md) | Agent entrypoint ([`ENTRYPOINT.md`](guidance/ENTRYPOINT.md)), [`LARAVEL_DDD_ARCHITECTURE.md`](guidance/LARAVEL_DDD_ARCHITECTURE.md), [`LARAVEL_DDD_TOOLING.md`](guidance/LARAVEL_DDD_TOOLING.md), the reference code and checks ([`reference/laravel-ddd/`](guidance/reference/laravel-ddd/README.md)), principles, playbooks, lenses, sieves, domains, model notes, and [`NOTICE.md`](guidance/NOTICE.md). |
+| [`guidance/`](guidance/README.md) | Agent entrypoint ([`ENTRYPOINT.md`](guidance/ENTRYPOINT.md)), [`LARAVEL_DDD_ARCHITECTURE.md`](guidance/LARAVEL_DDD_ARCHITECTURE.md), [`LARAVEL_DDD_TOOLING.md`](guidance/LARAVEL_DDD_TOOLING.md), the reference code and checks ([`reference/laravel-ddd/`](guidance/reference/laravel-ddd/README.md)), principles, playbooks, lenses, sieves, domains, model notes, and [`NOTICE.md`](guidance/NOTICE.md). Its README says what each kind of file is for, what selects it for a task, and what the runner enforces for it. |
 | `runner/` | The `lad` CLI runner, multi-vendor drivers, verifier, publication engine, profile definitions (`runner/profiles.json`), and local browser watch UI (`runner/web/watch.html`). |
 | `schema/` | JSON Schemas for punch lists (`punchlist.schema.json`, `punchlist.v2.schema.json`), task results, findings, rules, endpoints, and audit benches. |
 | `templates/` | Starter punch lists for pre-run plan reviews (`punchlist-review.json`) and holistic codebase audits (`quality-audit.json`). |

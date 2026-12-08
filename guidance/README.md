@@ -19,6 +19,31 @@ The prompts LAD Stack agents read. An agent starts at [ENTRYPOINT.md](ENTRYPOINT
 | `models/` | Optional notes per model profile. | The one for the running profile. |
 | `NOTICE.md` | Attribution for the principles adapted from pstack and for the sieves. | Never; it's for maintainers. |
 
+## Why there are several kinds of file
+
+Every file here is a prompt. The kinds differ in what selects a file for a task, and in what the runner's code enforces for it. A task reads only the files that its keys select, so the folder can grow and each task's reading stays short.
+
+| Kind | The question it answers | What selects it for a task | What the runner enforces |
+| --- | --- | --- | --- |
+| Entry point | Where do I start, and what is never allowed? | Every task. | The task's prompt names it. |
+| Principle | How do I work at this moment? | A trigger in the work, such as "before you add a guard". The agent compares each trigger in `PRINCIPLES.md` with its work. | Almost nothing. The runner names `principles/keep-a-notes-file.md` in each prompt, names `principles/attack-the-premise.md` when the same check fails two rounds in a row, and puts `principles/rate-a-finding.md` in a closing audit's prompt. |
+| Playbook (mode) | What does this task deliver, and in which steps? | The task's `mode`: exactly one. | The result lists each numbered step of the playbook. The mode also sets rules: where the task can stand in a punch list, what it may change, and which proof it owes, such as a test that fails on the start commit for a bug fix. |
+| Lens | Which concern do I look through, such as security or performance? | The task's `lenses`, and a trigger or a path in `lenses/INDEX.md` that matches the work. | Each finding names its lens. |
+| Sieve | Which one class of defect do I look for, how do I prove an instance, and where does the repair belong? | Only a task that names it in `sieves`: at most three, or one for an audit. A spec-writing task runs each sieve with the `spec` scope. | The limit on their number. |
+| Domain | What is dangerous in this subject, such as money, time, access, or personal data? | The task's `domains`, and a match of the domain's words in `domains/INDEX.md`. | `lad validate` warns when a task's words match a domain that the task does not name. A punch list that changes code and names a domain ends with a second audit and remediation, or with a post-review, unless it is a follow-up. The result gives `domainChecks`, and a question for the owners goes to the later tasks and to `lad report`. |
+| Model note | What does this model do wrong by habit? | The profile that runs the task. | The task's prompt names the file. |
+| Architecture standard and reference code | What must the target code look like? | Work on Laravel DDD code. | `scripts/check-guidance.mjs` checks that each rule ID a file cites exists. |
+
+The kinds are separate for these reasons:
+
+- **The keys are independent.** A task has one playbook, some lenses, up to three sieves, some domains, and one model. One file for each combination is not possible.
+- **Each kind changes for its own reason.** A model note changes with a model, a domain with a law or a standard, and a playbook with the runner's rules.
+- **Each file can be measured.** A result records each file that the agent read in `guidanceUsed`, and `lad report` lists the files that no task read in the last five runs.
+
+The runner's behavior depends mostly on the playbook and the domains. A principle, a lens, a sieve, and a model note are advice: the runner knows that an agent says it read the file, not that the agent applied it. So a rule that code can check belongs in a runner check, as "Maintaining" says.
+
+A punch list in [`templates/`](../templates) is not guidance. It is a task that is ready to run, with blanks for its paths: one playbook, its lenses, a model, and fixed steps. `lad start` builds the same kind of punch list from a few words; see "Start work with no punch list" in the repository's [README](../README.md).
+
 ## Profiles
 
 | Profile | Runtime | Model note |
