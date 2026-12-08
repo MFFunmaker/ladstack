@@ -81,8 +81,8 @@
     --t-cmd: #ffffff; --t-sub: #f8dc9a; --t-flag: #f2b635; --t-str: #b9cf6e; --t-op: #ff9152; --t-num: #ffb98a;
     --t-key: #e0c98f; --t-here: #cfcab3;
 
-    /* The chart's ink. */
-    --chart-ink: #223300; --chart-soft: rgb(34 51 0 / 0.35); --chart-grid: rgb(34 51 0 / 0.16); --chart-fill: #ffffff; --chart-label: #5a6150; --chart-shadow: rgb(34 51 0 / 0.14);
+    /* The chart's ink, and the paper of its lanes and its plinth. */
+    --chart-ink: #223300; --chart-soft: rgb(34 51 0 / 0.35); --chart-grid: rgb(34 51 0 / 0.16); --chart-fill: #ffffff; --chart-label: #5a6150; --chart-lane: #ffffff;
     /* One colour per kind of action, checked for colour-blind separation and 3:1 contrast on the chart surface. */
     --k-reads: #5e8f12; --k-edits: #a4479a; --k-commands: #b88400; --k-tests: #3f6fd1; --k-commits: #e2601f; --k-messages: #00948a;
 
@@ -116,7 +116,7 @@
         --key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.5), 0 6px 12px -6px rgb(0 0 0 / 0.7);
         --plastic: linear-gradient(#1f2e06, #0c1400);
         --f-bg: #070c00;
-        --chart-ink: #e6ecd6; --chart-soft: rgb(230 236 214 / 0.35); --chart-grid: rgb(230 236 214 / 0.16); --chart-fill: #172105; --chart-label: #b0b8a0; --chart-shadow: rgb(0 0 0 / 0.48);
+        --chart-ink: #e6ecd6; --chart-soft: rgb(230 236 214 / 0.35); --chart-grid: rgb(230 236 214 / 0.16); --chart-fill: #172105; --chart-label: #b0b8a0; --chart-lane: #22300c;
         --k-reads: #74a022; --k-edits: #c063b5; --k-commands: #bd8600; --k-tests: #6f8fe8; --k-commits: #e0662a; --k-messages: #1fa89c;
     }
 }
@@ -541,63 +541,95 @@ main {
     display: inline-block; padding: 0 0.45rem; border-radius: 999px; background: var(--sunk);
     font: 700 0.72rem/1.6 var(--sans); font-variant-numeric: tabular-nums;
 }
-.chart-switch button { padding: 0 0.6rem; }
 .panel:focus-visible { outline-offset: 4px; border-radius: 0.5rem; }
 .panel h3 { font: 600 1.2rem/1.25 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.01em; }
 .panel > h3, .panel section > h3 { margin: 1.6rem 0 0.45rem; }
 .panel > h3:first-child { margin-top: 0; }
 .panel p { max-width: 75ch; }
 
-/* ---------- the activity chart: one task's actions by kind over time, as dots, ridgelines, or line-drawn blocks ---------- */
+/* ---------- the activity chart: one task's actions by kind over time, as dots, ridgelines, or blocks, flat or with depth ---------- */
 
-.chart { overflow-x: auto; margin: 0 0 1rem; }
-.chart:has(.ch-3d) { overflow: visible; }
-.chart svg { display: block; width: 100%; min-width: 30rem; height: auto; }
-.chart:empty { display: none; }
-@media (prefers-reduced-motion: no-preference) { .ch-figure { transition: opacity 180ms var(--ease-out); } .ch-figure.fade { opacity: 0; } }
-.ch-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; margin: 0 0 0.35rem; font: 500 0.6875rem/1.2 var(--sans); color: var(--muted); }
-.ch-key strong { margin-inline-end: 0.3rem; font-weight: 600; color: var(--ink); }
-.ch-key span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.ch-key i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--k); }
-.ch-key i.ring { background: none; box-shadow: inset 0 0 0 1.5px var(--k); }
-.ch-rule { stroke: var(--chart-grid); stroke-width: 0.6; }
-.ch-hit { fill: transparent; }
-@media (hover: hover) and (pointer: fine) { .ch-hit:hover { fill: var(--chart-grid); } }
-.ch-line { fill: none; stroke: var(--chart-ink); stroke-width: 1.4; stroke-linejoin: round; }
-.ch-fill { fill: var(--chart-fill); }
-.ch-base { stroke: var(--chart-grid); stroke-width: 0.8; }
-.ch-grid { fill: var(--chart-grid); }
-.ch-dot { fill: var(--chart-ink); }
-.ch-block { fill: var(--chart-fill); stroke: var(--chart-ink); stroke-width: 1.1; stroke-linejoin: round; }
-.ch-hatch { stroke: var(--chart-ink); stroke-width: 0.9; }
-.ch-floor { fill: none; stroke: var(--chart-soft); stroke-width: 0.8; }
-.ch-label { fill: var(--ink); font: 600 10px var(--sans); }
-.ch-axis { fill: var(--chart-label); font: 500 7.5px var(--sans); font-variant-numeric: tabular-nums; }
-.ch-now { stroke: var(--chart-ink); stroke-width: 1; }
-.ch-pill { fill: var(--chart-ink); }
-.ch-pill-text { fill: var(--chart-fill); font: 650 8px var(--sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-.ch-ring { fill: var(--chart-fill); stroke: var(--live); stroke-width: 2; }
-.ch-3d-controls { display: flex; justify-content: flex-end; margin-block-end: 0.25rem; }
-.ch-3d {
-    position: relative; width: 100%; aspect-ratio: 16 / 7.9; min-height: 260px; max-height: 390px;
-    user-select: none; touch-action: pan-y; overflow: hidden;
+.chart-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.chart-view button { padding: 0 0.7rem; }
+.chart-view button:disabled { opacity: 0.45; cursor: not-allowed; }
+.chart-switch button { padding: 0 0.6rem; }
+.chart { margin: 0 0 1rem; }
+/* One stage for every form and view, so the terminal below does not move when the reader changes them. */
+.ch-stage {
+    position: relative; height: clamp(15rem, 9rem + 16vw, 24.5rem); border-radius: 0.5rem;
+    user-select: none; -webkit-user-select: none; touch-action: pan-y;
 }
-.ch-3d[data-view="iso"] { cursor: grab; }
-.ch-3d.dragging { cursor: grabbing; }
-.ch-3d canvas { display: block; width: 100%; height: 100%; }
-.ch-3d-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.ch-3d-lane {
-    position: absolute; inset: 0 auto auto 0; font: 600 13px/1 var(--sans); color: var(--lane-ink, var(--ink));
-    transform: translate(-100%, -50%); white-space: nowrap; letter-spacing: -0.01em;
-    text-shadow: 0 1px 8px var(--chart-fill), 0 0 3px var(--chart-fill);
+.ch-stage:focus-visible { outline-offset: 4px; }
+.ch-stage.fade { opacity: 0; }
+.ch-flat, .ch-depth { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.chart[data-layer="depth"] .ch-flat, .chart[data-layer="flat"] .ch-depth { opacity: 0; pointer-events: none; }
+.chart[data-layer="depth"] .ch-depth { cursor: grab; }
+.chart[data-layer="depth"] .ch-depth.dragging { cursor: grabbing; }
+@media (prefers-reduced-motion: no-preference) {
+    .ch-stage { transition: opacity 180ms var(--ease-out); }
+    .ch-flat, .ch-depth { transition: opacity 220ms ease; }
 }
-.ch-3d-pill {
-    position: absolute; inset: 0 auto auto 0; padding: 5px 14px; border-radius: 999px;
-    background: var(--chart-ink); color: var(--chart-fill);
-    font: 650 11.5px/1.15 var(--sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
-    box-shadow: 0 5px 14px rgb(34 51 0 / 0.16);
-    transform: translate(-50%, -100%); white-space: nowrap;
+
+/* The flat drawing. Its lines are one px; the data has the only strong colour. */
+.ch-rule { stroke: var(--chart-grid); stroke-width: 1; }
+.ch-rule.faint { stroke-opacity: 0.55; }
+.ch-base { stroke: var(--chart-soft); stroke-width: 1; }
+.ch-lanes { fill: var(--chart-lane); stroke: var(--chart-grid); stroke-width: 1; }
+.ch-band { fill: var(--chart-grid); }
+.ch-crest { fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.ch-peg { fill: var(--chart-soft); fill-opacity: 0.5; }
+.ch-dot.ring { fill: none; }
+.ch-asked { stroke: var(--yours); stroke-width: 1.8; stroke-opacity: 0.85; }
+.ch-commit { stroke: var(--ground); stroke-width: 1.3; stroke-opacity: 0.6; }
+.ch-stem { stroke: var(--chart-ink); stroke-width: 1.2; }
+.ch-ring { fill: var(--ground); stroke: var(--live); stroke-width: 2.2; }
+.ch-stage[data-form="ridge"] .ch-ring { fill: var(--chart-lane); }
+.ch-halo { fill: none; stroke: var(--live); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+/* The lamp at "now" gives a ring when the agent acts, as the lamp in the header does. */
+@media (prefers-reduced-motion: no-preference) { :root.beat .ch-halo { animation: ch-beat 900ms var(--ease-out); } }
+@keyframes ch-beat { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
+
+/* The labels: one layer over both views. The script gives each its place; these rules say which point of a label that place is. */
+.ch-labels { position: absolute; inset: 0; pointer-events: none; }
+.ch-labels > * {
+    position: absolute; inset: 0 auto auto 0; white-space: nowrap;
+    font: 500 0.6875rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--chart-label);
 }
+.ch-kind { display: inline-flex; align-items: center; gap: 0.4rem; transform: translate(-100%, -50%); font-size: 0.75rem; font-weight: 600; color: var(--ink); }
+.ch-kind b { min-width: 1.75rem; font-weight: 500; color: var(--chart-label); text-align: end; }
+.ch-stage.narrow .ch-kind { font-size: 0.6875rem; }
+/* The key of a kind has the shape of its mark: a dot, a line, or a block. A commit is a ring or has a hatch, so it does not depend on its colour. */
+.ch-key, .ch-tip i { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--k); }
+.ch-key.line { width: 0.75rem; height: 2px; border-radius: 1px; }
+.ch-key.block { border-radius: 2px; }
+.ch-key.dot.commit { background: none; box-shadow: inset 0 0 0 2.2px var(--k); }
+.ch-key.block.commit { background: repeating-linear-gradient(45deg, var(--k) 0 2px, color-mix(in srgb, var(--k) 55%, var(--ground)) 2px 3.4px); }
+.ch-tick, .ch-wait { transform: translate(-50%, -50%); transform-origin: 0 0; }
+/* The length of a wait between turns, with the mark of a pause. */
+.ch-wait { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; color: var(--ink); }
+.ch-wait::before { content: ''; width: 2px; height: 0.5rem; border-inline: 2px solid var(--line-strong); }
+.ch-count { transform: translate(0, -50%); }
+.ch-caption { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; transform: translate(-100%, calc(-100% + 0.34rem)); }
+.ch-nowpill {
+    transform: translate(-50%, -100%); padding: 0.28rem 0.6rem; border-radius: 999px;
+    background: var(--chart-ink); color: var(--chart-fill); font-weight: 600;
+    box-shadow: 0 4px 10px -4px rgb(16 20 14 / 0.4);
+}
+
+/* The readout of one column: a card that the pointer or the arrow keys bring. The numbers lead. */
+.ch-tip {
+    position: absolute; inset: 0 auto auto 0; z-index: 2; min-width: 8.5rem; padding: 0.5rem 0.7rem 0.55rem; border-radius: 0.65rem;
+    background: var(--chip); box-shadow: var(--lift); pointer-events: none;
+    font: 500 0.75rem/1.45 var(--sans); color: var(--ink); white-space: nowrap;
+}
+.ch-tip p, .ch-tip dl, .ch-tip dd { margin: 0; }
+.ch-tip-when { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ch-tip-when:only-child { margin: 0; padding: 0; border: 0; }
+.ch-tip-when b { color: var(--ink); font-weight: 650; }
+.ch-tip dl > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ch-tip dt { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+.ch-tip dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) { .ch-key, .ch-tip i { forced-color-adjust: none; } .ch-tip { border: 1px solid CanvasText; } }
 
 /* ---------- the terminal: a device of satin Forest plastic with a recessed screen ---------- */
 
@@ -2814,25 +2846,36 @@ function moveInGroup(event) {
 /* ---------- the activity chart ---------- */
 
 /*
- * The chart above the terminal: the chosen task's actions by kind, from its first turn to now (or to its end), as dots,
- * ridgelines, or line-drawn blocks. A kind comes from the event (a read, a file change, a message) or, for a command,
- * from its words. Each kind has its own colour. The dots and blocks count actions in fixed time columns, stacked by
- * kind; a commit is a ring in the dots and cross-hatched in the blocks, because its orange and the commands' gold can
- * look alike to a reader who does not see red and green apart.
+ * The chart above the terminal: the chosen task's actions by kind, over the time of its turns. A kind comes from the
+ * event (a read, a file change, a message) or, for a command, from its words. Each kind has its own colour.
+ *
+ * There are three forms and two views of each form. The flat view is an SVG drawing. The view with depth is one object
+ * in WebGL: a plinth with a step for each kind, the first kind at the back. Depth always means the kind. The dots and
+ * the blocks count actions in columns of a fixed, round length of time; flat, a column stacks the kinds, and with depth
+ * each kind stands on its own step. The switch between the views turns the camera away from the flat drawing, so the
+ * reader sees how the two relate. A wait between two turns is not on the time axis: a gap marks it.
  */
 const KINDS = ['Reads', 'Edits', 'Commands', 'Tests', 'Commits', 'Messages'];
 const kindColour = (kind) => `var(--k-${kind.toLowerCase()})`;
 const BIN_SECONDS = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
-const NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500];
+const TICK_SECONDS = [30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
+const NICE = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000];
+/** The most units in a column of dots or blocks. */
+const CHART_ROWS = 16;
+/** The width of the gap for a wait between turns, in px. */
+const WAIT_GAP = 30;
+/** The shortest wait between turns that becomes a gap, in minutes. */
+const WAIT_MINUTES = 5;
 const spanText = (seconds) => (seconds < 60 ? `${seconds} s` : seconds < 3600 ? `${seconds / 60} min` : `${seconds / 3600} h`);
 const TEST_COMMAND = /\b(lando (test|composer test\S*|artisan test)|composer test\S*|artisan test|phpunit|pest|npm (run )?test|npx (vitest|jest|playwright)|vitest|jest|pytest|go test|cargo test|node --test)\b/;
 const EDIT_COMMAND = /python3? - <<|sed -i|perl -pi|\bpint\b|\btee\b|apply_patch|>\s*\S+\.(php|ts|js|json|md|css|html)\b/;
 const READ_COMMAND = /^(cat|sed -n|grep|rg|ls|head|tail|find|wc|tree|git (log|show|diff|status|blame))\b/;
 const CHART_FORMS = [['dots', 'Dot matrix'], ['ridge', 'Ridgeline'], ['bars', 'Blocks']];
+const CHART_VIEWS = [['2d', '2D', 'Flat view'], ['3d', '3D', 'View with depth. Drag the chart to turn it.']];
 const CHART_ICONS = {
     dots: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/><circle cx="7" cy="9" r="1.3"/><circle cx="11" cy="9" r="1.3"/><circle cx="11" cy="5" r="1.3"/></svg>',
     ridge: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 6c3 0 3-3 5-3s2 3 4 3 3-2 5-2"/><path d="M1 10c3 0 3-3 5-3s2 3 4 3 3-2 5-2"/><path d="M1 14c3 0 3-3 5-3s2 3 4 3 3-2 5-2"/></svg>',
-    bars: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 14V8l2-1.5h2V13"/><path d="M7 14V4l2-1.5h2V13"/><path d="M12 14V9l1.5-1H15v5"/><path d="M1 14h14"/></svg>',
+    bars: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="8" width="3" height="6" rx="0.8"/><rect x="6.5" y="3" width="3" height="11" rx="0.8"/><rect x="11" y="6" width="3" height="8" rx="0.8"/></svg>',
 };
 
 function actionKind(event) {
@@ -2852,7 +2895,26 @@ function actionKind(event) {
     return 'Commands';
 }
 
-/** The task's actions as [minutes from its first turn, kind], the span of the chart in minutes, and where now stands. */
+/** A length of time in words: "40 s", "12 min", "1 h 05". exact keeps the seconds of a length under an hour. */
+const lapse = (minutes, exact = false) => {
+    const total = Math.max(0, Math.round(minutes * 60));
+    const hours = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+
+    if (hours) return mins ? `${hours} h ${pad(mins)}` : `${hours} h`;
+    if (!mins) return `${secs} s`;
+
+    return exact && secs ? `${mins} min ${secs} s` : `${mins} min`;
+};
+
+const countOf = (n, kind) => `${n.toLocaleString()} ${n === 1 ? kind.toLowerCase().replace(/s$/, '') : kind.toLowerCase()}`;
+
+/**
+ * The task's actions as [minutes from its first turn, kind], where now stands, and the waits between its turns. A wait
+ * goes from the end of a turn (its result, or its last action) to the start of the next turn. asked: the agent's
+ * question was open during the wait, so the run waited for the operator.
+ */
 function chartData(task) {
     const key = taskKey(task);
     const mine = eventsOf(key);
@@ -2861,73 +2923,444 @@ function chartData(task) {
     if (!first) return null;
 
     const start = Date.parse(first.at);
-    const actions = mine.map((event) => [(Date.parse(event.at) - start) / 60000, actionKind(event)]).filter(([minutes, kind]) => kind && minutes >= 0);
+    const actions = [];
+    let waits = [];
+    let worked = 0;
+    let asked = false;
+
+    for (const event of mine) {
+        const at = (Date.parse(event.at) - start) / 60000;
+        const kind = actionKind(event);
+
+        if (!(at >= 0)) continue;
+        if (kind) {
+            actions.push([at, kind]);
+            worked = at;
+        } else if (event.type === 'result') worked = Math.max(worked, at);
+        else if (event.type === 'questions') asked = true;
+        else if (event.type === 'turn.started' && event !== first) {
+            if (actions.length && at - worked >= WAIT_MINUTES) waits.push({ from: worked, to: at, asked });
+            worked = at;
+            asked = false;
+        }
+    }
 
     if (!actions.length) return null;
 
     const live = task.status === 'running' && key === activeTaskKey();
-    const now = live ? (Date.now() - start) / 60000 : actions.at(-1)[0];
-    const end = Math.max(1, now * 1.04);
+    const now = Math.max(live ? (Date.now() - start) / 60000 : 0, actions.at(-1)[0]);
+    const active = now - waits.reduce((sum, wait) => sum + wait.to - wait.from, 0);
 
-    return { actions, now, end, live };
+    // A short wait in a long task stays on the axis: a gap for it would say more than it is worth.
+    waits = waits.filter((wait) => wait.to - wait.from >= active * 0.08);
+
+    return { actions, now, live, waits };
 }
 
-const elapsed = (minutes) => {
-    const whole = Math.max(0, Math.round(minutes * 60));
+/** The plinth's steps for a number of lanes, in the scene's units. The lane at the back is on the highest step. */
+function terraceOf(rows) {
+    const tread = rows <= 3 ? 1.32 : Math.max(0.84, 4.95 / rows);
+    const riser = rows <= 3 ? 0.34 : Math.max(0.24, 1.48 / Math.max(1, rows - 1));
+    const front = 0.56;
+    const depth = rows * tread + 0.28;
+    const steps = Array.from({ length: rows }, (_, row) => {
+        const zBack = -depth / 2 + row * tread;
+        const zFront = row === rows - 1 ? depth / 2 : zBack + tread;
+        const weight = rows > 1 ? row / (rows - 1) : 1;
 
-    return minutes >= 60 ? `${Math.floor(whole / 3600)}:${pad(Math.floor((whole % 3600) / 60))}` : `${pad(Math.floor(whole / 60))}:${pad(whole % 60)}`;
-};
+        return {
+            zBack, zFront, y: front + (rows - 1 - row) * riser, laneZ: zBack + (zFront - zBack) * (row === rows - 1 ? 0.62 : 0.56),
+            // The ridge at the front is a little higher than the ridges behind it.
+            peak: (rows <= 3 ? 0.88 : 0.62) + weight * (rows <= 3 ? 0.32 : 0.46), weight,
+        };
+    });
 
-/** The chart's box for a task, made once and kept, like its terminal list. */
-const charts = new Map();
-let chartForm = 'ridge';
-let ridgeView = 'top';
-let chartTimer = null;
-
-function chartOf(task) {
-    const key = taskKey(task);
-    if (!charts.has(key)) charts.set(key, h('div', { class: 'chart' }));
-
-    const box = charts.get(key);
-
-    drawChart(task, box);
-
-    return box;
+    return { rows, tread, riser, front, depth, steps, bevel: 0.045 };
 }
 
-function chartSwitch(task) {
-    const key = taskKey(task);
-    const group = segment('Chart form', CHART_FORMS.map(([value, title]) => [value, '', title]), chartForm, (value) => {
-        if (chartForm === value) return;
-        chartForm = value;
-        const box = charts.get(key);
+/** The chart's box in px: the column of kinds on the left, the plot, and the bands for the labels around it. */
+function chartFrame(width, height) {
+    const narrow = width < 520;
+    const left = narrow ? 92 : 136;
+    const right = narrow ? 34 : 44;
+    const top = 34;
+    const bottom = 30;
 
-        if (!box) return;
-        if (reducedMotion.matches || !box.firstElementChild) return drawChart(task, box);
-        box.firstElementChild.classList.add('fade');
-        setTimeout(() => drawChart(task, box), 180);
-    }, { className: 'chart-switch', key: 'chart' });
+    return { width, height, narrow, left, right, top, bottom, plotWidth: Math.max(80, width - left - right), plotHeight: height - top - bottom, base: height - bottom };
+}
 
-    for (const button of group.querySelectorAll('button')) {
-        button.innerHTML = CHART_ICONS[button.dataset.value];
-        button.setAttribute('aria-label', button.title);
+/** The lanes of the flat ridgelines in px: the plinth's steps as seen from above. */
+function lanesOf(frame, terrace) {
+    const height = Math.min(frame.plotHeight, terrace.rows * 78);
+    const scale = height / terrace.depth;
+    const top = frame.base - height;
+    const y = (z) => top + (z + terrace.depth / 2) * scale;
+
+    return {
+        top, scale, height,
+        rows: terrace.steps.map((step) => ({
+            top: y(step.zBack), bottom: y(step.zFront), centre: y(step.laneZ),
+            base: y(step.zFront - terrace.bevel - 0.05), tip: y(step.zBack + 0.12),
+        })),
+    };
+}
+
+/**
+ * All that the two views share: the spans of work between the waits, the columns of time, where a time stands along the
+ * plot (u, from 0 to 1), the counts, the scale of the units, the marks of the time axis, and the ridgelines.
+ */
+function chartModel(data, plotWidth) {
+    const spans = [];
+    let from = 0;
+
+    for (const wait of data.waits) {
+        spans.push({ from, to: wait.from, wait });
+        from = wait.to;
+    }
+    spans.push({ from, to: Math.max(data.now, from), wait: null });
+
+    const active = spans.reduce((sum, span) => sum + span.to - span.from, 0);
+    const most = Math.max(4, Math.min(32, Math.floor(plotWidth / 11)) - spans.length);
+    const bin = BIN_SECONDS.find((seconds) => (active * 60) / seconds <= most) ?? 3600 * Math.ceil(active / 60 / most);
+    const perBin = bin / 60;
+    const columns = [];
+
+    spans.forEach((span, index) => {
+        span.first = Math.floor(span.from / perBin + 1e-9);
+        span.last = Math.max(span.first + 1, Math.ceil(span.to / perBin - 1e-9));
+        span.at = columns.length;
+
+        for (let n = span.first; n < span.last; n += 1) {
+            columns.push({ span: index, from: n * perBin, to: (n + 1) * perBin, counts: Object.fromEntries(KINDS.map((kind) => [kind, 0])), total: 0 });
+        }
+    });
+
+    const gapU = spans.length > 1 ? WAIT_GAP / plotWidth : 0;
+    const colU = (1 - gapU * (spans.length - 1)) / columns.length;
+    const spanOf = (minutes) => {
+        let index = 0;
+
+        while (index < spans.length - 1 && minutes >= spans[index + 1].from) index += 1;
+
+        return index;
+    };
+    const uIn = (index, minutes) => {
+        const span = spans[index];
+        const within = Math.max(0, Math.min(span.last - span.first, minutes / perBin - span.first));
+
+        return (span.at + within) * colU + index * gapU;
+    };
+    const u = (minutes) => uIn(spanOf(minutes), minutes);
+
+    spans.forEach((span, index) => {
+        span.u0 = span.at * colU + index * gapU;
+        span.u1 = span.u0 + (span.last - span.first) * colU;
+    });
+    columns.forEach((column, ordinal) => {
+        column.u0 = ordinal * colU + column.span * gapU;
+        column.u1 = column.u0 + colU;
+    });
+
+    const totals = Object.fromEntries(KINDS.map((kind) => [kind, 0]));
+
+    for (const [minutes, kind] of data.actions) {
+        const span = spans[spanOf(minutes)];
+        const column = columns[span.at + Math.max(0, Math.min(span.last - span.first - 1, Math.floor(minutes / perBin) - span.first))];
+
+        column.counts[kind] += 1;
+        column.total += 1;
+        totals[kind] += 1;
     }
 
-    return group;
+    const kinds = KINDS.filter((kind) => totals[kind]);
+    // A column stacks the kinds in the order of the lanes: the kind at the front is at the bottom.
+    const stack = [...kinds].reverse();
+    const peak = Math.max(1, ...columns.map((column) => column.total));
+    const each = NICE.find((step) => peak / step <= CHART_ROWS) ?? Math.ceil(peak / CHART_ROWS);
+    /**
+     * Each kind's share of a column as a run of units from the bottom. whole: in whole units, for the dots. A column
+     * with actions has at least one dot; the kinds with the largest parts of a unit get the dots that remain, so a
+     * kind with few actions does not get a dot only because it is at the bottom.
+     */
+    const runsOf = (column, whole) => {
+        const present = stack.filter((kind) => column.counts[kind]);
+        const units = Object.fromEntries(present.map((kind) => [kind, column.counts[kind] / each]));
+
+        if (whole) {
+            let spare = Math.max(1, Math.round(column.total / each));
+
+            for (const kind of present) {
+                units[kind] = Math.floor(column.counts[kind] / each);
+                spare -= units[kind];
+            }
+            for (const kind of [...present].sort((a, b) => ((column.counts[b] / each) % 1) - ((column.counts[a] / each) % 1) || column.counts[b] - column.counts[a]).slice(0, Math.max(0, spare))) units[kind] += 1;
+        }
+
+        let made = 0;
+
+        return present.flatMap((kind) => {
+            const run = { kind, from: made, to: made + units[kind], count: column.counts[kind] };
+
+            made = run.to;
+
+            return run.to > run.from ? [run] : [];
+        });
+    };
+
+    // The time axis: a mark at each round time that leaves room for its label.
+    const colPx = colU * plotWidth;
+    const step = (TICK_SECONDS.find((seconds) => seconds % bin === 0 && (seconds / bin) * colPx >= 82) ?? bin * Math.ceil(82 / colPx)) / 60;
+    const ticks = [];
+
+    spans.forEach((span, index) => {
+        for (let n = Math.ceil((span.first * perBin) / step - 1e-9); n * step <= span.last * perBin + 1e-9; n += 1) {
+            ticks.push({ minutes: n * step, u: uIn(index, n * step), text: n === 0 ? '0' : lapse(n * step, true) });
+        }
+    });
+
+    // The ridgelines: each kind's density of actions over the time of the spans, as a share of the kind's own peak.
+    const sigma = active / 44;
+    const curves = kinds.map((kind) => {
+        const times = data.actions.filter(([, k]) => k === kind).map(([minutes]) => minutes);
+        const density = (minutes) => {
+            let sum = 0;
+
+            for (const time of times) {
+                const d = (minutes - time) / sigma;
+
+                if (d > -4 && d < 4) sum += Math.exp(-0.5 * d * d);
+            }
+
+            return sum;
+        };
+        let top = 0;
+        const parts = spans.map((span, index) => {
+            const end = index === spans.length - 1 ? Math.min(data.now, span.last * perBin) : span.last * perBin;
+            const start = span.first * perBin;
+            const samples = Math.max(12, Math.round((220 * (span.last - span.first)) / columns.length));
+            const us = new Float32Array(samples + 1);
+            const hs = new Float32Array(samples + 1);
+
+            for (let s = 0; s <= samples; s += 1) {
+                const minutes = start + ((end - start) * s) / samples;
+
+                us[s] = uIn(index, minutes);
+                hs[s] = density(minutes);
+                top = Math.max(top, hs[s]);
+            }
+
+            return { us, hs };
+        });
+
+        for (const part of parts) for (let s = 0; s < part.hs.length; s += 1) part.hs[s] = top ? part.hs[s] / top : 0;
+
+        return parts;
+    });
+
+    return {
+        data, spans, columns, colU, gapU, bin, kinds, stack, totals, each, runsOf, ticks, curves, u,
+        nowU: data.live ? u(data.now) : null,
+        gaps: spans.slice(0, -1).map((span) => ({ u: span.u1 + gapU / 2, wait: span.wait })),
+        // The most actions of one kind in one column: the scale of the blocks and the beads on their own steps.
+        peakKind: Math.max(1, ...columns.flatMap((column) => kinds.map((kind) => column.counts[kind]))),
+    };
 }
 
-/** Draws the chart again after new events, at most once a second. */
-function scheduleChart() {
-    if (chartTimer || tab !== 'Activity' || !selected) return;
+/** The flat view's sizes for the dots and the blocks, in px. */
+function unitsOf(model, frame) {
+    const colPx = model.colU * frame.plotWidth;
+    const pitch = Math.max(5, Math.min((frame.plotHeight - 4) / CHART_ROWS, colPx * 0.9, 15));
 
-    chartTimer = setTimeout(() => {
-        chartTimer = null;
-        const task = taskById(selected);
-        const box = task && charts.get(taskKey(task));
-
-        if (box?.isConnected) drawChart(task, box);
-    }, 1000);
+    return { colPx, pitch, dot: pitch * 0.4, bar: Math.max(3, Math.min(24, colPx * 0.64)) };
 }
+
+/* The flat view: an SVG drawing in px, so its lines stay thin and its text has the page's sizes. */
+
+function drawFlat(svg, model, form, frame, lanes) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (name, attributes, parent = svg) => {
+        const node = document.createElementNS(NS, name);
+
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, typeof value === 'number' ? value.toFixed(2) : value);
+        parent.append(node);
+
+        return node;
+    };
+    const x = (u) => frame.left + u * frame.plotWidth;
+    // A thin line stands on the middle of a px, so it stays sharp.
+    const sharp = (value) => Math.round(value) + 0.5;
+    const base = sharp(frame.base);
+    const ridge = form === 'ridge';
+    const plotTop = ridge ? lanes.top : frame.top + 2;
+    const units = unitsOf(model, frame);
+
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', `0 0 ${frame.width} ${frame.height}`);
+
+    const defs = el('defs', {});
+    const asked = el('pattern', { id: 'ch-asked', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+
+    el('line', { x1: 1, y1: 0, x2: 1, y2: 6, class: 'ch-asked' }, asked);
+
+    // A wait for the operator's answer has the hatch of "your turn".
+    model.gaps.forEach((gap) => {
+        if (gap.wait.asked) el('rect', { x: x(gap.u) - WAIT_GAP / 2 + 9, y: plotTop, width: WAIT_GAP - 18, height: base - plotTop, rx: 2, fill: 'url(#ch-asked)' });
+    });
+
+    const band = el('rect', { x: 0, y: plotTop - 4, width: units.colPx, height: base - plotTop + 4, rx: 3, class: 'ch-band', visibility: 'hidden' });
+
+    if (ridge) {
+        for (const span of model.spans) {
+            el('rect', { x: x(span.u0) - 8, y: lanes.top, width: x(span.u1) - x(span.u0) + 16, height: lanes.height, rx: 4, class: 'ch-lanes' });
+            for (const row of lanes.rows.slice(0, -1)) el('line', { x1: x(span.u0) - 8, y1: sharp(row.bottom), x2: x(span.u1) + 8, y2: sharp(row.bottom), class: 'ch-rule' });
+        }
+        for (const tick of model.ticks) el('line', { x1: sharp(x(tick.u)), y1: lanes.top, x2: sharp(x(tick.u)), y2: frame.base, class: 'ch-rule faint' });
+        svg.append(band);
+
+        model.kinds.forEach((kind, row) => {
+            const lane = lanes.rows[row];
+            const fade = el('linearGradient', { id: `ch-ridge-${row}`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: lane.tip, x2: 0, y2: lane.base }, defs);
+
+            el('stop', { offset: 0, style: `stop-color: ${kindColour(kind)}; stop-opacity: 0.5` }, fade);
+            el('stop', { offset: 0.7, style: `stop-color: ${kindColour(kind)}; stop-opacity: 0.14` }, fade);
+            el('stop', { offset: 1, style: `stop-color: ${kindColour(kind)}; stop-opacity: 0.02` }, fade);
+
+            for (const part of model.curves[row]) {
+                const points = Array.from(part.us, (u, s) => `${x(u).toFixed(1)},${(lane.base - part.hs[s] * (lane.base - lane.tip)).toFixed(1)}`);
+
+                el('polygon', { points: `${x(part.us[0]).toFixed(1)},${lane.base.toFixed(1)} ${points.join(' ')} ${x(part.us.at(-1)).toFixed(1)},${lane.base.toFixed(1)}`, fill: `url(#ch-ridge-${row})` });
+                el('polyline', { points: points.join(' '), class: 'ch-crest', style: `stroke: ${kindColour(kind)}` });
+            }
+        });
+    } else {
+        const blocks = form === 'bars';
+
+        for (const span of model.spans) {
+            if (blocks) for (const rows of [5, 10, 15]) el('line', { x1: x(span.u0) - 8, y1: sharp(frame.base - rows * units.pitch), x2: x(span.u1) + 8, y2: sharp(frame.base - rows * units.pitch), class: 'ch-rule' });
+            el('line', { x1: x(span.u0) - 8, y1: base, x2: x(span.u1) + 8, y2: base, class: 'ch-base' });
+        }
+        for (const tick of model.ticks) el('line', { x1: sharp(x(tick.u)), y1: base, x2: sharp(x(tick.u)), y2: base + 4, class: 'ch-base' });
+        svg.append(band);
+
+        if (blocks) {
+            const hatch = el('pattern', { id: 'ch-commit', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+
+            el('line', { x1: 1, y1: 0, x2: 1, y2: 4, class: 'ch-commit' }, hatch);
+        }
+
+        model.columns.forEach((column) => {
+            const cx = x((column.u0 + column.u1) / 2);
+
+            const runs = column.total ? model.runsOf(column, !blocks) : [];
+
+            // The grid of the dots: a point at each place that has no dot.
+            if (!blocks) for (let row = runs.at(-1)?.to ?? 0; row < CHART_ROWS; row += 1) el('rect', { x: Math.round(cx) - 1, y: Math.round(frame.base - (row + 0.5) * units.pitch) - 1, width: 2, height: 2, rx: 1, class: 'ch-peg' });
+
+            runs.forEach((run, index) => {
+                if (!blocks) {
+                    for (let row = run.from; row < run.to; row += 1) {
+                        if (run.kind === 'Commits') el('circle', { cx, cy: base - (row + 0.5) * units.pitch, r: units.dot * 0.72, class: 'ch-dot ring', style: `stroke: ${kindColour(run.kind)}; stroke-width: ${(units.dot * 0.56).toFixed(2)}` });
+                        else el('circle', { cx, cy: base - (row + 0.5) * units.pitch, r: units.dot, class: 'ch-dot', style: `fill: ${kindColour(run.kind)}` });
+                    }
+
+                    return;
+                }
+
+                // A gap in the colour of the ground parts the kinds; the free end of the column is round.
+                const last = index === runs.length - 1;
+                const high = (run.to - run.from) * units.pitch;
+                const gap = last ? 0 : high > 5 ? 2 : high > 2.5 ? 1 : 0;
+                const y1 = base - run.to * units.pitch + gap;
+                const y2 = base - run.from * units.pitch;
+                const half = units.bar / 2;
+                const r = Math.min(3, half, Math.max(0, y2 - y1));
+                const d = last
+                    ? `M${(cx - half).toFixed(2)},${y2.toFixed(2)} V${(y1 + r).toFixed(2)} Q${(cx - half).toFixed(2)},${y1.toFixed(2)} ${(cx - half + r).toFixed(2)},${y1.toFixed(2)} H${(cx + half - r).toFixed(2)} Q${(cx + half).toFixed(2)},${y1.toFixed(2)} ${(cx + half).toFixed(2)},${(y1 + r).toFixed(2)} V${y2.toFixed(2)} Z`
+                    : `M${(cx - half).toFixed(2)},${y2.toFixed(2)} V${y1.toFixed(2)} H${(cx + half).toFixed(2)} V${y2.toFixed(2)} Z`;
+
+                el('path', { d, class: 'ch-bar', style: `fill: ${kindColour(run.kind)}` });
+                if (run.kind === 'Commits') el('path', { d, fill: 'url(#ch-commit)' });
+            });
+        });
+    }
+
+    // Now: a stem with the lit lamp of a task that works at its foot.
+    if (model.nowU !== null) {
+        const nx = x(model.nowU);
+        const ny = ridge ? lanes.rows.at(-1).centre : base;
+
+        el('line', { x1: nx, y1: frame.top - 6, x2: nx, y2: ridge ? base : ny, class: 'ch-stem' });
+        el('circle', { cx: nx, cy: ny, r: 4.5, class: 'ch-halo' });
+        el('circle', { cx: nx, cy: ny, r: 4.5, class: 'ch-ring' });
+    }
+
+    return { band, plotTop };
+}
+
+/**
+ * The chart's labels: one element for each, in a layer over both views. flat is the label's place in the flat view, in
+ * px. The view with depth moves each label to its place on the object (see "anchor" there).
+ */
+function chartLabels(model, form, frame, lanes) {
+    const x = (u) => frame.left + u * frame.plotWidth;
+    const ridge = form === 'ridge';
+    const units = unitsOf(model, frame);
+    const labels = [];
+    const keyShape = { dots: 'dot', ridge: 'line', bars: 'block' }[form];
+
+    model.kinds.forEach((kind, row) => {
+        labels.push({
+            type: 'kind', row,
+            flat: [frame.left - 16, ridge ? lanes.rows[row].centre : frame.top + 9 + row * 21],
+            el: h('span', { class: 'ch-kind' },
+                h('i', { class: `ch-key ${keyShape}${kind === 'Commits' ? ' commit' : ''}`, style: `--k: ${kindColour(kind)}` }),
+                kind, frame.narrow ? null : h('b', {}, model.totals[kind].toLocaleString())),
+        });
+    });
+
+    // The length of each wait, then the times that do not touch a wait's label or each other.
+    const taken = [];
+    const free = (at, text) => {
+        const half = text.length * 3.3 + 8;
+
+        if (taken.some(([from, to]) => at + half > from && at - half < to)) return false;
+        taken.push([at - half, at + half]);
+
+        return true;
+    };
+
+    for (const gap of model.gaps) {
+        const text = lapse(gap.wait.to - gap.wait.from);
+
+        free(x(gap.u), `xx${text}`);
+        labels.push({ type: 'wait', u: gap.u, flat: [x(gap.u), frame.base + 16], el: h('span', { class: `ch-wait${gap.wait.asked ? ' asked' : ''}` }, text) });
+    }
+    for (const tick of model.ticks) {
+        if (free(x(tick.u), tick.text)) labels.push({ type: 'tick', u: tick.u, flat: [x(tick.u), frame.base + 16], el: h('span', { class: 'ch-tick' }, tick.text) });
+    }
+
+    if (!ridge) {
+        for (const rows of [5, 10, 15]) {
+            labels.push({
+                type: 'count', flat: [frame.width - frame.right + 14, frame.base - (form === 'bars' ? rows : rows - 0.5) * units.pitch],
+                el: h('span', { class: 'ch-count' }, (rows * model.each).toLocaleString()),
+            });
+        }
+        labels.push({
+            type: 'caption', flat: [frame.left - 16, frame.base + 16],
+            el: h('span', { class: 'ch-caption' }, form === 'dots' && model.each > 1 ? h('span', {}, `1 dot = ${model.each}`) : null,
+                `${frame.narrow ? 'Per' : 'Actions per'} ${spanText(model.bin)}`),
+        });
+    }
+
+    if (model.nowU !== null) {
+        labels.push({ type: 'now', flat: [Math.max(40, Math.min(frame.width - 40, x(model.nowU))), frame.top - 8], el: h('span', { class: 'ch-nowpill' }, `Now ${lapse(model.data.now)}`) });
+    }
+
+    return labels;
+}
+
+/* The view with depth: one object in WebGL, made when the reader first asks for it. */
 
 let threePromise = null;
 
@@ -2966,21 +3399,16 @@ function disposeThreeObject(root) {
     });
 }
 
-function disposeRidgeStage(box) {
-    const stage = box._ridgeStage;
-
-    if (!stage) return;
-    stage.dispose();
-    box._ridgeStage = null;
-}
-
+/** Half the length of the time axis in the scene's units. The flat view's plot has the same length in px. */
+const X_HALF = 5.15;
 const PLINTH_SHADOW_PAD = 1.1;
 
-function makePlinthShadowTexture(THREE, slabWidth, slabDepth, dark) {
+/** The soft shadow of the plinth's slabs on the ground, as one texture. slabs: [from, to] along the full width. */
+function makePlinthShadowTexture(THREE, slabs, fullWidth, slabDepth, dark) {
     const canvas = document.createElement('canvas');
     const pixelsPerUnit = 64;
 
-    canvas.width = Math.round((slabWidth + 2 * PLINTH_SHADOW_PAD) * pixelsPerUnit);
+    canvas.width = Math.round((fullWidth + 2 * PLINTH_SHADOW_PAD) * pixelsPerUnit);
     canvas.height = Math.round((slabDepth + 2 * PLINTH_SHADOW_PAD) * pixelsPerUnit);
     const ctx = canvas.getContext('2d');
     const color = dark ? '0 0 0' : '48 51 57';
@@ -2993,15 +3421,20 @@ function makePlinthShadowTexture(THREE, slabWidth, slabDepth, dark) {
     for (const { x, z, blur, inset, radius, opacity } of layers) {
         ctx.filter = `blur(${blur * pixelsPerUnit}px)`;
         ctx.fillStyle = `rgb(${color} / ${opacity})`;
-        ctx.beginPath();
-        ctx.roundRect(
-            (PLINTH_SHADOW_PAD + x + inset) * pixelsPerUnit,
-            (PLINTH_SHADOW_PAD + z + inset) * pixelsPerUnit,
-            (slabWidth - 2 * inset) * pixelsPerUnit,
-            (slabDepth - 2 * inset) * pixelsPerUnit,
-            radius * pixelsPerUnit,
-        );
-        ctx.fill();
+
+        for (const [from, to] of slabs) {
+            const inner = Math.min(inset, (to - from) / 4);
+
+            ctx.beginPath();
+            ctx.roundRect(
+                (PLINTH_SHADOW_PAD + from + x + inner) * pixelsPerUnit,
+                (PLINTH_SHADOW_PAD + z + inset) * pixelsPerUnit,
+                (to - from - 2 * inner) * pixelsPerUnit,
+                (slabDepth - 2 * inset) * pixelsPerUnit,
+                radius * pixelsPerUnit,
+            );
+            ctx.fill();
+        }
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -3012,49 +3445,28 @@ function makePlinthShadowTexture(THREE, slabWidth, slabDepth, dark) {
     return tex;
 }
 
-function makeTimeTexture(THREE, label, textHex, maxAnisotropy) {
-    const canvas = document.createElement('canvas');
-
-    canvas.width = label.length * 44 + 16;
-    canvas.height = 96;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = textHex;
-    // A time on the chart's axis is a label, so it takes the text face, as the page's other labels do.
-    ctx.font = '600 62px "Instrument Sans", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, canvas.width / 2, canvas.height * 0.54);
-
-    const tex = new THREE.CanvasTexture(canvas);
-
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(16, maxAnisotropy || 4);
-    tex.needsUpdate = true;
-
-    return tex;
-}
-
-function buildTerracedPlinthGeometry(THREE, stepMeta, slabW, zBack, zFront) {
+function buildTerracedPlinthGeometry(THREE, terrace, slabW) {
     // 2D staircase cross-section in (sx = -worldZ, sy = worldY), extruded along local +Z, then rotated +90 deg around Y
-    // so local +Z becomes world +X (from slabXMin to slabXMax) and local +X becomes world -Z.
+    // so local +Z becomes world +X (from the slab's left end to its right end) and local +X becomes world -Z.
+    const { steps, bevel, depth } = terrace;
+    const zBack = -depth / 2;
+    const zFront = depth / 2;
     const shape = new THREE.Shape();
 
     shape.moveTo(-zFront, 0);
     shape.lineTo(-zBack, 0);
-    shape.lineTo(-zBack, stepMeta[0].y);
+    shape.lineTo(-zBack, steps[0].y);
 
-    for (let row = 0; row < stepMeta.length; row += 1) {
-        const step = stepMeta[row];
+    for (let row = 0; row < steps.length; row += 1) {
+        const step = steps[row];
 
         shape.lineTo(-step.zFront, step.y);
-        if (row < stepMeta.length - 1) {
-            shape.lineTo(-step.zFront, stepMeta[row + 1].y);
+        if (row < steps.length - 1) {
+            shape.lineTo(-step.zFront, steps[row + 1].y);
         }
     }
     shape.lineTo(-zFront, 0);
 
-    const bevel = 0.045;
     const geom = new THREE.ExtrudeGeometry(shape, {
         depth: slabW,
         bevelEnabled: true,
@@ -3066,7 +3478,7 @@ function buildTerracedPlinthGeometry(THREE, stepMeta, slabW, zBack, zFront) {
 
     geom.computeVertexNormals();
 
-    return { geom, bevel };
+    return geom;
 }
 
 function buildRidgeRibbonGeometry(THREE, xs, hs, baseYs, peakHeight, laneZ) {
@@ -3185,32 +3597,119 @@ function buildGlowRibbonGeometry(THREE, xs, hs, baseYs, peakHeight, laneZ, halfW
     return geom;
 }
 
-function createRidge3DStage(THREE, ariaLabel) {
-    const figure = h('div', { class: 'ch-figure' });
-    const stageEl = h('div', { class: 'ch-3d', role: 'img', 'aria-label': ariaLabel, 'data-view': ridgeView });
-    const overlay = h('div', { class: 'ch-3d-overlay', 'aria-hidden': 'true' });
-    const controls = segment('Ridgeline view', [['top', 'Top-down'], ['iso', '3D', 'Isometric view']], ridgeView, (value) => {
-        ridgeView = value;
-        setView(value);
-    }, { key: 'ridge-view' });
+const RIDGE_SHADERS = {
+    veilVertex: `
+        attribute float aHeightNorm;
+        attribute float aPeakRatio;
+        varying float vHeightNorm;
+        varying float vPeakRatio;
+        void main() {
+            vHeightNorm = aHeightNorm;
+            vPeakRatio = aPeakRatio;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    `,
+    veilFragment: `
+        uniform vec3 uSurface;
+        uniform float uVeilMax;
+        varying float vHeightNorm;
+        varying float vPeakRatio;
+        void main() {
+            float peakMask = smoothstep(0.02, 0.22, vPeakRatio);
+            float alpha = uVeilMax * peakMask * smoothstep(0.0, 0.5, vHeightNorm);
+            if (alpha < 0.004) discard;
+            gl_FragColor = vec4(uSurface, alpha);
+        }
+    `,
+    ridgeVertex: `
+        attribute float aHeightNorm;
+        attribute float aPeakRatio;
+        varying float vHeightNorm;
+        varying float vPeakRatio;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+            vHeightNorm = aHeightNorm;
+            vPeakRatio = aPeakRatio;
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vWorldPos = worldPos.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+    `,
+    ridgeFragment: `
+        uniform vec3 uColor;
+        uniform vec3 uSurface;
+        uniform vec3 uLightDir;
+        uniform float uDark;
+        varying float vHeightNorm;
+        varying float vPeakRatio;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+            float peakMask = smoothstep(0.012, 0.16, vPeakRatio);
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float ndl = 0.5 + 0.5 * dot(N, uLightDir);
+            float fresnel = pow(1.0 - abs(dot(N, V)), 2.0);
+            vec3 luminous = mix(uColor, vec3(1.0), uDark > 0.5 ? 0.18 : 0.42);
+            vec3 body = mix(uColor, luminous, 0.36 + ndl * 0.34 + fresnel * 0.24);
+            vec3 tint = mix(mix(uSurface, body, 0.46), body, smoothstep(0.08, 0.86, vHeightNorm));
+            float gradAlpha = mix(0.04, 0.52, pow(vHeightNorm, 1.35)) + fresnel * 0.08 * vHeightNorm;
+            float alpha = clamp(gradAlpha * peakMask, 0.0, 0.68);
+            if (alpha < 0.004) discard;
+            gl_FragColor = vec4(tint, alpha);
+        }
+    `,
+    glowVertex: `
+        attribute float aSide;
+        attribute float aPeakRatio;
+        varying float vSide;
+        varying float vPeakRatio;
+        void main() {
+            vSide = aSide;
+            vPeakRatio = aPeakRatio;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    `,
+    glowFragment: `
+        uniform vec3 uColor;
+        uniform float uStrength;
+        varying float vSide;
+        varying float vPeakRatio;
+        void main() {
+            float falloff = exp(-vSide * vSide * 4.5);
+            float alpha = falloff * uStrength * smoothstep(0.06, 0.72, vPeakRatio);
+            if (alpha < 0.003) discard;
+            gl_FragColor = vec4(uColor, alpha);
+        }
+    `,
+};
 
-    figure.append(h('div', { class: 'ch-3d-controls' }, controls), stageEl);
-
+/**
+ * The stage of the view with depth. It draws what the flat view draws, as one object, and it can stand exactly where
+ * the flat view stands: for the dots and the blocks it looks at the object from the front, for the ridgelines from
+ * above. pose.m goes from 0 (that flat stand) to 1 (the view with depth); the marks, the camera, the light, and the
+ * labels all follow it.
+ */
+function createDepthStage(THREE) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const canvas = renderer.domElement;
 
+    canvas.setAttribute('class', 'ch-depth');
+    canvas.setAttribute('aria-hidden', 'true');
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.type = THREE.PCFShadowMap;
-    stageEl.append(renderer.domElement, overlay);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-    const contentGroup = new THREE.Group();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
+    const content = new THREE.Group();
 
-    scene.add(contentGroup);
+    scene.add(content);
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x929599, 1.35);
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.40);
@@ -3232,187 +3731,702 @@ function createRidge3DStage(THREE, ariaLabel) {
     scene.add(hemi, keyLight, fillLight);
 
     const groundShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
-    const shadowCorners = [];
-    let shadowSize = '';
+    let shadowKey = '';
 
     groundShadow.rotation.x = -Math.PI / 2;
     groundShadow.position.y = -0.05;
     groundShadow.renderOrder = 1;
     scene.add(groundShadow);
 
-    const topPose = { theta: 0, phi: 0, fold: 1 };
-    const isoPose = { theta: 0.56, phi: 1.16, fold: 0 };
-    const poseKeys = ['theta', 'phi', 'fold'];
     const lerp = THREE.MathUtils.lerp;
-    let mode = ridgeView;
-    const orbit = { ...(mode === 'top' ? topPose : isoPose) };
-    const goalOrbit = { ...orbit };
-    let transition = null;
-    let framePoints = [];
-    let ridges = [];
-    let timeAxis = null;
-    let stepEdges = null;
-    let edgeOpacity = 0;
-    let anchors = [];
-    let rafId = 0;
+    const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+    /** 1: every surface has its plain colour, as in the flat drawing. 0: the light shades it. */
+    const plain = { value: 1 };
+    const pose = { theta: 0, phi: 0, m: 0 };
+    const goal = { theta: 0, phi: 0 };
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const spot = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const down = new THREE.Vector3();
+    let made = null;
+    let move = null;
+    let deep = false;
     let width = 640;
     let height = 300;
-    let lastData = null;
-    let lastKinds = null;
+    let rafId = 0;
+    let disposed = false;
     let dragPointer = null;
     let pointerX = 0;
     let pointerY = 0;
-    let disposed = false;
 
-    const projectVec = new THREE.Vector3();
+    /** A lit material that can also show its plain colour, so the object matches the flat drawing where the two meet. */
+    function satin(material) {
+        material.onBeforeCompile = (shader) => {
+            shader.uniforms.uPlain = plain;
+            shader.fragmentShader = shader.fragmentShader
+                .replace('#include <common>', '#include <common>\nuniform float uPlain;')
+                .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb, uPlain);\n#include <opaque_fragment>');
+        };
 
-    function applyCamera() {
-        const sinPhi = Math.sin(orbit.phi);
-        const cosPhi = Math.cos(orbit.phi);
-        const sinTheta = Math.sin(orbit.theta);
-        const cosTheta = Math.cos(orbit.theta);
+        return material;
+    }
 
-        camera.position.set(sinPhi * sinTheta, cosPhi, sinPhi * cosTheta).multiplyScalar(24);
-        // The overhead camera looks straight down with earlier terraces toward the top of the screen.
+    function build({ model, form, frame, terrace, lanes, labels }) {
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        const hex = (name, fallback) => cssColorInfo(name, fallback).hex;
+        const surface = new THREE.Color(hex('--chart-lane', dark ? '#22300c' : '#ffffff'));
+        const ink = new THREE.Color(hex('--chart-ink', dark ? '#e6ecd6' : '#223300'));
+        const gridInfo = cssColorInfo('--chart-grid', dark ? '#e6ecd6' : '#223300');
+        const colourOf = (kind) => new THREE.Color(hex(`--k-${kind.toLowerCase()}`, '#5e8f12'));
+
+        hemi.color.set(dark ? 0xd9e3c8 : 0xffffff);
+        hemi.groundColor.set(dark ? 0x0c1302 : 0x929599);
+        hemi.intensity = dark ? 1.12 : 1.35;
+        keyLight.intensity = dark ? 1.18 : 1.40;
+        fillLight.intensity = dark ? 0.37 : 0.62;
+
+        const elevation = form !== 'ridge';
+        const { steps, bevel, depth, front, rows } = terrace;
+        const zBack = -depth / 2;
+        const zFront = depth / 2;
+        const topY = steps[0].y;
+        // The length of one px of the flat drawing in the scene.
+        const px = (2 * X_HALF) / frame.plotWidth;
+        const X = (u) => -X_HALF + u * 2 * X_HALF;
+        const slabs = model.spans.map((span) => ({ x0: X(span.u0) - 8 * px, x1: X(span.u1) + 8 * px }));
+        const root = new THREE.Group();
+        const plinth = new THREE.Group();
+        const framePoints = [];
+        const parts = [];
+        const targets = [];
+        const lift = bevel + 0.006;
+
+        content.add(root);
+        root.add(plinth);
+
+        // 1. The plinth: a slab for each span of work, of matte paper with soft, moulded edges.
+        const plinthMaterial = satin(new THREE.MeshPhysicalMaterial({
+            color: surface,
+            emissive: dark ? 0x0e1503 : 0xffffff,
+            emissiveIntensity: dark ? 0.18 : 0.045,
+            roughness: 0.94,
+            metalness: 0.0,
+            specularIntensity: 0.22,
+        }));
+
+        for (const slab of slabs) {
+            const mesh = new THREE.Mesh(buildTerracedPlinthGeometry(THREE, terrace, slab.x1 - slab.x0), plinthMaterial);
+
+            mesh.position.set(slab.x0, 0, 0);
+            mesh.rotation.y = Math.PI / 2;
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.renderOrder = 2;
+            plinth.add(mesh);
+            targets.push(mesh);
+
+            for (const x of [slab.x0 - bevel, slab.x1 + bevel]) {
+                framePoints.push(vec(x, 0, zBack - bevel), vec(x, 0, zFront + bevel));
+                for (const step of steps) framePoints.push(vec(x, step.y + bevel, step.zBack - bevel), vec(x, step.y + bevel, step.zFront + bevel));
+            }
+        }
+
+        // 2. Thin lines on the steps: a seam between the lanes for the view from above, and a line at each time of the axis.
+        const lines = (vertices, colour, order) => {
+            const geometry = new THREE.BufferGeometry();
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            const segments = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: colour, transparent: true, depthWrite: false }));
+
+            segments.renderOrder = order;
+            plinth.add(segments);
+
+            return segments;
+        };
+        const downSteps = (x, into) => {
+            steps.forEach((step, row) => {
+                into.push(x, step.y + lift, step.zBack + bevel * 0.5, x, step.y + lift, step.zFront + bevel * 0.5);
+                if (row < rows - 1) into.push(x, step.y + lift, step.zFront + lift, x, steps[row + 1].y + lift, step.zFront + lift);
+            });
+        };
+        const seamVertices = [];
+        const gridVertices = [];
+
+        for (const slab of slabs) {
+            seamVertices.push(slab.x0, topY + lift, zBack, slab.x1, topY + lift, zBack);
+
+            for (const step of steps) {
+                seamVertices.push(slab.x0, step.y + lift, step.zFront, slab.x1, step.y + lift, step.zFront);
+                for (const x of [slab.x0, slab.x1]) seamVertices.push(x, step.y + lift, step.zBack, x, step.y + lift, step.zFront);
+            }
+        }
+        for (const tick of model.ticks) downSteps(X(tick.u), gridVertices);
+
+        const seams = lines(seamVertices, dark ? 0x939d84 : 0x858990, 3);
+        const grid = lines(gridVertices, gridInfo.hex, 4);
+        const seamOpacity = dark ? 0.32 : 0.26;
+        const gridOpacity = dark ? 0.22 : 0.11;
+
+        // 3. The shadow on the ground, kept while the slabs keep their size.
+        const xMin = slabs[0].x0;
+        const xMax = slabs.at(-1).x1;
+        const nextShadowKey = `${slabs.map((slab) => `${slab.x0.toFixed(2)}:${slab.x1.toFixed(2)}`).join('|')}:${depth}:${dark}`;
+        const shadowWidth = xMax - xMin + 2 * PLINTH_SHADOW_PAD;
+        const shadowDepth = depth + 2 * PLINTH_SHADOW_PAD;
+        const shadowCorners = [];
+
+        if (shadowKey !== nextShadowKey) {
+            groundShadow.material.map?.dispose();
+            groundShadow.material.map = makePlinthShadowTexture(THREE, slabs.map((slab) => [slab.x0 - xMin, slab.x1 - xMin]), xMax - xMin, depth, dark);
+            groundShadow.material.needsUpdate = true;
+            groundShadow.position.x = (xMin + xMax) / 2;
+            groundShadow.scale.set(shadowWidth, shadowDepth, 1);
+            shadowKey = nextShadowKey;
+        }
+        for (const x of [(xMin + xMax) / 2 - shadowWidth / 2, (xMin + xMax) / 2 + shadowWidth / 2]) {
+            for (const z of [-shadowDepth / 2, shadowDepth / 2]) shadowCorners.push(vec(x, groundShadow.position.y, z));
+        }
+
+        // A wait for the operator's answer has the hatch of "your turn" on the ground between its two slabs.
+        const askedGaps = [];
+
+        model.gaps.forEach((gap) => {
+            if (!gap.wait.asked) return;
+
+            const tile = document.createElement('canvas');
+
+            tile.width = 32;
+            tile.height = 32;
+            const ctx = tile.getContext('2d');
+
+            ctx.strokeStyle = hex('--yours', '#f2b635');
+            ctx.lineWidth = 7;
+            for (const shift of [-32, 0, 32]) {
+                ctx.beginPath();
+                ctx.moveTo(shift - 8, 40);
+                ctx.lineTo(shift + 40, -8);
+                ctx.stroke();
+            }
+
+            const map = new THREE.CanvasTexture(tile);
+            const wide = (WAIT_GAP - 18) * px;
+
+            map.colorSpace = THREE.SRGBColorSpace;
+            map.wrapS = THREE.RepeatWrapping;
+            map.wrapT = THREE.RepeatWrapping;
+            map.repeat.set(1, Math.max(1, Math.round(depth / Math.max(wide, 0.12))));
+
+            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(wide, depth), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(X(gap.u), 0.012, 0);
+            mesh.renderOrder = 2;
+            root.add(mesh);
+            askedGaps.push(mesh);
+        });
+        parts.push((m) => {
+            for (const mesh of askedGaps) mesh.material.opacity = elevation ? m : 1;
+        });
+
+        // 4. The marks.
+        if (form === 'ridge') {
+            // Each ridge turns on its base line, so its height shows from above as well as from the front.
+            const lightDir = vec(-0.35, 0.92, 0.42).normalize();
+
+            model.kinds.forEach((kind, row) => {
+                const step = steps[row];
+                const lz = step.laneZ;
+                const treadY = step.y + bevel;
+                const colour = colourOf(kind);
+                const lane = new THREE.Group();
+                const frontZ = step.zFront - bevel - 0.05;
+                const overhead = (frontZ - step.zBack - 0.12) / step.peak;
+                const glowStrength = dark ? 0.20 : 0.13;
+                const glows = [];
+
+                root.add(lane);
+                framePoints.push(vec(xMin, treadY + step.peak, lz), vec(xMax, treadY + step.peak, lz));
+
+                for (const part of model.curves[row]) {
+                    const xs = Float32Array.from(part.us, X);
+                    const hs = Float32Array.from(part.hs, (share) => share * step.peak);
+                    const baseYs = new Float32Array(xs.length).fill(treadY);
+
+                    // A soft glow of the kind's colour on the step under each peak.
+                    const glow = new THREE.Mesh(buildGlowRibbonGeometry(THREE, xs, hs, baseYs, step.peak, lz, 0.22), new THREE.ShaderMaterial({
+                        vertexShader: RIDGE_SHADERS.glowVertex,
+                        fragmentShader: RIDGE_SHADERS.glowFragment,
+                        uniforms: { uColor: { value: colour }, uStrength: { value: glowStrength } },
+                        transparent: true,
+                        depthWrite: false,
+                    }));
+
+                    glow.renderOrder = 6 + row;
+                    root.add(glow);
+                    glows.push(glow);
+
+                    // The body of the ridge: a thin veil of the surface's colour, then a tint that is like stained glass.
+                    const ribbon = buildRidgeRibbonGeometry(THREE, xs, hs, baseYs, step.peak, lz);
+
+                    ribbon.translate(0, -treadY, -lz);
+                    const veil = new THREE.Mesh(ribbon, new THREE.ShaderMaterial({
+                        vertexShader: RIDGE_SHADERS.veilVertex,
+                        fragmentShader: RIDGE_SHADERS.veilFragment,
+                        uniforms: { uSurface: { value: surface }, uVeilMax: { value: dark ? 0.44 : 0.36 } },
+                        transparent: true,
+                        depthWrite: false,
+                        side: THREE.DoubleSide,
+                    }));
+
+                    veil.renderOrder = 20 + row * 4;
+                    lane.add(veil);
+
+                    const body = new THREE.Mesh(ribbon, new THREE.ShaderMaterial({
+                        vertexShader: RIDGE_SHADERS.ridgeVertex,
+                        fragmentShader: RIDGE_SHADERS.ridgeFragment,
+                        uniforms: { uColor: { value: colour }, uSurface: { value: surface }, uLightDir: { value: lightDir }, uDark: { value: dark ? 1.0 : 0.0 } },
+                        transparent: true,
+                        depthWrite: false,
+                        side: THREE.DoubleSide,
+                    }));
+
+                    body.renderOrder = 20 + row * 4 + 1;
+                    lane.add(body);
+                    targets.push(body);
+
+                    // A round, lit tube along the crest.
+                    const crest = [];
+
+                    for (let s = 0; s < xs.length; s += 2) crest.push(vec(xs[s], 0.015 + hs[s], 0));
+                    if (xs.length % 2 === 0) crest.push(vec(xs.at(-1), 0.015 + hs.at(-1), 0));
+
+                    const tube = new THREE.Mesh(
+                        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(crest), Math.min(190, crest.length * 2), 0.014 + step.weight * 0.007, 8, false),
+                        new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: dark ? 0.38 : 0.30, roughness: 0.32, metalness: 0.02 }),
+                    );
+
+                    tube.renderOrder = 20 + row * 4 + 2;
+                    lane.add(tube);
+                }
+
+                parts.push((m) => {
+                    const fold = 1 - m;
+
+                    lane.rotation.x = (-Math.PI / 2) * fold;
+                    lane.position.set(0, treadY + 0.045 * fold, lerp(lz, frontZ, fold));
+                    lane.scale.y = lerp(1, overhead, fold);
+
+                    for (const glow of glows) {
+                        glow.visible = m > 0;
+                        glow.material.uniforms.uStrength.value = glowStrength * m;
+                    }
+                });
+            });
+        } else {
+            // The dots and the blocks: flat, a column stacks the kinds; with depth, each kind stands on its own step.
+            const units = unitsOf(model, frame);
+            const pitch = units.pitch * px;
+            const colWidth = model.colU * 2 * X_HALF;
+            const dummy = new THREE.Object3D();
+            const tallest = steps.map(() => 0);
+            const items = [];
+            const material = satin(new THREE.MeshStandardMaterial({ roughness: form === 'dots' ? 0.4 : 0.52, metalness: 0.0 }));
+            let apply;
+            let meshes;
+
+            if (form === 'dots') {
+                const most = Math.max(1, ...model.columns.flatMap((column) => model.runsOf(column, true).map((run) => run.to - run.from)));
+                // With depth, the beads of a kind in a column stand in layers of one, two, or three across the step: the
+                // number that lets a bead be largest, so a high count is a short wall and not a thin tower.
+                let size = 0;
+                let across = 1;
+
+                for (const n of [1, 2, 3]) {
+                    const fit = Math.min(0.36, colWidth * 0.8, (terrace.tread * 0.8) / n, 1.7 / Math.ceil(most / n));
+
+                    if (fit > size * 1.08) {
+                        size = fit;
+                        across = n;
+                    }
+                }
+
+                model.columns.forEach((column, ordinal) => {
+                    for (const run of model.runsOf(column, true)) {
+                        const lane = model.kinds.indexOf(run.kind);
+                        const step = steps[lane];
+                        const count = run.to - run.from;
+                        const middle = across > 1 ? step.zBack + terrace.tread / 2 : step.laneZ;
+
+                        for (let n = 0; n < count; n += 1) {
+                            const layer = Math.floor(n / across);
+                            const inLayer = Math.min(across, count - layer * across);
+
+                            items.push({
+                                ordinal, lane, kind: run.kind, x: X((column.u0 + column.u1) / 2), z: middle + ((n % across) - (inLayer - 1) / 2) * size,
+                                flatY: (run.from + n + 0.5) * pitch, flatR: units.dot * px,
+                                isoY: step.y + bevel + (layer + 0.5) * size, isoR: size * 0.49,
+                            });
+                        }
+                        tallest[lane] = Math.max(tallest[lane], Math.ceil(count / across) * size);
+                    }
+                });
+
+                // A commit is a ring, as in the flat drawing; every other kind is a bead.
+                const shapes = [
+                    [items.filter((item) => item.kind !== 'Commits'), new THREE.SphereGeometry(1, 28, 18)],
+                    [items.filter((item) => item.kind === 'Commits'), new THREE.TorusGeometry(0.72, 0.28, 14, 32)],
+                ].filter(([list]) => list.length).map(([list, geometry]) => {
+                    const mesh = new THREE.InstancedMesh(geometry, material, list.length);
+
+                    list.forEach((item, index) => mesh.setColorAt(index, colourOf(item.kind)));
+                    mesh.userData.columns = list.map((item) => item.ordinal);
+
+                    return [list, mesh];
+                });
+
+                apply = (m) => {
+                    for (const [list, mesh] of shapes) {
+                        list.forEach((item, index) => {
+                            dummy.position.set(item.x, lerp(item.flatY, item.isoY, m), item.z);
+                            dummy.scale.setScalar(lerp(item.flatR, item.isoR, m));
+                            dummy.updateMatrix();
+                            mesh.setMatrixAt(index, dummy.matrix);
+                        });
+                    }
+                };
+                meshes = shapes.map(([, mesh]) => mesh);
+            } else {
+                const wide = units.bar * px;
+                const deepness = Math.min(wide, terrace.tread * 0.5);
+
+                model.columns.forEach((column, ordinal) => {
+                    const runs = model.runsOf(column, false);
+
+                    runs.forEach((run, index) => {
+                        const lane = model.kinds.indexOf(run.kind);
+                        const high = (run.to - run.from) * units.pitch;
+                        const gap = index === runs.length - 1 ? 0 : high > 5 ? 2 : high > 2.5 ? 1 : 0;
+                        const isoH = Math.max(0.02, (run.count / model.peakKind) * 1.55);
+
+                        items.push({
+                            ordinal, lane, kind: run.kind, x: X((column.u0 + column.u1) / 2), z: steps[lane].laneZ,
+                            flatY: run.from * pitch, flatH: Math.max(0.0005, (high - gap) * px), isoY: steps[lane].y + bevel, isoH,
+                        });
+                        tallest[lane] = Math.max(tallest[lane], isoH);
+                    });
+                });
+
+                const geometry = new THREE.BoxGeometry(1, 1, 1);
+
+                geometry.translate(0, 0.5, 0);
+                const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, items.length));
+
+                mesh.count = items.length;
+                items.forEach((item, index) => mesh.setColorAt(index, colourOf(item.kind)));
+                mesh.userData.columns = items.map((item) => item.ordinal);
+                apply = (m) => {
+                    items.forEach((item, index) => {
+                        dummy.position.set(item.x, lerp(item.flatY, item.isoY, m), item.z);
+                        dummy.scale.set(wide, lerp(item.flatH, item.isoH, m), deepness);
+                        dummy.updateMatrix();
+                        mesh.setMatrixAt(index, dummy.matrix);
+                    });
+                };
+                meshes = [mesh];
+            }
+
+            for (const mesh of meshes) {
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.renderOrder = 10;
+                // The marks move, so the renderer must not drop them by where they first stood.
+                mesh.frustumCulled = false;
+                if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+                root.add(mesh);
+                targets.push(mesh);
+            }
+            parts.push((m) => {
+                apply(m);
+
+                for (const mesh of meshes) {
+                    mesh.instanceMatrix.needsUpdate = true;
+                    mesh.boundingSphere = null;
+                    mesh.boundingBox = null;
+                }
+            });
+            steps.forEach((step, row) => framePoints.push(vec(xMin, step.y + bevel + tallest[row], step.laneZ), vec(xMax, step.y + bevel + tallest[row], step.laneZ)));
+        }
+
+        // 5. The band under the pointer: a strip of shade across every lane, down the steps.
+        const stripVertices = [];
+
+        steps.forEach((step, row) => {
+            const y = step.y + lift + 0.002;
+
+            stripVertices.push(0, y, step.zBack, 0, y, step.zFront, 1, y, step.zFront, 0, y, step.zBack, 1, y, step.zFront, 1, y, step.zBack);
+            if (row < rows - 1) {
+                const z = step.zFront + lift + 0.002;
+                const low = steps[row + 1].y + lift;
+
+                stripVertices.push(0, y, z, 0, low, z, 1, low, z, 0, y, z, 1, low, z, 1, y, z);
+            }
+        });
+
+        const stripGeometry = new THREE.BufferGeometry();
+
+        stripGeometry.setAttribute('position', new THREE.Float32BufferAttribute(stripVertices, 3));
+        const strip = new THREE.Mesh(stripGeometry, new THREE.MeshBasicMaterial({ color: ink, transparent: true, opacity: dark ? 0.2 : 0.1, depthWrite: false, side: THREE.DoubleSide }));
+
+        strip.renderOrder = 5;
+        strip.visible = false;
+        plinth.add(strip);
+
+        // 6. Now: a line down the steps, a stem at the front, and the lit lamp of a task that works at its foot.
+        let nowTop = null;
+
+        if (model.nowU !== null) {
+            const frontStep = steps[rows - 1];
+            const nx = X(model.nowU);
+            const nz = frontStep.laneZ;
+            const tread = frontStep.y + bevel;
+            const isoStem = Math.max(2.1, topY + (rows <= 3 ? 1.12 : 1.48) - tread);
+            const flatStem = elevation ? (frame.base - frame.top + 6) * px : 0.05;
+            const flatLamp = (4.5 * px) / 0.115;
+            const live = new THREE.Color(hex('--live', '#5f8a12'));
+            const nowVertices = [];
+
+            downSteps(nx, nowVertices);
+            const nowLine = lines(nowVertices, ink, 4);
+
+            nowLine.material.opacity = 0.55;
+
+            const stemGeometry = new THREE.CylinderGeometry(0.017, 0.017, 1, 14);
+
+            stemGeometry.translate(0, 0.5, 0);
+            const stem = new THREE.Mesh(stemGeometry, satin(new THREE.MeshStandardMaterial({ color: ink, emissive: ink, emissiveIntensity: 0.22, roughness: 0.5, metalness: 0.0 })));
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.038, 16, 36), satin(new THREE.MeshStandardMaterial({ color: live, emissive: live, emissiveIntensity: 0.38, roughness: 0.28, metalness: 0.04 })));
+            const core = new THREE.Mesh(new THREE.CircleGeometry(0.084, 24), new THREE.MeshBasicMaterial({ color: surface }));
+
+            stem.renderOrder = 60;
+            core.renderOrder = 61;
+            ring.renderOrder = 62;
+            root.add(stem, ring, core);
+            framePoints.push(vec(nx, tread + 0.05 + isoStem, nz));
+
+            const foot = (m) => (elevation ? tread * m : tread);
+
+            parts.push((m) => {
+                const turn = elevation ? m : 1;
+                const size = lerp(flatLamp, 1, m);
+
+                stem.position.set(nx, foot(m) + 0.03, nz);
+                stem.scale.set(lerp(elevation ? (0.6 * px) / 0.017 : 1, 1, m), lerp(flatStem, isoStem, m), lerp(elevation ? (0.6 * px) / 0.017 : 1, 1, m));
+                ring.rotation.x = (Math.PI / 2) * turn;
+                ring.position.set(nx, foot(m) + 0.042 * turn, nz);
+                ring.scale.setScalar(size);
+                core.rotation.x = (-Math.PI / 2) * turn;
+                core.position.set(nx, foot(m) + 0.048 * turn, nz + 0.002 * (1 - turn));
+                core.scale.setScalar(size);
+            });
+            nowTop = (m, out) => out.set(nx, foot(m) + 0.05 + lerp(flatStem, isoStem, m), nz);
+        }
+
+        /** Where a label stands on the object. Flat, the times lie on the ground at the front; with depth, they are on the front face. */
+        const anchor = (label, m, out) => {
+            const rise = elevation ? m : 1;
+
+            if (label.type === 'kind') return out.set(xMin - bevel, (steps[label.row].y + bevel) * rise + 0.06, steps[label.row].laneZ);
+            if (label.type === 'now') return nowTop ? nowTop(m, out) : null;
+            // The scale of the counts stays with the object, at the foot of its front left corner, where the stage has room.
+            if (label.type === 'caption') return frame.narrow ? null : out.set(xMin - bevel, 0, zFront + bevel);
+            if (label.type !== 'tick' && label.type !== 'wait') return null;
+            if (elevation) return out.set(X(label.u), front * 0.5 * rise, zFront + bevel + 0.004);
+
+            const hinge = (Math.PI / 2) * m;
+
+            return out.set(X(label.u), front - 0.02 - Math.sin(hinge) * front * 0.48, zFront + bevel + 0.004 + Math.cos(hinge) * front * 0.48);
+        };
+        /** The direction of "down" for the text of a time, on the surface that carries it. */
+        const downOf = (m, out) => (elevation ? out.set(0, -1, 0) : out.set(0, -Math.sin((Math.PI / 2) * m), Math.cos((Math.PI / 2) * m)));
+        const left = -X_HALF - frame.left * px;
+        const flatFrustum = elevation
+            ? { left, right: left + frame.width * px, top: frame.base * px, bottom: (frame.base - frame.height) * px }
+            : { left, right: left + frame.width * px, top: -zBack + lanes.top / lanes.scale, bottom: -zBack + (lanes.top - frame.height) / lanes.scale };
+
+        return {
+            model, form, frame, labels, root, plinth, targets, strip, framePoints, shadowCorners, anchor, downOf, flatFrustum, X,
+            frontEnds: [vec(xMin, 0, zFront), vec(xMax, 0, zFront)],
+            flatPose: elevation ? { theta: 0, phi: Math.PI / 2 } : { theta: 0, phi: 0 },
+            // The stand of the view with depth: a wide stage looks at the object more from the front, so the object fills it.
+            isoPose: { theta: lerp(0.56, 0.32, Math.max(0, Math.min(1, (frame.width / frame.height - 1.5) / 0.9))), phi: 1.22 - Math.max(0, rows - 3) * 0.008 },
+            colWidth: model.colU * 2 * X_HALF,
+            apply(m) {
+                plinth.scale.y = elevation ? Math.max(m, 0.0005) : 1;
+                plinth.visible = !elevation || m > 0.002;
+                seams.material.opacity = elevation ? 0 : seamOpacity * (1 - m);
+                seams.visible = seams.material.opacity > 0;
+                grid.material.opacity = gridOpacity * (elevation ? m : 1);
+                for (const part of parts) part(m);
+            },
+        };
+    }
+
+    function applyPose() {
+        const sinPhi = Math.sin(pose.phi);
+        const cosPhi = Math.cos(pose.phi);
+        const sinTheta = Math.sin(pose.theta);
+        const cosTheta = Math.cos(pose.theta);
+        const m = pose.m;
+
+        camera.position.set(sinPhi * sinTheta, cosPhi, sinPhi * cosTheta).multiplyScalar(40);
+        // From above, the earlier steps are toward the top of the screen.
         camera.up.set(-cosPhi * sinTheta, sinPhi, -cosPhi * cosTheta);
         camera.lookAt(0, 0, 0);
         camera.updateMatrixWorld();
 
-        let left = Infinity;
-        let right = -Infinity;
-        let bottom = Infinity;
-        let top = -Infinity;
+        // The frame that holds the whole object at this angle, with room for the labels.
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
 
-        for (const point of framePoints) {
-            projectVec.copy(point).applyMatrix4(camera.matrixWorldInverse);
-            left = Math.min(left, projectVec.x);
-            right = Math.max(right, projectVec.x);
-            bottom = Math.min(bottom, projectVec.y);
-            top = Math.max(top, projectVec.y);
+        for (const point of made.framePoints) {
+            spot.copy(point).applyMatrix4(camera.matrixWorldInverse);
+            minX = Math.min(minX, spot.x);
+            maxX = Math.max(maxX, spot.x);
+            minY = Math.min(minY, spot.y);
+            maxY = Math.max(maxY, spot.y);
+        }
+        for (const point of made.shadowCorners) {
+            spot.copy(point).applyMatrix4(camera.matrixWorldInverse);
+            // The outer half of the soft shadow can leave the frame.
+            minX = Math.min(minX, lerp(minX, spot.x, m * 0.5));
+            maxX = Math.max(maxX, lerp(maxX, spot.x, m * 0.5));
+            minY = Math.min(minY, lerp(minY, spot.y, m * 0.5));
+            maxY = Math.max(maxY, lerp(maxY, spot.y, m * 0.5));
         }
 
-        const shadowOpacity = 1 - orbit.fold;
+        const padLeft = Math.min(made.frame.left - 14, width * 0.27);
+        const padRight = Math.min(20, width * 0.06);
+        const padTop = 30;
+        const padBottom = 14;
+        const scale = Math.min((width - padLeft - padRight) / (maxX - minX), (height - padTop - padBottom) / (maxY - minY));
+        const isoLeft = (minX + maxX) / 2 - (width + padLeft - padRight) / (2 * scale);
+        const isoTop = (minY + maxY) / 2 + (height + padTop - padBottom) / (2 * scale);
+        const flat = made.flatFrustum;
 
-        if (shadowOpacity > 0) {
-            for (const point of shadowCorners) {
-                projectVec.copy(point).applyMatrix4(camera.matrixWorldInverse);
-                left = Math.min(left, lerp(left, projectVec.x, shadowOpacity));
-                right = Math.max(right, lerp(right, projectVec.x, shadowOpacity));
-                bottom = Math.min(bottom, lerp(bottom, projectVec.y, shadowOpacity));
-                top = Math.max(top, lerp(top, projectVec.y, shadowOpacity));
-            }
-        }
-
-        groundShadow.visible = shadowOpacity > 0;
-        groundShadow.material.opacity = shadowOpacity;
-        keyLight.shadow.intensity = 0.52 * shadowOpacity;
-        stepEdges.visible = orbit.fold > 0;
-        stepEdges.material.opacity = edgeOpacity * orbit.fold;
-
-        // Leave room for the lane names on the left and the labels beyond the front edge.
-        const leftPad = Math.min(96, width * 0.27);
-        const rightPad = Math.min(32, width * 0.10);
-        const topPad = lerp(26, 32, orbit.fold);
-        const bottomPad = lerp(16, 42, orbit.fold);
-        const heightScale = (height - topPad - bottomPad) / (top - bottom);
-        const scaleX = Math.min((width - leftPad - rightPad) / (right - left), heightScale);
-        const scaleY = Math.min(scaleX * lerp(1, 1.8, orbit.fold), heightScale);
-
-        camera.left = (left + right) / 2 - (width + leftPad - rightPad) / (2 * scaleX);
-        camera.right = camera.left + width / scaleX;
-        camera.top = (top + bottom) / 2 + (height + topPad - bottomPad) / (2 * scaleY);
-        camera.bottom = camera.top - height / scaleY;
+        camera.left = lerp(flat.left, isoLeft, m);
+        camera.right = lerp(flat.right, isoLeft + width / scale, m);
+        camera.top = lerp(flat.top, isoTop, m);
+        camera.bottom = lerp(flat.bottom, isoTop - height / scale, m);
         camera.updateProjectionMatrix();
 
-        for (const { group, laneZ, frontZ, treadY, overheadScale, glow, glowStrength } of ridges) {
-            group.rotation.x = -Math.PI / 2 * orbit.fold;
-            group.position.set(0, treadY + 0.045 * orbit.fold, lerp(laneZ, frontZ, orbit.fold));
-            group.scale.y = lerp(1, overheadScale, orbit.fold);
-            glow.visible = orbit.fold < 1;
-            glow.material.uniforms.uStrength.value = glowStrength * (1 - orbit.fold);
-        }
-
-        timeAxis.rotation.x = -Math.PI / 2 * orbit.fold;
-        const tickHeight = lerp(0.48, 24 / scaleY, orbit.fold);
-        const tickWidth = lerp(0.48, 24 / scaleX, orbit.fold);
-
-        timeAxis.children.forEach((tick, index) => {
-            const { width: textureWidth, height: textureHeight } = tick.material.map.image;
-
-            tick.visible = width >= 480 || index % 2 === 0;
-            tick.scale.set(tickWidth * textureWidth / textureHeight, tickHeight, 1);
-            tick.position.y = -tickHeight / 2;
-        });
+        plain.value = 1 - m;
+        groundShadow.visible = m > 0;
+        groundShadow.material.opacity = m;
+        keyLight.shadow.intensity = 0.52 * m;
+        made.apply(m);
     }
 
-    function layoutLabels() {
-        const laneItems = [];
+    function placeLabels() {
+        const m = pose.m;
+        const scaleX = width / (camera.right - camera.left);
+        const scaleY = height / (camera.top - camera.bottom);
+        const even = Math.sqrt(scaleX * scaleY);
 
-        for (const item of anchors) {
-            projectVec.copy(item.world);
-            if (item.overheadZ !== undefined) projectVec.z = lerp(projectVec.z, item.overheadZ, orbit.fold);
-            projectVec.project(camera);
-            const sx = (projectVec.x * 0.5 + 0.5) * width;
-            const sy = (-projectVec.y * 0.5 + 0.5) * height;
-            const visible = projectVec.z > -1 && projectVec.z < 1;
+        // The two ends of the plinth's front face on the screen. Flat, the axis has the stage's whole width.
+        made.ends = made.frontEnds.map((end, index) => lerp(index ? width : 0, (spot.copy(end).project(camera).x * 0.5 + 0.5) * width, m));
+        const minGap = made.labels.filter((label) => label.type === 'kind').length > 4 ? 17 : 20;
+        // With depth the axis is shorter on the screen: a time that would touch the length of a wait, or the time before it, gives way.
+        const taken = [];
+        let lastKind = -Infinity;
 
-            item.el.style.display = visible ? '' : 'none';
-            if (!visible) continue;
+        for (const label of made.labels) {
+            let [x, y] = label.flat;
+            const world = made.anchor(label, m, spot);
 
-            if (item.isLane) {
-                laneItems.push({ item, sx, sy });
-                continue;
+            if (world) {
+                spot.project(camera);
+                let onX = (spot.x * 0.5 + 0.5) * width;
+                let onY = (-spot.y * 0.5 + 0.5) * height;
+
+                if (label.type === 'kind') {
+                    // The names stay beside the left ends of their steps and do not touch each other.
+                    onX = Math.max(made.frame.narrow ? 70 : 96, onX - 22);
+                    onY = Math.max(onY, lastKind + minGap);
+                    lastKind = onY;
+                } else if (label.type === 'now') onX = Math.max(44, Math.min(width - 44, onX));
+                else if (label.type === 'caption') {
+                    onX -= 14;
+                    onY += 22;
+                }
+
+                x = lerp(x, onX, m);
+                y = lerp(y, onY, m);
             }
 
-            const x = Math.max(56, Math.min(width - 56, sx));
+            label.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
 
-            item.el.style.translate = `${x.toFixed(1)}px ${sy.toFixed(1)}px`;
-        }
+            if (label.type === 'tick' || label.type === 'wait') {
+                // The text of a time lies on its surface: with depth it has the slant of the plinth's front face.
+                right.set(1, 0, 0).transformDirection(camera.matrixWorldInverse);
+                made.downOf(m, down).transformDirection(camera.matrixWorldInverse);
 
-        // Keep lane labels tucked neatly beside each terrace's left step edge, preventing any vertical collisions.
-        if (laneItems.length > 0) {
-            const minGap = laneItems.length > 4 ? 17 : 20;
-            let prevY = -Infinity;
+                const a = lerp(1, (right.x * scaleX) / even, m);
+                const b = lerp(0, (-right.y * scaleY) / even, m);
+                const c = lerp(0, (down.x * scaleX) / even, m);
+                const d = lerp(1, (-down.y * scaleY) / even, m);
 
-            for (const entry of laneItems) {
-                const y = Math.max(entry.sy, prevY + minGap);
-                const x = Math.max(76, entry.sx - 12);
+                label.el.style.transform = `matrix(${a.toFixed(4)}, ${b.toFixed(4)}, ${c.toFixed(4)}, ${d.toFixed(4)}, 0, 0) translate(-50%, -50%)`;
 
-                prevY = y;
-                entry.item.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-            }
+                // A label that does not fit on the front face at its end of the plinth gives way too.
+                const half = (label.width / 2 + 5) * Math.abs(a);
+                const over = Math.max(made.ends[0] - (x - half), x + half - made.ends[1]);
+                const free = (over < half * 0.5 || over < 9) && !taken.some(([from, to]) => x + half > from && x - half < to);
+
+                if (free) taken.push([x - half, x + half]);
+                label.el.style.opacity = free ? '1' : String(Math.max(0, 1 - m * 2.5));
+            } else if (label.type === 'count') label.el.style.opacity = String(Math.max(0, 1 - m * 3));
         }
     }
 
     function renderFrame() {
-        if (disposed || !timeAxis) return;
-        applyCamera();
+        if (disposed || !made) return;
+        applyPose();
+        renderer.shadowMap.needsUpdate = true;
         renderer.render(scene, camera);
-        layoutLabels();
+        placeLabels();
     }
 
     function pump(now) {
         rafId = 0;
-        if (disposed) return;
+        if (disposed || !made) return;
         let moving = false;
 
-        if (transition && !reducedMotion.matches) {
-            const progress = Math.max(0, Math.min(1, (now - transition.start) / 620));
-            const eased = progress * progress * (3 - 2 * progress);
+        if (move) {
+            const progress = Math.max(0, Math.min(1, (now - move.start) / 760));
+            const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - ((-2 * progress + 2) ** 3) / 2;
 
-            for (const key of poseKeys) orbit[key] = lerp(transition.from[key], goalOrbit[key], eased);
+            for (const key of ['theta', 'phi', 'm']) pose[key] = lerp(move.from[key], move.to[key], eased);
             moving = progress < 1;
-            if (!moving) transition = null;
-        } else {
-            transition = null;
 
-            for (const key of poseKeys) {
-                const diff = goalOrbit[key] - orbit[key];
+            if (!moving) {
+                const { done } = move;
 
-                if (!reducedMotion.matches && Math.abs(diff) > 0.0008) {
-                    orbit[key] += diff * 0.16;
+                move = null;
+                goal.theta = pose.theta;
+                goal.phi = pose.phi;
+                done?.();
+            }
+        } else if (deep) {
+            for (const key of ['theta', 'phi']) {
+                const diff = goal[key] - pose[key];
+
+                if (Math.abs(diff) > 0.0008) {
+                    pose[key] += diff * 0.16;
                     moving = true;
-                } else orbit[key] = goalOrbit[key];
+                } else pose[key] = goal[key];
             }
         }
 
@@ -3425,56 +4439,88 @@ function createRidge3DStage(THREE, ariaLabel) {
         rafId = requestAnimationFrame(pump);
     }
 
-    function moveTo(pose) {
-        Object.assign(goalOrbit, pose);
-        if (reducedMotion.matches) {
-            transition = null;
-            Object.assign(orbit, pose);
-            renderFrame();
-        } else {
-            transition = { from: { ...orbit }, start: performance.now() };
-            requestRender();
-        }
-    }
-
-    function setView(value) {
-        if (mode === value) return;
-        stopDragging();
-        mode = value;
-        stageEl.dataset.view = value;
-
-        for (const button of controls.querySelectorAll('button')) {
-            const active = button.dataset.value === value;
-
-            button.setAttribute('aria-pressed', String(active));
-            button.tabIndex = active ? 0 : -1;
-        }
-
-        moveTo(mode === 'top' ? topPose : isoPose);
-    }
-
-    function resize() {
-        const rect = stageEl.getBoundingClientRect();
-
-        if (rect.width < 40 || rect.height < 40) return;
-        width = rect.width;
-        height = rect.height;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(width, height, false);
+    /** Stands at the flat drawing's place (false) or at the view with depth (true), with no movement. */
+    function jump(toDepth) {
+        move = null;
+        deep = toDepth;
+        Object.assign(pose, toDepth ? made.isoPose : made.flatPose, { m: toDepth ? 1 : 0 });
+        goal.theta = pose.theta;
+        goal.phi = pose.phi;
         renderFrame();
     }
 
-    const ro = new ResizeObserver(() => resize());
+    function turnTo(toDepth, done) {
+        stopDragging();
+        deep = toDepth;
+        move = { from: { ...pose }, to: { ...(toDepth ? made.isoPose : made.flatPose), m: toDepth ? 1 : 0 }, start: performance.now(), done };
+        requestRender();
+    }
 
-    ro.observe(stageEl);
+    function show(next) {
+        const formBefore = made?.form;
+
+        if (made) {
+            disposeThreeObject(made.root);
+            content.remove(made.root);
+        }
+        made = build(next);
+        for (const label of made.labels) label.width = label.el.offsetWidth;
+
+        if (move) move.to = { ...(deep ? made.isoPose : made.flatPose), m: deep ? 1 : 0 };
+        else if (!deep) Object.assign(pose, made.flatPose, { m: 0 });
+        else if (formBefore !== made.form) {
+            Object.assign(pose, made.isoPose, { m: 1 });
+            Object.assign(goal, made.isoPose);
+        }
+
+        renderFrame();
+    }
+
+    function resize(nextWidth, nextHeight) {
+        if (nextWidth < 40 || nextHeight < 40) return;
+        width = nextWidth;
+        height = nextHeight;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+    }
+
+    /** The column of time under a point of the stage, or null. A mark answers before the plinth behind it. */
+    function pick(x, y) {
+        if (!made || move || dragPointer !== null || !deep) return null;
+
+        pointer.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
+        raycaster.setFromCamera(pointer, camera);
+        const hit = raycaster.intersectObjects(made.targets, false)[0];
+
+        if (!hit) return null;
+        if (hit.object.userData.columns && hit.instanceId !== undefined) return hit.object.userData.columns[hit.instanceId];
+
+        const u = (hit.point.x + X_HALF) / (2 * X_HALF);
+        const ordinal = made.model.columns.findIndex((column) => u >= column.u0 && u < column.u1);
+
+        return ordinal >= 0 ? ordinal : null;
+    }
+
+    function hover(ordinal) {
+        if (!made) return;
+
+        const column = ordinal === null ? null : made.model.columns[ordinal];
+
+        made.strip.visible = Boolean(column);
+        if (column) {
+            made.strip.position.x = made.X(column.u0);
+            made.strip.scale.x = made.colWidth;
+        }
+        requestRender();
+    }
 
     const onPointerDown = (event) => {
-        if (mode !== 'iso' || transition || dragPointer !== null || event.button !== 0) return;
+        if (!deep || move || dragPointer !== null || event.button !== 0) return;
         dragPointer = event.pointerId;
         pointerX = event.clientX;
         pointerY = event.clientY;
-        stageEl.classList.add('dragging');
-        stageEl.setPointerCapture?.(event.pointerId);
+        canvas.classList.add('dragging');
+        canvas.setPointerCapture?.(event.pointerId);
     };
     const onPointerMove = (event) => {
         if (event.pointerId !== dragPointer) return;
@@ -3483,8 +4529,8 @@ function createRidge3DStage(THREE, ariaLabel) {
 
         pointerX = event.clientX;
         pointerY = event.clientY;
-        goalOrbit.theta = Math.max(0.18, Math.min(1.25, goalOrbit.theta - dx * 0.0045));
-        goalOrbit.phi = Math.max(0.45, Math.min(1.36, goalOrbit.phi - dy * 0.004));
+        goal.theta = Math.max(0.18, Math.min(1.25, goal.theta - dx * 0.0045));
+        goal.phi = Math.max(0.45, Math.min(1.36, goal.phi - dy * 0.004));
         requestRender();
     };
     const onPointerUp = (event) => {
@@ -3495,843 +4541,383 @@ function createRidge3DStage(THREE, ariaLabel) {
         const pointerId = dragPointer;
 
         dragPointer = null;
-        stageEl.classList.remove('dragging');
-        if (stageEl.hasPointerCapture(pointerId)) stageEl.releasePointerCapture(pointerId);
+        canvas.classList.remove('dragging');
+        if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
     }
     const onDblClick = () => {
-        if (mode === 'iso') moveTo(isoPose);
+        if (!deep || move || !made) return;
+        Object.assign(goal, made.isoPose);
+        requestRender();
     };
 
-    stageEl.addEventListener('pointerdown', onPointerDown);
-    stageEl.addEventListener('pointermove', onPointerMove);
-    stageEl.addEventListener('pointerup', onPointerUp);
-    stageEl.addEventListener('pointercancel', onPointerUp);
-    stageEl.addEventListener('lostpointercapture', onPointerUp);
-    stageEl.addEventListener('dblclick', onDblClick);
-
-    const themeMedia = matchMedia('(prefers-color-scheme: dark)');
-    const onThemeChange = () => {
-        if (lastData && lastKinds) update(lastData, lastKinds, stageEl.getAttribute('aria-label') ?? '');
-    };
-
-    themeMedia.addEventListener('change', onThemeChange);
-
-    function update(data, kinds, nextAriaLabel) {
-        lastData = data;
-        lastKinds = kinds;
-        stageEl.setAttribute('aria-label', nextAriaLabel);
-        disposeThreeObject(contentGroup);
-        contentGroup.clear();
-        overlay.replaceChildren();
-        anchors = [];
-        framePoints = [];
-        ridges = [];
-
-        const dark = themeMedia.matches;
-        const surfaceHex = cssColorInfo('--chart-fill', dark ? '#172105' : '#ffffff').hex;
-        const inkHex = cssColorInfo('--chart-ink', dark ? '#e6ecd6' : '#223300').hex;
-        const labelHex = cssColorInfo('--chart-label', dark ? '#b0b8a0' : '#4e5245').hex;
-        const gridInfo = cssColorInfo('--chart-grid', dark ? '#e6ecd6' : '#223300');
-        const surfaceColor = new THREE.Color(surfaceHex);
-        const inkColor = new THREE.Color(inkHex);
-        const gridColor = new THREE.Color(gridInfo.hex);
-
-        hemi.color.set(dark ? 0xd9e3c8 : 0xffffff);
-        hemi.groundColor.set(dark ? 0x0c1302 : 0x929599);
-        hemi.intensity = dark ? 1.12 : 1.35;
-        keyLight.intensity = dark ? 1.18 : 1.40;
-        fillLight.intensity = dark ? 0.37 : 0.62;
-        edgeOpacity = dark ? 0.32 : 0.26;
-
-        const span = data.end;
-        const countRows = kinds.length;
-        const previousIsoPitch = isoPose.phi;
-
-        isoPose.phi = 1.16 - Math.max(0, countRows - 3) * 0.012;
-        if (mode === 'iso' && goalOrbit.theta === isoPose.theta && goalOrbit.phi === previousIsoPitch && dragPointer === null) {
-            goalOrbit.phi = isoPose.phi;
-            if (!transition) orbit.phi = isoPose.phi;
-        }
-
-        const xHalf = 5.15;
-        const slabPadXLeft = 0.72;
-        const slabPadXRight = 0.72;
-        const slabXMin = -xHalf - slabPadXLeft;
-        const slabXMax = xHalf + slabPadXRight;
-        const slabW = slabXMax - slabXMin;
-        const slabCX = (slabXMin + slabXMax) / 2;
-
-        // Stepped terrace amphitheater geometry: back lane sits on the highest step, stepping forward & down to the front plinth.
-        const treadDepth = countRows <= 3 ? 1.32 : Math.max(0.84, 4.95 / countRows);
-        const frontExtraDepth = 0.28;
-        const riserHeight = countRows <= 3 ? 0.34 : Math.max(0.24, 1.48 / Math.max(1, countRows - 1));
-        const frontPlinthHeight = 0.56;
-        const totalDepth = countRows * treadDepth + frontExtraDepth;
-        const zBack = -totalDepth / 2;
-        const zFront = totalDepth / 2;
-        const stepMeta = kinds.map((_kind, row) => {
-            const z0 = zBack + row * treadDepth;
-            const z1 = row === countRows - 1 ? zFront : z0 + treadDepth;
-            const y = frontPlinthHeight + (countRows - 1 - row) * riserHeight;
-            const laneZ = z0 + (z1 - z0) * (row === countRows - 1 ? 0.62 : 0.56);
-
-            return { zBack: z0, zFront: z1, y, laneZ };
-        });
-        const topStepY = stepMeta[0].y;
-
-        // 1. Keep the ground shadow cached while the live chart updates with the same footprint.
-        const nextShadowSize = `${slabW}:${totalDepth}:${dark}`;
-
-        if (shadowSize !== nextShadowSize) {
-            const shadowWidth = slabW + 2 * PLINTH_SHADOW_PAD;
-            const shadowDepth = totalDepth + 2 * PLINTH_SHADOW_PAD;
-
-            groundShadow.material.map?.dispose();
-            groundShadow.material.map = makePlinthShadowTexture(THREE, slabW, totalDepth, dark);
-            groundShadow.material.needsUpdate = true;
-            groundShadow.position.x = slabCX;
-            groundShadow.scale.set(shadowWidth, shadowDepth, 1);
-            shadowSize = nextShadowSize;
-            shadowCorners.length = 0;
-
-            for (const x of [slabCX - shadowWidth / 2, slabCX + shadowWidth / 2]) {
-                for (const z of [-shadowDepth / 2, shadowDepth / 2]) shadowCorners.push(new THREE.Vector3(x, groundShadow.position.y, z));
-            }
-        }
-
-        // 2. Matte rubber with soft highlights around the molded edges.
-        const { geom: plinthGeo, bevel } = buildTerracedPlinthGeometry(THREE, stepMeta, slabW, zBack, zFront);
-        const plinthMat = new THREE.MeshPhysicalMaterial({
-            color: dark ? 0x22300c : surfaceColor,
-            emissive: dark ? 0x0e1503 : 0xffffff,
-            emissiveIntensity: dark ? 0.18 : 0.045,
-            roughness: 0.94,
-            metalness: 0.0,
-            specularIntensity: 0.22,
-        });
-        const plinthMesh = new THREE.Mesh(plinthGeo, plinthMat);
-
-        plinthMesh.position.set(slabXMin, 0, 0);
-        plinthMesh.rotation.y = Math.PI / 2;
-        plinthMesh.castShadow = true;
-        plinthMesh.receiveShadow = true;
-        plinthMesh.renderOrder = 2;
-        contentGroup.add(plinthMesh);
-
-        for (const x of [slabXMin - bevel, slabXMax + bevel]) {
-            framePoints.push(new THREE.Vector3(x, 0, zBack - bevel), new THREE.Vector3(x, 0, zFront + bevel));
-
-            for (const step of stepMeta) {
-                framePoints.push(new THREE.Vector3(x, step.y + bevel, step.zBack - bevel), new THREE.Vector3(x, step.y + bevel, step.zFront + bevel));
-            }
-        }
-
-        // The plan needs a light seam between treads once the directional shadows fade.
-        const edgeVertices = [slabXMin, topStepY + bevel + 0.006, zBack, slabXMax, topStepY + bevel + 0.006, zBack];
-
-        for (const step of stepMeta) {
-            const y = step.y + bevel + 0.006;
-
-            edgeVertices.push(slabXMin, y, step.zFront, slabXMax, y, step.zFront);
-            for (const x of [slabXMin, slabXMax]) edgeVertices.push(x, y, step.zBack, x, y, step.zFront);
-        }
-
-        const edgeGeo = new THREE.BufferGeometry();
-        edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeVertices, 3));
-        const edgeMat = new THREE.LineBasicMaterial({ color: dark ? 0x939d84 : 0x858990, transparent: true, depthWrite: false });
-
-        stepEdges = new THREE.LineSegments(edgeGeo, edgeMat);
-        stepEdges.renderOrder = 3;
-        contentGroup.add(stepEdges);
-
-        // 3. The time labels hinge out from the top of the front face, keeping each tick on its grid line.
-        timeAxis = new THREE.Group();
-        timeAxis.position.set(0, frontPlinthHeight - 0.02, zFront + bevel + 0.004);
-        contentGroup.add(timeAxis);
-        const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-
-        for (let tick = 0; tick <= 4; tick += 1) {
-            const u = tick / 4;
-            const map = makeTimeTexture(THREE, elapsed(span * u), labelHex, maxAnisotropy);
-            const material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false });
-            const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
-
-            plane.position.x = -xHalf + 2 * xHalf * u;
-            plane.renderOrder = 5;
-            timeAxis.add(plane);
-        }
-
-        // 4. Delicate architectural stone time-divider lines stepping down the terraces.
-        const gridVerts = [];
-        const eps = bevel + 0.005;
-
-        for (let tick = 1; tick <= 3; tick += 1) {
-            const tx = -xHalf + (2 * xHalf * tick) / 4;
-
-            for (let row = 0; row < countRows; row += 1) {
-                const step = stepMeta[row];
-
-                gridVerts.push(tx, step.y + eps, step.zBack + bevel * 0.5, tx, step.y + eps, step.zFront + bevel * 0.5);
-                if (row < countRows - 1) {
-                    gridVerts.push(tx, step.y + eps, step.zFront + eps, tx, stepMeta[row + 1].y + eps, step.zFront + eps);
-                }
-            }
-        }
-        const gridGeo = new THREE.BufferGeometry();
-
-        gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridVerts, 3));
-        const gridMat = new THREE.LineBasicMaterial({ color: gridColor, transparent: true, opacity: dark ? 0.22 : 0.11 });
-        const gridSegs = new THREE.LineSegments(gridGeo, gridMat);
-
-        gridSegs.renderOrder = 4;
-        contentGroup.add(gridSegs);
-
-        // 5. Each ridge pivots around its baseline so its height is visible from overhead as well as from the front.
-        const samples = 220;
-        const lightDir = new THREE.Vector3(-0.35, 0.92, 0.42).normalize();
-        const nowFrac = Math.max(0.001, Math.min(1, data.now / span));
-        const nowX = -xHalf + 2 * xHalf * nowFrac;
-
-        const veilVertShader = `
-            attribute float aHeightNorm;
-            attribute float aPeakRatio;
-            varying float vHeightNorm;
-            varying float vPeakRatio;
-            void main() {
-                vHeightNorm = aHeightNorm;
-                vPeakRatio = aPeakRatio;
-                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }
-        `;
-        const veilFragShader = `
-            uniform vec3 uSurface;
-            uniform float uVeilMax;
-            varying float vHeightNorm;
-            varying float vPeakRatio;
-            void main() {
-                float peakMask = smoothstep(0.02, 0.22, vPeakRatio);
-                float alpha = uVeilMax * peakMask * smoothstep(0.0, 0.5, vHeightNorm);
-                if (alpha < 0.004) discard;
-                gl_FragColor = vec4(uSurface, alpha);
-            }
-        `;
-        const ridgeVertShader = `
-            attribute float aHeightNorm;
-            attribute float aPeakRatio;
-            varying float vHeightNorm;
-            varying float vPeakRatio;
-            varying vec3 vWorldNormal;
-            varying vec3 vWorldPos;
-            void main() {
-                vHeightNorm = aHeightNorm;
-                vPeakRatio = aPeakRatio;
-                vec4 worldPos = modelMatrix * vec4(position, 1.0);
-                vWorldPos = worldPos.xyz;
-                vWorldNormal = normalize(mat3(modelMatrix) * normal);
-                gl_Position = projectionMatrix * viewMatrix * worldPos;
-            }
-        `;
-        const ridgeFragShader = `
-            uniform vec3 uColor;
-            uniform vec3 uSurface;
-            uniform vec3 uLightDir;
-            uniform float uDark;
-            varying float vHeightNorm;
-            varying float vPeakRatio;
-            varying vec3 vWorldNormal;
-            varying vec3 vWorldPos;
-            void main() {
-                float peakMask = smoothstep(0.012, 0.16, vPeakRatio);
-                vec3 N = normalize(vWorldNormal);
-                vec3 V = normalize(cameraPosition - vWorldPos);
-                float ndl = 0.5 + 0.5 * dot(N, uLightDir);
-                float fresnel = pow(1.0 - abs(dot(N, V)), 2.0);
-                vec3 luminous = mix(uColor, vec3(1.0), uDark > 0.5 ? 0.18 : 0.42);
-                vec3 body = mix(uColor, luminous, 0.36 + ndl * 0.34 + fresnel * 0.24);
-                vec3 tint = mix(mix(uSurface, body, 0.46), body, smoothstep(0.08, 0.86, vHeightNorm));
-                float gradAlpha = mix(0.04, 0.52, pow(vHeightNorm, 1.35)) + fresnel * 0.08 * vHeightNorm;
-                float alpha = clamp(gradAlpha * peakMask, 0.0, 0.68);
-                if (alpha < 0.004) discard;
-                gl_FragColor = vec4(tint, alpha);
-            }
-        `;
-        const glowVertShader = `
-            attribute float aSide;
-            attribute float aPeakRatio;
-            varying float vSide;
-            varying float vPeakRatio;
-            void main() {
-                vSide = aSide;
-                vPeakRatio = aPeakRatio;
-                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }
-        `;
-        const glowFragShader = `
-            uniform vec3 uColor;
-            uniform float uStrength;
-            varying float vSide;
-            varying float vPeakRatio;
-            void main() {
-                float falloff = exp(-vSide * vSide * 4.5);
-                float alpha = falloff * uStrength * smoothstep(0.06, 0.72, vPeakRatio);
-                if (alpha < 0.003) discard;
-                gl_FragColor = vec4(uColor, alpha);
-            }
-        `;
-
-        kinds.forEach((kind, row) => {
-            const step = stepMeta[row];
-            const lz = step.laneZ;
-            const treadY = step.y + bevel;
-            // Front-most lane rises slightly taller like the showcase foreground wave; upper steps stay graceful & airy.
-            const frontWeight = countRows > 1 ? row / (countRows - 1) : 1;
-            const peakHeight = (countRows <= 3 ? 0.88 : 0.62) + frontWeight * (countRows <= 3 ? 0.32 : 0.46);
-            const group = new THREE.Group();
-
-            framePoints.push(new THREE.Vector3(-xHalf, treadY + peakHeight, lz), new THREE.Vector3(xHalf, treadY + peakHeight, lz));
-            contentGroup.add(group);
-
-            const times = data.actions.filter(([, k]) => k === kind).map(([minutes]) => minutes);
-            const sigma = span / 44;
-            const density = (minutes) => times.reduce((sum, t) => sum + Math.exp(-((minutes - t) ** 2) / (2 * sigma * sigma)), 0);
-            const xs = new Float32Array(samples + 1);
-            const hs = new Float32Array(samples + 1);
-            const baseYs = new Float32Array(samples + 1);
-            let peak = 0;
-
-            for (let s = 0; s <= samples; s += 1) {
-                peak = Math.max(peak, density((data.now * s) / samples));
-            }
-            for (let s = 0; s <= samples; s += 1) {
-                const minutes = (data.now * s) / samples;
-                const u = minutes / span;
-
-                xs[s] = -xHalf + 2 * xHalf * u;
-                baseYs[s] = treadY;
-                hs[s] = (peak > 0 ? density(minutes) / peak : 0) * peakHeight;
-            }
-
-            const laneHex = cssColorInfo(`--k-${kind.toLowerCase()}`, '#5e8f12').hex;
-            const laneColor = new THREE.Color(laneHex);
-
-            // Soft colored contact glow resting on the matte chalk terrace beneath each peak.
-            const glowGeo = buildGlowRibbonGeometry(THREE, xs, hs, baseYs, peakHeight, lz, 0.22);
-            const glowStrength = dark ? 0.20 : 0.13;
-            const glowMat = new THREE.ShaderMaterial({
-                vertexShader: glowVertShader,
-                fragmentShader: glowFragShader,
-                uniforms: {
-                    uColor: { value: laneColor },
-                    uStrength: { value: glowStrength },
-                },
-                transparent: true,
-                depthWrite: false,
-            });
-            const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-
-            glowMesh.renderOrder = 6 + row;
-            contentGroup.add(glowMesh);
-            const frontZ = step.zFront - bevel - 0.05;
-            const overheadScale = (frontZ - step.zBack - 0.12) / peakHeight;
-
-            ridges.push({ group, laneZ: lz, frontZ, treadY, overheadScale, glow: glowMesh, glowStrength });
-
-            // Sculpted 3D translucent ridge body: gentle frosted veil + luminous stained-glass tint.
-            const ribbonGeo = buildRidgeRibbonGeometry(THREE, xs, hs, baseYs, peakHeight, lz);
-            ribbonGeo.translate(0, -treadY, -lz);
-            const veilMat = new THREE.ShaderMaterial({
-                vertexShader: veilVertShader,
-                fragmentShader: veilFragShader,
-                uniforms: {
-                    uSurface: { value: surfaceColor },
-                    uVeilMax: { value: dark ? 0.44 : 0.36 },
-                },
-                transparent: true,
-                depthWrite: false,
-                side: THREE.DoubleSide,
-            });
-            const veilMesh = new THREE.Mesh(ribbonGeo, veilMat);
-
-            veilMesh.renderOrder = 20 + row * 4;
-            group.add(veilMesh);
-
-            const ridgeMat = new THREE.ShaderMaterial({
-                vertexShader: ridgeVertShader,
-                fragmentShader: ridgeFragShader,
-                uniforms: {
-                    uColor: { value: laneColor },
-                    uSurface: { value: surfaceColor },
-                    uLightDir: { value: lightDir },
-                    uDark: { value: dark ? 1.0 : 0.0 },
-                },
-                transparent: true,
-                depthWrite: false,
-                side: THREE.DoubleSide,
-            });
-            const ridgeMesh = new THREE.Mesh(ribbonGeo, ridgeMat);
-
-            ridgeMesh.renderOrder = 20 + row * 4 + 1;
-            group.add(ridgeMesh);
-
-            // Crisp lit 3D rounded crest tube along the ridge top.
-            const curvePts = [];
-
-            for (let s = 0; s <= samples; s += 2) {
-                curvePts.push(new THREE.Vector3(xs[s], 0.015 + hs[s], 0));
-            }
-            if (samples % 2 !== 0) curvePts.push(new THREE.Vector3(xs[samples], 0.015 + hs[samples], 0));
-            const tubeRadius = 0.014 + frontWeight * 0.007;
-            const tubeGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePts), 190, tubeRadius, 8, false);
-            const tubeMat = new THREE.MeshStandardMaterial({
-                color: laneColor,
-                emissive: laneColor,
-                emissiveIntensity: dark ? 0.38 : 0.30,
-                roughness: 0.32,
-                metalness: 0.02,
-            });
-            const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-
-            tubeMesh.renderOrder = 20 + row * 4 + 2;
-            group.add(tubeMesh);
-
-            // Color-coded horizontal viewer-facing lane label beside the left end of this terrace.
-            const labelEl = h('span', { class: 'ch-3d-lane', style: `--lane-ink: var(--k-${kind.toLowerCase()})` }, kind);
-
-            overlay.append(labelEl);
-            anchors.push({ el: labelEl, world: new THREE.Vector3(slabXMin - bevel, treadY + 0.06, lz), isLane: true });
-        });
-
-        // 6. Live NOW vertical 3D stem + golden torus ring on the front terrace + crisp floating pill.
-        if (data.live) {
-            const frontStep = stepMeta[countRows - 1];
-            const frontLaneZ = frontStep.laneZ;
-            const nowBaseY = frontStep.y + bevel;
-            const stemTopY = topStepY + (countRows <= 3 ? 1.12 : 1.48);
-            const stemH = Math.max(2.1, stemTopY - nowBaseY);
-            const stemGeo = new THREE.CylinderGeometry(0.017, 0.017, stemH, 14);
-            const stemMat = new THREE.MeshStandardMaterial({
-                color: inkColor,
-                emissive: inkColor,
-                emissiveIntensity: 0.22,
-                roughness: 0.5,
-                metalness: 0.0,
-            });
-            const stemMesh = new THREE.Mesh(stemGeo, stemMat);
-
-            stemMesh.position.set(nowX, nowBaseY + 0.03 + stemH / 2, frontLaneZ);
-            stemMesh.renderOrder = 60;
-            contentGroup.add(stemMesh);
-
-            // The ring at "now" is a lit lamp: the colour of a task that works.
-            const liveColor = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--live').trim() || '#5f8a12');
-            const ringGeo = new THREE.TorusGeometry(0.115, 0.038, 16, 36);
-            const ringMat = new THREE.MeshStandardMaterial({
-                color: liveColor,
-                emissive: liveColor,
-                emissiveIntensity: 0.38,
-                roughness: 0.28,
-                metalness: 0.04,
-            });
-            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-
-            ringMesh.rotation.x = Math.PI / 2;
-            ringMesh.position.set(nowX, nowBaseY + 0.042, frontLaneZ);
-            ringMesh.renderOrder = 62;
-            contentGroup.add(ringMesh);
-
-            const coreGeo = new THREE.CircleGeometry(0.084, 24);
-            const coreMat = new THREE.MeshBasicMaterial({ color: surfaceColor });
-            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-
-            coreMesh.rotation.x = -Math.PI / 2;
-            coreMesh.position.set(nowX, nowBaseY + 0.048, frontLaneZ);
-            coreMesh.renderOrder = 61;
-            contentGroup.add(coreMesh);
-
-            const pillEl = h('span', { class: 'ch-3d-pill' }, `NOW ${elapsed(data.now)}`);
-            const world = new THREE.Vector3(nowX, nowBaseY + 0.03 + stemH + 0.02, frontLaneZ);
-
-            overlay.append(pillEl);
-            anchors.push({ el: pillEl, world, overheadZ: zBack - bevel - 0.08 });
-            framePoints.push(world);
-        }
-
-        renderer.shadowMap.needsUpdate = true;
-        resize();
-    }
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('lostpointercapture', onPointerUp);
+    canvas.addEventListener('dblclick', onDblClick);
 
     function dispose() {
         disposed = true;
         if (rafId) cancelAnimationFrame(rafId);
-        ro.disconnect();
-        stageEl.removeEventListener('pointerdown', onPointerDown);
-        stageEl.removeEventListener('pointermove', onPointerMove);
-        stageEl.removeEventListener('pointerup', onPointerUp);
-        stageEl.removeEventListener('pointercancel', onPointerUp);
-        stageEl.removeEventListener('lostpointercapture', onPointerUp);
-        stageEl.removeEventListener('dblclick', onDblClick);
-        themeMedia.removeEventListener('change', onThemeChange);
         disposeThreeObject(scene);
         renderer.dispose();
+        canvas.remove();
     }
 
-    return { figure, update, setView, dispose };
-}
-
-function drawChart(task, box) {
-    const data = chartData(task);
-    const req = (box._ridgeReq = (box._ridgeReq ?? 0) + 1);
-
-    if (!data) {
-        disposeRidgeStage(box);
-        box.replaceChildren();
-
-        return;
-    }
-
-    const kinds = KINDS.filter((kind) => data.actions.some(([, k]) => k === kind));
-    const ridge = chartForm === 'ridge';
-    const count = (n, kind) => `${n} ${n === 1 ? kind.toLowerCase().replace(/s$/, '') : kind.toLowerCase()}`;
-    const ariaLabel = `${data.actions.length} actions over ${elapsed(data.now)}: ${kinds.map((kind) => count(data.actions.filter(([, k]) => k === kind).length, kind)).join(', ')}`;
-
-    if (ridge) {
-        if (box._ridgeStage) {
-            if (!box._ridgeStage.figure.isConnected) box.replaceChildren(box._ridgeStage.figure);
-            box._ridgeStage.figure.classList.remove('fade');
-            box._ridgeStage.setView(ridgeView);
-            box._ridgeStage.update(data, kinds, ariaLabel);
-
-            return;
-        }
-
-        void loadThree().then((THREE) => {
-            if (chartForm !== 'ridge' || box._ridgeReq !== req) return;
-            if (!THREE) return drawSvgChart(task, box, data, kinds, ariaLabel);
-            try {
-                const stage = createRidge3DStage(THREE, ariaLabel);
-
-                box._ridgeStage = stage;
-                box.replaceChildren(stage.figure);
-                stage.update(data, kinds, ariaLabel);
-            } catch {
-                disposeRidgeStage(box);
-                drawSvgChart(task, box, data, kinds, ariaLabel);
-            }
-        });
-
-        return;
-    }
-
-    disposeRidgeStage(box);
-    drawSvgChart(task, box, data, kinds, ariaLabel);
-}
-
-function drawSvgChart(task, box, data, kinds, ariaLabel) {
-    const NS = 'http://www.w3.org/2000/svg';
-    const ridge = chartForm === 'ridge';
-    const count = (n, kind) => `${n} ${n === 1 ? kind.toLowerCase().replace(/s$/, '') : kind.toLowerCase()}`;
-    const left = ridge ? 78 : 40;
-    const right = 548;
-    const top = 46;
-    const gap = 27;
-    const extraLanes = Math.max(0, kinds.length - 3);
-    const floor = ridge ? 214 + extraLanes * 20 : 168;
-    const height = floor + (ridge ? 34 : 30);
-    // Dots and blocks count actions in columns of a fixed, round length of time, at most 32 of them.
-    const bin = BIN_SECONDS.find((seconds) => (data.end * 60) / seconds <= 32) ?? 3600;
-    const columns = Math.max(1, Math.ceil((data.end * 60) / bin));
-    const span = ridge ? data.end : (columns * bin) / 60;
-    const x = (minutes) => left + ((right - left) * minutes) / span;
-    const svg = document.createElementNS(NS, 'svg');
-    const el = (name, attributes, parent = svg) => {
-        const node = document.createElementNS(NS, name);
-
-        for (const [key, value] of Object.entries(attributes)) if (key !== 'text') node.setAttribute(key, value);
-        if (attributes.text !== undefined) node.textContent = attributes.text;
-        parent.append(node);
-
-        return node;
+    return {
+        canvas, show, resize, jump, pick, hover, dispose,
+        enter: (done) => turnTo(true, done),
+        leave: (done) => turnTo(false, done),
+        get deep() { return deep; },
+        get moving() { return Boolean(move); },
+        get dragging() { return dragPointer !== null; },
     };
+}
 
-    svg.setAttribute('viewBox', `0 0 560 ${height}`);
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', ariaLabel);
+/* The chart on the page: one stage for every task, with the flat drawing, the canvas of the view with depth, and the labels. */
 
-    let key = null;
-    let ridgeNow = null;
+/** The reader's choice of form and view stays for the next visit. A browser that refuses storage keeps it for this page only. */
+function storedChoice(name, values, fallback) {
+    try {
+        const value = localStorage.getItem(name);
 
-    if (ridge) {
-        const defs = el('defs', {});
-        // True 3D projective camera placed above the lower-right end of the timeline, aiming uphill toward 00:00
-        // in the upper-left. Planar inverse-depth weights (W00 + W11 === W01 + W10) guarantee exact straight
-        // perspective convergence along both time (u: 0..1) and parallel lanes (v: 0..1), with larger near scale.
-        const countRows = kinds.length;
-        const lastRow = Math.max(0, countRows - 1);
-        const P00 = { x: left, y: 58 };
-        const P01 = { x: left, y: 116 + extraLanes * 16 };
-        const P10 = { x: 516, y: 128 + extraLanes * 5 };
-        const P11 = { x: 472, y: floor };
-        const W00 = 0.60;
-        const W01 = 0.76;
-        const W10 = 1.00;
-        const W11 = 1.16;
-        const project = (u, v, h = 0) => {
-            const w00 = (1 - u) * (1 - v) * W00;
-            const w10 = u * (1 - v) * W10;
-            const w01 = (1 - u) * v * W01;
-            const w11 = u * v * W11;
-            const w = w00 + w10 + w01 + w11;
-            const px = (w00 * P00.x + w10 * P10.x + w01 * P01.x + w11 * P11.x) / w;
-            const py = (w00 * P00.y + w10 * P10.y + w01 * P01.y + w11 * P11.y) / w;
+        return values.includes(value) ? value : fallback;
+    } catch {
+        return fallback;
+    }
+}
 
-            return { x: px, y: py - h * w, w };
-        };
-        const laneV = (row) => (countRows > 1 ? row / lastRow : 0.5);
-        const uid = String(task.id).replace(/[^a-zA-Z0-9_-]/g, '-');
-        const slabU0 = -0.005;
-        const slabU1 = 1.03;
-        const slabV0 = -0.04;
-        const slabV1 = 1.10;
-        const slabCorners = [
-            project(slabU0, slabV0),
-            project(slabU1, slabV0),
-            project(slabU1, slabV1),
-            project(slabU0, slabV1),
-        ];
+function storeChoice(name, value) {
+    try {
+        localStorage.setItem(name, value);
+    } catch {
+        // The choice then lasts as long as the page.
+    }
+}
 
-        // Soft ambient shadow floating underneath the tilted grid plane.
-        const shadowFilter = el('filter', { id: `ridge-shadow-${uid}`, x: '-15%', y: '-25%', width: '130%', height: '165%' }, defs);
+let chartForm = storedChoice('lad.chart.form', CHART_FORMS.map(([value]) => value), 'ridge');
+let chartView = storedChoice('lad.chart.view', CHART_VIEWS.map(([value]) => value), '2d');
+let chartTimer = null;
+const chart = { box: null, stage: null, svg: null, layer: null, tip: null, depth: null, task: null, made: null, flat: null, hover: null, drawn: '', ticket: 0, noDepth: false };
 
-        el('feGaussianBlur', { stdDeviation: '7.5' }, shadowFilter);
-        const shadowPts = slabCorners.map((p, i) => {
-            const drop = i === 1 || i === 2 ? 15 : 12;
+function makeChart() {
+    chart.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chart.svg.setAttribute('class', 'ch-flat');
+    chart.svg.setAttribute('aria-hidden', 'true');
+    chart.layer = h('div', { class: 'ch-labels', 'aria-hidden': 'true' });
+    chart.tip = h('div', { class: 'ch-tip', role: 'status', hidden: true });
+    chart.stage = h('div', { class: 'ch-stage', role: 'group', tabindex: '0', 'data-key': 'chart-stage', onkeydown: chartKeys }, chart.svg, chart.layer, chart.tip);
+    chart.box = h('div', { class: 'chart', 'data-layer': 'flat' }, chart.stage);
 
-            return `${(p.x - 2).toFixed(1)},${(p.y + drop).toFixed(1)}`;
-        }).join(' ');
+    chart.stage.addEventListener('pointermove', (event) => {
+        if (!chart.made || event.pointerType === 'touch') return;
 
-        el('polygon', { points: shadowPts, style: `fill: var(--chart-shadow); filter: url(#ridge-shadow-${uid})` });
+        const rect = chart.stage.getBoundingClientRect();
+        const at = [event.clientX - rect.left, event.clientY - rect.top];
 
-        // Floating thin grid slab with subtle border and converging perspective time & lane rails.
-        const slabPts = slabCorners.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        showHover(chartTarget(at), at);
+    });
+    chart.stage.addEventListener('pointerleave', () => showHover(null));
+    // A touch shows the column under the finger, in the flat view. With depth, a touch turns the object.
+    chart.stage.addEventListener('pointerdown', (event) => {
+        if (!chart.made) return;
+        if (chart.box.dataset.layer === 'depth') return showHover(null);
+        if (event.pointerType !== 'touch') return;
 
-        el('polygon', { points: slabPts, class: 'ch-fill', style: 'fill-opacity: 0.95; stroke: var(--chart-grid); stroke-width: 0.85' });
-        for (let tick = 0; tick <= 4; tick += 1) {
-            const u = tick / 4;
-            const a = project(u, slabV0);
-            const b = project(u, slabV1);
+        const rect = chart.stage.getBoundingClientRect();
+        const at = [event.clientX - rect.left, event.clientY - rect.top];
 
-            el('line', { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1), class: 'ch-rule' });
+        showHover(chartTarget(at), at);
+    });
+    chart.stage.addEventListener('blur', () => showHover(null));
+    new ResizeObserver(() => drawChart()).observe(chart.stage);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawChart(true));
+}
+
+/** The one chart of the page, drawn for a task. */
+function chartOf(task) {
+    if (!chart.box) makeChart();
+    chart.task = task;
+    drawChart();
+
+    return chart.box;
+}
+
+/** The switches beside the tabs: the view (flat or with depth) and the form. */
+function chartSwitch() {
+    const view = segment('Chart view', CHART_VIEWS, chartView, setChartView, { className: 'chart-view', key: 'chart-view' });
+    const form = segment('Chart form', CHART_FORMS.map(([value, title]) => [value, '', title]), chartForm, (value) => {
+        if (chartForm === value) return;
+        chartForm = value;
+        storeChoice('lad.chart.form', value);
+
+        if (reducedMotion.matches || !chart.made) return drawChart(true);
+        chart.stage.classList.add('fade');
+        setTimeout(() => {
+            drawChart(true);
+            chart.stage.classList.remove('fade');
+        }, 180);
+    }, { className: 'chart-switch', key: 'chart' });
+
+    for (const button of form.querySelectorAll('button')) {
+        button.innerHTML = CHART_ICONS[button.dataset.value];
+        button.setAttribute('aria-label', button.title);
+    }
+    if (chart.noDepth) refuseDepth(view);
+
+    return h('div', { class: 'chart-controls' }, view, form);
+}
+
+/** Draws the chart again after new events, at most once a second. */
+function scheduleChart() {
+    if (chartTimer || tab !== 'Activity' || !selected) return;
+
+    chartTimer = setTimeout(() => {
+        chartTimer = null;
+        if (chart.box?.isConnected && chart.task) drawChart();
+    }, 1000);
+}
+
+function setLayer(name) {
+    chart.box.dataset.layer = name;
+}
+
+/** This browser cannot draw the view with depth: the flat view stays, and the switch says so. */
+function refuseDepth(group = document.querySelector('.chart-view')) {
+    chart.noDepth = true;
+    chartView = '2d';
+    chart.depth?.dispose();
+    chart.depth = null;
+    if (chart.box) setLayer('flat');
+
+    for (const button of group?.querySelectorAll('button') ?? []) {
+        const flat = button.dataset.value === '2d';
+
+        button.setAttribute('aria-pressed', String(flat));
+        button.tabIndex = flat ? 0 : -1;
+        if (!flat) {
+            button.disabled = true;
+            button.title = 'This browser cannot draw the view with depth.';
         }
-        kinds.forEach((_kind, row) => {
-            const v = laneV(row);
-            const a = project(slabU0, v);
-            const b = project(slabU1, v);
+    }
+}
 
-            el('line', { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1), class: 'ch-rule' });
-        });
+function drawChart(again = false) {
+    if (!chart.box) return;
 
-        const labelSpecs = [];
+    const task = chart.task;
+    const data = task ? chartData(task) : null;
 
-        kinds.forEach((kind, row) => {
-            const v = laneV(row);
-            const times = data.actions.filter(([, k]) => k === kind).map(([minutes]) => minutes);
-            const sigma = data.end / 46;
-            const density = (minutes) => times.reduce((sum, t) => sum + Math.exp(-((minutes - t) ** 2) / (2 * sigma * sigma)), 0);
-            const steps = 220;
-            const worldPeak = 42;
-            const points = [];
-            let peak = 0;
+    chart.box.hidden = !data;
+    if (!data) {
+        chart.made = null;
+        chart.drawn = '';
 
-            for (let step = 0; step <= steps; step += 1) peak = Math.max(peak, density((data.now * step) / steps));
-            for (let step = 0; step <= steps; step += 1) {
-                const minutes = (data.now * step) / steps;
-                const u = minutes / span;
-                const h = (peak ? density(minutes) / peak : 0) * worldPeak;
-                const pt = project(u, v, h);
+        return;
+    }
 
-                points.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
+    const rect = chart.stage.getBoundingClientRect();
+
+    // Not on the page yet: the observer of the stage's size draws the chart when it is.
+    if (rect.width < 120 || rect.height < 120) return;
+
+    // Nothing that the chart shows has changed: the drawing stays, and so does the reader's turn of the object.
+    const drawn = [taskKey(task), chartForm, chartView, Math.round(rect.width), Math.round(rect.height), data.actions.length, data.waits.length, data.live, Math.floor(data.now * 6)].join('|');
+
+    if (!again && drawn === chart.drawn) return;
+    chart.drawn = drawn;
+
+    const frame = chartFrame(rect.width, rect.height);
+    const model = chartModel(data, frame.plotWidth);
+    const terrace = terraceOf(model.kinds.length);
+    const lanes = lanesOf(frame, terrace);
+    const labels = chartLabels(model, chartForm, frame, lanes);
+    const hover = chart.hover;
+
+    chart.stage.setAttribute('aria-label', `${data.actions.length.toLocaleString()} actions in ${lapse(model.spans.reduce((sum, span) => sum + span.to - span.from, 0))}: ${model.kinds.map((kind) => countOf(model.totals[kind], kind)).join(', ')}. The arrow keys read each column.`);
+    chart.stage.classList.toggle('narrow', frame.narrow);
+    chart.stage.dataset.form = chartForm;
+    chart.flat = drawFlat(chart.svg, model, chartForm, frame, lanes);
+    chart.layer.replaceChildren(...labels.map((label) => label.el));
+    for (const label of labels) label.el.style.translate = `${label.flat[0].toFixed(1)}px ${label.flat[1].toFixed(1)}px`;
+    chart.made = { model, form: chartForm, frame, terrace, lanes, labels };
+
+    if (chartView === '3d' && !chart.noDepth) showDepth(false);
+    else if (chart.depth && (chart.depth.deep || chart.depth.moving)) {
+        // The object still turns back to the flat drawing: it turns with the new data.
+        chart.depth.resize(frame.width, frame.height);
+        chart.depth.show(chart.made);
+    }
+
+    // The readout stays on its column while the task works and the chart is drawn again.
+    const kept = hover && (hover.column !== undefined ? hover.column < model.columns.length : hover.gap < model.gaps.length);
+
+    showHover(kept ? hover : null, chart.hoverAt);
+}
+
+/** Shows the view with depth: loads the 3D code at the first use, builds the object, and turns to it when asked. */
+function showDepth(turn) {
+    const ticket = (chart.ticket += 1);
+
+    void loadThree().then((THREE) => {
+        if (ticket !== chart.ticket || chartView !== '3d' || !chart.made || chart.noDepth) return;
+
+        try {
+            if (!THREE) throw new Error('The 3D code did not load.');
+            if (!chart.depth) {
+                // The 3D code needs WebGL 2. The question is asked here, so a browser without it gets no error in its console.
+                const probe = document.createElement('canvas').getContext('webgl2');
+
+                if (!probe) throw new Error('This browser has no WebGL 2.');
+                probe.getExtension('WEBGL_lose_context')?.loseContext();
+
+                chart.depth = createDepthStage(THREE);
+                chart.depth.canvas.addEventListener('webglcontextlost', () => {
+                    refuseDepth();
+                    drawChart(true);
+                });
+                chart.stage.insertBefore(chart.depth.canvas, chart.layer);
             }
-            const pStart = project(0, v);
-            const pNow = project(data.now / span, v);
-            const pEnd = project(1, v);
-            const area = `${pStart.x.toFixed(1)},${pStart.y.toFixed(1)} ${points.join(' ')} ${pNow.x.toFixed(1)},${pNow.y.toFixed(1)}`;
-            // Orient the gradient strictly perpendicular to this lane's projected slope so translucency fades evenly along the ridge.
-            const bdx = pEnd.x - pStart.x;
-            const bdy = pEnd.y - pStart.y;
-            const bLen = Math.hypot(bdx, bdy) || 1;
-            const nx = bdy / bLen;
-            const ny = -bdx / bLen;
-            const gradHeight = worldPeak * ((pStart.w + pEnd.w) / 2);
-            const fade = el('linearGradient', {
-                id: `ridge-${uid}-${row}`,
-                gradientUnits: 'userSpaceOnUse',
-                x1: (pStart.x + nx * gradHeight).toFixed(1),
-                y1: (pStart.y + ny * gradHeight).toFixed(1),
-                x2: pStart.x.toFixed(1),
-                y2: pStart.y.toFixed(1),
-            }, defs);
-            const strokeWidth = (1.15 + 0.55 * v).toFixed(2);
 
-            el('stop', { offset: 0, style: `stop-color: ${kindColour(kind)}; stop-opacity: 0.62` }, fade);
-            el('stop', { offset: 0.72, style: `stop-color: ${kindColour(kind)}; stop-opacity: 0.16` }, fade);
-            el('stop', { offset: 1, style: `stop-color: ${kindColour(kind)}; stop-opacity: 0.02` }, fade);
-            // Opaque backing masks ridges behind this lane, followed by the soft translucent gradient and crisp ridge stroke.
-            el('polygon', { points: area, class: 'ch-fill' });
-            el('polygon', { points: area, style: `fill: url(#ridge-${uid}-${row})` });
-            el('polyline', { points: points.join(' '), class: 'ch-line', style: `stroke: ${kindColour(kind)}; stroke-width: ${strokeWidth}; stroke-linecap: round` });
-            labelSpecs.push({ x: pStart.x - 10, y: pStart.y + 3, kind });
-        });
+            const depth = chart.depth;
 
-        // Labels stay horizontal facing the viewer along the clean left margin, above every ridge.
-        const labelLayer = el('g', {});
+            depth.resize(chart.made.frame.width, chart.made.frame.height);
+            depth.show(chart.made);
 
-        for (const label of labelSpecs) {
-            el('text', { x: label.x.toFixed(1), y: label.y.toFixed(1), 'text-anchor': 'end', class: 'ch-label', text: label.kind }, labelLayer);
+            if (!depth.deep && !depth.moving) {
+                if (turn && !reducedMotion.matches) depth.enter();
+                else depth.jump(true);
+            } else if (!depth.deep) depth.enter();
+            setLayer('depth');
+        } catch {
+            refuseDepth();
+            drawChart(true);
         }
-        // Time labels follow the front edge and scale gently from far (00:00) to near.
-        for (let tick = 0; tick <= 4; tick += 1) {
-            const u = tick / 4;
-            const minutes = span * u;
-            const pt = project(u, slabV1);
-            const fontSize = (7.4 + 2.4 * u).toFixed(1);
-            const dx = tick === 0 ? 0 : tick === 4 ? 12 : 0;
-            const dy = 13 + u * 4;
+    });
+}
 
-            el('text', {
-                x: (pt.x + dx).toFixed(1),
-                y: (pt.y + dy).toFixed(1),
-                'text-anchor': 'middle',
-                class: 'ch-axis',
-                style: `font-size: ${fontSize}px`,
-                text: elapsed(minutes),
-            });
-        }
-        ridgeNow = {
-            front: project(data.now / span, laneV(lastRow)),
-            back: project(data.now / span, 0),
-        };
+function setChartView(value) {
+    if (chartView === value || chart.noDepth) return;
+    chartView = value;
+    storeChoice('lad.chart.view', value);
+    chart.ticket += 1;
+    chart.drawn = '';
+    showHover(null);
+
+    if (!chart.made) return;
+    if (value === '3d') return showDepth(true);
+
+    const depth = chart.depth;
+
+    if (!depth || (!depth.deep && !depth.moving)) return setLayer('flat');
+    if (reducedMotion.matches) {
+        depth.jump(false);
+
+        return setLayer('flat');
+    }
+
+    depth.leave(() => {
+        if (chartView === '2d') setLayer('flat');
+    });
+}
+
+/** What is under a point of the stage: a column of time, the gap of a wait, or nothing. */
+function chartTarget([x, y]) {
+    const { model, frame } = chart.made;
+
+    if (chart.box.dataset.layer === 'depth') {
+        const ordinal = chart.depth?.pick(x, y) ?? null;
+
+        return ordinal === null ? null : { column: ordinal };
+    }
+    if (y < frame.top - 12 || y > frame.base + 6) return null;
+
+    const u = (x - frame.left) / frame.plotWidth;
+    const column = model.columns.findIndex((entry) => u >= entry.u0 && u < entry.u1);
+
+    if (column >= 0) return { column };
+
+    const gap = model.gaps.findIndex((entry) => Math.abs(u - entry.u) <= model.gapU / 2);
+
+    return gap >= 0 ? { gap } : null;
+}
+
+/** The readout: a band on the column and a card with its time and its count of each kind. */
+function showHover(target, at = null) {
+    const made = chart.made;
+    const band = chart.flat?.band;
+    const deep = chart.box?.dataset.layer === 'depth';
+
+    chart.hover = made ? target : null;
+    chart.hoverAt = at;
+
+    if (!target || !made || chart.depth?.dragging) {
+        if (chart.tip) chart.tip.hidden = true;
+        band?.setAttribute('visibility', 'hidden');
+        chart.depth?.hover(null);
+
+        return;
+    }
+
+    const { model, frame } = made;
+    const x = (u) => frame.left + u * frame.plotWidth;
+    let from;
+    let to;
+
+    if (target.column !== undefined) {
+        const column = model.columns[target.column];
+        const kinds = model.kinds.filter((kind) => column.counts[kind]);
+
+        from = x(column.u0);
+        to = x(column.u1);
+        chart.tip.replaceChildren(
+            h('p', { class: 'ch-tip-when' }, `${column.from ? lapse(column.from, true) : '0'} to ${lapse(column.to, true)}`, column.total ? h('b', {}, column.total.toLocaleString()) : null),
+            kinds.length
+                ? h('dl', {}, kinds.map((kind) => h('div', {}, h('dt', {}, h('i', { style: `--k: ${kindColour(kind)}` }), kind), h('dd', {}, column.counts[kind].toLocaleString()))))
+                : h('p', {}, 'No actions'));
     } else {
-        const list = Array.from({ length: columns }, () => Object.fromEntries(KINDS.map((kind) => [kind, 0])));
+        const { wait } = model.gaps[target.gap];
 
-        for (const [minutes, kind] of data.actions) list[Math.min(columns - 1, Math.floor((minutes * 60) / bin))][kind] += 1;
-
-        const totals = list.map((column) => KINDS.reduce((sum, kind) => sum + column[kind], 0));
-        const each = NICE.find((step) => Math.max(...totals) / step <= 17) ?? 1000;
-        const unit = 7.2;
-        const width = (right - left) / columns;
-        const blocks = chartForm === 'bars';
-        const base = blocks ? floor + 4 : floor;
-        // Each kind's share of a column, as a run of whole units from the bottom, in the fixed kind order.
-        const runs = (column) => {
-            let done = 0;
-            let made = 0;
-
-            return KINDS.flatMap((kind) => {
-                if (!column[kind]) return [];
-
-                done += column[kind];
-                const upTo = blocks ? done / each : Math.ceil(done / each);
-                const run = { kind, from: made, to: upTo };
-
-                made = upTo;
-
-                return run.to > run.from ? [run] : [];
-            });
-        };
-
-        key = h('div', { class: 'ch-key' }, h('strong', {}, `Actions per ${spanText(bin)}${!blocks && each > 1 ? ` (1 dot = ${each})` : ''}`),
-            ...kinds.map((kind) => h('span', {}, h('i', { class: kind === 'Commits' && !blocks ? 'ring' : '', style: `--k: ${kindColour(kind)}` }), kind)));
-
-        // The count scale: a hairline and a number at 5, 10 and 15 units.
-        for (const units of [5, 10, 15]) {
-            const y = blocks ? base - units * unit : base - (units - 1) * unit;
-
-            if (blocks) el('line', { x1: left, y1: y, x2: right, y2: y, class: 'ch-rule' });
-            el('text', { x: left - 10, y: y + 2.6, 'text-anchor': 'end', class: 'ch-axis', text: String(units * each) });
-        }
-
-        if (blocks) {
-            const dx = 5;
-            const dy = -3.6;
-            const barWidth = width * 0.62;
-            const defs = el('defs', {});
-
-            KINDS.forEach((kind, index) => {
-                const hatch = el('pattern', { id: `hatch-${task.id}-${index}`, width: 3.2, height: 3.2, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-
-                el('line', { x1: 0, y1: 0, x2: 0, y2: 3.2, class: 'ch-hatch', style: `stroke: ${kindColour(kind)}; stroke-width: 1.3` }, hatch);
-                if (kind === 'Commits') el('line', { x1: 0, y1: 1.6, x2: 3.2, y2: 1.6, class: 'ch-hatch', style: `stroke: ${kindColour(kind)}; stroke-width: 1.1` }, hatch);
-            });
-            el('polygon', { points: `${left},${base} ${right},${base} ${right + dx * 2.2},${base + dy * 2.2} ${left + dx * 2.2},${base + dy * 2.2}`, class: 'ch-floor' });
-            list.forEach((column, index) => {
-                if (!totals[index]) return;
-
-                const bx = left + width * (index + 0.5) - barWidth / 2;
-                const y = base - (totals[index] / each) * unit;
-
-                for (const run of runs(column)) {
-                    const y1 = base - run.to * unit;
-                    const y2 = base - run.from * unit;
-                    const fill = `url(#hatch-${task.id}-${KINDS.indexOf(run.kind)})`;
-
-                    el('polygon', { points: `${bx + barWidth},${y1} ${bx + barWidth + dx},${y1 + dy} ${bx + barWidth + dx},${y2 + dy} ${bx + barWidth},${y2}`, class: 'ch-block' });
-                    el('polygon', { points: `${bx + barWidth},${y1} ${bx + barWidth + dx},${y1 + dy} ${bx + barWidth + dx},${y2 + dy} ${bx + barWidth},${y2}`, fill });
-                    el('rect', { x: bx, y: y1, width: barWidth, height: y2 - y1, class: 'ch-block' });
-                    el('rect', { x: bx, y: y1, width: barWidth, height: y2 - y1, fill });
-                }
-                el('polygon', { points: `${bx},${y} ${bx + dx},${y + dy} ${bx + barWidth + dx},${y + dy} ${bx + barWidth},${y}`, class: 'ch-block' });
-            });
-        } else {
-            list.forEach((column, index) => {
-                const cx = left + width * (index + 0.5);
-
-                for (let r = 0; r < 18; r += 1) el('circle', { cx, cy: base - r * unit, r: 0.7, class: 'ch-grid' });
-                for (const run of runs(column)) {
-                    for (let r = run.from; r < run.to; r += 1) {
-                        if (run.kind === 'Commits') el('circle', { cx, cy: base - r * unit, r: 2.4, class: 'ch-dot', style: `fill: var(--chart-fill); stroke: ${kindColour(run.kind)}; stroke-width: 1.4` });
-                        else el('circle', { cx, cy: base - r * unit, r: 2.9, class: 'ch-dot', style: `fill: ${kindColour(run.kind)}` });
-                    }
-                }
-            });
-        }
-
-        // The time scale on column edges, and a readout for each column on hover.
-        const every = Math.ceil(columns / 4);
-
-        for (let index = 0; index <= columns; index += every) el('text', { x: left + width * index, y: height - 6, 'text-anchor': 'middle', class: 'ch-axis', text: elapsed((index * bin) / 60) });
-        list.forEach((column, index) => {
-            const parts = KINDS.filter((kind) => column[kind]).map((kind) => count(column[kind], kind));
-            const hit = el('rect', { x: left + width * index, y: top - 8, width, height: floor + 6 - (top - 8), class: 'ch-hit' });
-
-            el('title', { text: `${elapsed((index * bin) / 60)}–${elapsed(((index + 1) * bin) / 60)}: ${totals[index] ? `${count(totals[index], 'Actions')}, ${parts.join(', ')}` : 'no actions'}` }, hit);
-        });
+        from = x(model.gaps[target.gap].u) - WAIT_GAP / 2 + 8;
+        to = from + WAIT_GAP - 16;
+        chart.tip.replaceChildren(
+            h('p', { class: 'ch-tip-when' }, `${lapse(wait.from, true)} to ${lapse(wait.to, true)}`),
+            h('p', {}, wait.asked ? `The run waited ${lapse(wait.to - wait.from)} for your answer.` : `No turn ran for ${lapse(wait.to - wait.from)}.`));
     }
 
-    if (data.live) {
-        if (ridgeNow) {
-            const nx = ridgeNow.front.x;
-            const ny = ridgeNow.front.y;
-            const pillW = 64;
-            const pillH = 18;
-            const pillX = Math.max(left, Math.min(552 - pillW, nx - pillW / 2));
-            const pillY = Math.max(8, Math.min(ny - 110, ridgeNow.back.y - 54));
+    band?.setAttribute('x', from.toFixed(1));
+    band?.setAttribute('width', (to - from).toFixed(1));
+    band?.setAttribute('visibility', deep ? 'hidden' : 'visible');
+    chart.depth?.hover(deep && target.column !== undefined ? target.column : null);
 
-            el('line', { x1: nx.toFixed(1), y1: (pillY + pillH).toFixed(1), x2: nx.toFixed(1), y2: ny.toFixed(1), class: 'ch-now', style: 'stroke-width: 1.3' });
-            el('rect', { x: pillX.toFixed(1), y: pillY.toFixed(1), width: pillW, height: pillH, rx: pillH / 2, class: 'ch-pill' });
-            el('text', { x: (pillX + pillW / 2).toFixed(1), y: (pillY + 12).toFixed(1), 'text-anchor': 'middle', class: 'ch-pill-text', text: `NOW ${elapsed(data.now)}` });
-            el('circle', { cx: nx.toFixed(1), cy: ny.toFixed(1), r: 4, class: 'ch-ring' });
-        } else {
-            const nx = x(data.now);
-            const bottom = floor + 4;
+    // The card stands beside the band, on the side that has room. With depth it follows the pointer.
+    chart.tip.hidden = false;
+    const tipWidth = chart.tip.offsetWidth;
+    const tipHeight = chart.tip.offsetHeight;
+    let left = to + 10;
+    let top = chart.flat.plotTop;
 
-            el('line', { x1: nx, y1: 22, x2: nx, y2: bottom, class: 'ch-now' });
-            el('rect', { x: nx - 58, y: 6, width: 58, height: 16, rx: 8, class: 'ch-pill' });
-            el('text', { x: nx - 29, y: 17.3, 'text-anchor': 'middle', class: 'ch-pill-text', text: `NOW ${elapsed(data.now)}` });
-            el('circle', { cx: nx, cy: bottom, r: 3.4, class: 'ch-ring' });
-        }
+    if (deep) {
+        left = at ? at[0] + 16 : frame.width - tipWidth - 8;
+        top = at ? at[1] + 16 : 8;
     }
+    if (left + tipWidth > frame.width - 4) left = (deep && at ? at[0] : from) - 10 - tipWidth;
+    chart.tip.style.translate = `${Math.max(4, left).toFixed(1)}px ${Math.max(4, Math.min(frame.height - tipHeight - 4, top)).toFixed(1)}px`;
+}
 
-    box.replaceChildren(h('div', { class: 'ch-figure' }, key, svg));
+/** The arrow keys read the columns in turn, so the readout does not need a pointer. */
+function chartKeys(event) {
+    if (!chart.made) return;
+    if (event.key === 'Escape') return showHover(null);
+
+    const columns = chart.made.model.columns;
+    const now = chart.hover?.column;
+    const next = { ArrowRight: (now ?? -1) + 1, ArrowLeft: (now ?? columns.length) - 1, Home: 0, End: columns.length - 1 }[event.key];
+
+    if (next === undefined) return;
+    event.preventDefault();
+    showHover({ column: Math.max(0, Math.min(columns.length - 1, next)) });
 }
 
 /* ---------- the terminal as a device: agents along its top, the screen, filters and the nameplate below ---------- */
@@ -5572,7 +6158,7 @@ function tabsCard(task) {
                     type: 'button', role: 'tab', id: `tab-${name.toLowerCase()}`, 'aria-selected': String(name === tab),
                     tabindex: name === tab ? '0' : '-1', 'data-key': `tab:${name}`, onclick: () => selectTab(name),
                 }, label(name)))),
-            tab === 'Activity' ? chartSwitch(task) : null),
+            tab === 'Activity' ? chartSwitch() : null),
         // A panel with no control of its own takes the focus itself, so the keyboard reaches its content.
         h('div', { role: 'tabpanel', class: 'panel', 'aria-labelledby': `tab-${tab.toLowerCase()}`, tabindex: tab === 'Activity' || (tab === 'Settings' && task.status !== 'done') ? null : '0' }, PANELS[tab](task)),
     );
