@@ -441,6 +441,7 @@ describe('the watch page', () => {
         assert.deepEqual(view.run.punchLists[0]?.tasks.map((task) => [task['id'], task['title'], task['effort']]), [
             ['write-greeting', 'Write the greeting', 'high'], ['write-farewell', 'Write the farewell', 'max'], ['review', 'Review', 'high'],
         ]);
+        assert.equal(fable?.['model'], findProfile('anthropic-fable-5.2')!.model);
         assert.deepEqual(fable?.['efforts'], ['high', 'xhigh', 'max']);
         assert.deepEqual(fable?.['subagentProfiles'], ['anthropic-opus-5.5', 'anthropic-fable-5.1', 'anthropic-fable-5.2']);
         assert.equal(fable?.['subagentEffort'], false);

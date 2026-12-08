@@ -15,13 +15,19 @@
  * as a device of white paper and satin Forest plastic under one neutral light from the top (docs: the Fieldnote Lexicon).
  *  - Depth 3: the page ground, recessed trays, white cards, and raised chips for whatever is chosen.
  *  - Satin: keys, lamps, and plastic have a soft gradient and a thin bright top edge; shadows fall straight down.
- *  - Sneeze is the signal colour: it marks only live states and actions.
+ *
+ * Status has one colour for each meaning, the same in the band, the task list, the pills, and the lamps:
+ *  - Kyuri: the run is in order. A lit Kyuri lamp works now and beats with each action of the agent; a dark Kyuri mark is done.
+ *  - Sneeze: your turn. It marks what waits for you, and the key that moves the run on.
+ *  - Tobiko: it failed.
+ *  - A hollow ring: not started.
+ * A status never shows in colour alone: a mark (✓ ? ‖ !), a weight, or a raised surface says it too.
  *
  * Where text must be read, it reaches 4.5:1, and a border or ring 3:1. Tobiko Orange alone colors shapes and large
  * figures only: small text on it or in it does not reach 4.5:1, so small orange text uses a darker or lighter tone.
  *
- * Typefaces (runner/web/fonts, each under the SIL Open Font License): Fraunces for display, Instrument Sans for
- * the interface, JetBrains Mono for code and labels.
+ * Typefaces (runner/web/fonts, each under the SIL Open Font License), one task each: Fraunces for headings and
+ * figures, Instrument Sans for text, labels, and controls, JetBrains Mono for the terminal, commands, and identifiers.
  */
 @font-face { font-family: "Fraunces"; src: url("/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
@@ -33,18 +39,21 @@
     color-scheme: light;
     --chalk: #f6f4f1; --dawn: #ece2ce; --sun: #f2b635; --tobiko: #e45c10; --kyuri: #4b5d16; --forest: #223300;
 
+    /* Status, on paper: working now, done, your turn, failed, and not started. */
+    --live: #5f8a12; --live-ink: #476a0a; --settled: #4b5d16; --yours: #f2b635; --failed: #e45c10; --idle: #8a917c;
+    --on-live: #ffffff; --on-settled: #ffffff; --on-yours: #1b2800; --on-failed: #ffffff;
+
     /* Paper: white surfaces; the ground and the recesses are white under a thin Forest or Kyuri tint. */
-    --ground: #f4f6f1; --surface: #ffffff; --chip: #ffffff;
+    --ground: var(--chalk); --surface: #ffffff; --chip: #ffffff;
     --sunk: rgb(34 51 0 / 0.045); --tray: rgb(75 93 22 / 0.085); --hover: rgb(255 255 255 / 0.55);
     --ink: #1b2800; --ink-strong: #1b2800; --muted: #5a6150;
     --line: rgb(34 51 0 / 0.12); --line-strong: #8a917c;
-    --accent: #e45c10; --numeral: #e45c10;
     --accent-ink: #a8420a; --on-accent-ink: #ffffff;
     --good: #4b5d16; --good-fill: #4b5d16; --on-good: #ffffff;
     --bad: #a3300b; --on-bad: #ffffff;
     --warn: #7a4f00;
     --focus: #c14d0a;
-    --glow: #ffffff;
+    --question-surface: #fbf3e2; --question-tray: rgb(122 79 0 / 0.07); --question-line: rgb(122 79 0 / 0.2);
 
     /* Light from the top: shadows fall straight down, in a neutral dark. */
     --raise: inset 0 1px 0 #ffffff, 0 1px 1px rgb(16 20 14 / 0.12), 0 4px 10px -5px rgb(16 20 14 / 0.22);
@@ -57,9 +66,14 @@
     --key-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgb(16 20 14 / 0.16), 0 0 0 1px rgb(16 20 14 / 0.08), 0 1px 1px rgb(16 20 14 / 0.18), 0 6px 12px -6px rgb(16 20 14 / 0.35);
     --sneeze-key: linear-gradient(#ffcf5e, #f2b635 55%, #e2a21f);
     --sneeze-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(122 79 0 / 0.35), 0 1px 1px rgb(122 79 0 / 0.3), 0 7px 14px -7px rgb(122 79 0 / 0.55);
-    /* Satin Forest plastic: the band's frame, the terminal, the status pill, the knob. */
+    --danger-key: linear-gradient(#d4461c, #a3300b);
+    --danger-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 0 rgb(0 0 0 / 0.32), 0 1px 1px rgb(80 20 0 / 0.35), 0 7px 14px -7px rgb(80 20 0 / 0.6);
+    /* Forest surfaces for status pills and controls, and the Forest key that stands on them. */
     --plastic: linear-gradient(#26380a, #131d00);
-    --plastic-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 3px rgb(16 20 14 / 0.3), 0 20px 34px -18px rgb(16 20 14 / 0.6);
+    --forest-key: linear-gradient(#43581b, #2b3c0b);
+    --forest-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.38), 0 0 0 1px rgb(0 0 0 / 0.28), 0 1px 1px rgb(0 0 0 / 0.4), 0 7px 14px -7px rgb(0 0 0 / 0.7);
+    /* The same status colours as lamps on a dark surface. */
+    --live-lit: #c5dc74; --settled-lit: #8ea23a; --failed-lit: #ff7a2e; --idle-lit: rgb(255 255 255 / 0.2);
 
     /* The terminal is dark in both themes. */
     --f-bg: #0b1200; --f-text: #eef0e6; --f-strong: #ffffff; --f-muted: #a9b47a; --f-dim: #98a36c;
@@ -86,13 +100,14 @@
         --sunk: rgb(255 255 255 / 0.045); --tray: rgb(0 0 0 / 0.28); --hover: rgb(255 255 255 / 0.04);
         --ink: #eef1e6; --ink-strong: #ffffff; --muted: #b0b8a0;
         --line: rgb(238 241 230 / 0.12); --line-strong: #7e8a55;
-        --numeral: #ff9152;
         --accent-ink: #ff9152; --on-accent-ink: #1b2800;
         --good: #b9cf6e; --good-fill: #b9cf6e; --on-good: #1b2800;
         --bad: #ff8a6b; --on-bad: #1b2800;
         --warn: #f2b635;
         --focus: #f2b635;
-        --glow: #1a2606;
+        --live: #c5dc74; --live-ink: #c5dc74; --settled: #8ea23a; --failed: #ff7a2e; --idle: #7e8a55;
+        --on-live: #1b2800; --on-settled: #1b2800; --on-failed: #1b2800;
+        --question-surface: #25260f; --question-tray: rgb(0 0 0 / 0.26); --question-line: rgb(242 182 53 / 0.24);
         --raise: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 1px rgb(0 0 0 / 0.45), 0 4px 10px -5px rgb(0 0 0 / 0.6);
         --lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 32px -18px rgb(0 0 0 / 0.75);
         --sink: inset 0 1px 3px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.04);
@@ -100,7 +115,6 @@
         --key-bg: linear-gradient(#34431a, #232f0c); --key-fg: #eef1e6;
         --key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.5), 0 6px 12px -6px rgb(0 0 0 / 0.7);
         --plastic: linear-gradient(#1f2e06, #0c1400);
-        --plastic-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 2px 3px rgb(0 0 0 / 0.4), 0 20px 34px -18px rgb(0 0 0 / 0.8);
         --f-bg: #070c00;
         --chart-ink: #e6ecd6; --chart-soft: rgb(230 236 214 / 0.35); --chart-grid: rgb(230 236 214 / 0.16); --chart-fill: #172105; --chart-label: #b0b8a0; --chart-shadow: rgb(0 0 0 / 0.48);
         --k-reads: #74a022; --k-edits: #c063b5; --k-commands: #bd8600; --k-tests: #6f8fe8; --k-commits: #e0662a; --k-messages: #1fa89c;
@@ -117,7 +131,7 @@ html { font-synthesis: none; }
 body {
     margin: 0;
     color: var(--ink);
-    background: radial-gradient(110rem 40rem at 50% -12rem, var(--glow), transparent 70%) fixed, var(--ground);
+    background: var(--ground);
     font: 0.9375rem/1.5 var(--sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -126,13 +140,14 @@ button, select, textarea, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
-code, .mono { font-family: var(--mono); }
+/* Code shows each character as it was typed: "->" stays two characters, not one arrow. */
+code, pre, .mono, .cmd { font-family: var(--mono); font-variant-ligatures: none; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 ::selection { background: var(--sun); color: var(--forest); }
 
 /* Text for screen readers only. A focused element in it shows again (the skip link). */
 .vh:where(:not(:focus-within, :active)),
-.list-facts, .task .facts, .task-head .eyebrow, .task-head .meta {
+.list-facts, .task-head .eyebrow, .task-head .meta {
     position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
     width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
     border: 0 !important; white-space: nowrap !important;
@@ -148,99 +163,107 @@ code, .mono { font-family: var(--mono); }
 }
 .display { font-family: var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
 
-/* ---------- the top band: a sunrise behind glass, in a frame of satin Forest plastic ---------- */
+/* ---------- the run's band: its state, its progress, and what the user can do ---------- */
+
+/* The lamp's light on the band changes colour slowly where the browser can change a custom colour over time. */
+@property --spill { syntax: '<color>'; inherits: true; initial-value: transparent; }
 
 .masthead {
-    /* The band is dark in both themes, so its colors are the dark ones. */
-    --focus: #f2b635; --accent-ink: #ff9152; --on-accent-ink: #1b2800; --good-fill: #b9cf6e; --on-good: #1b2800; --bad: #ff8a6b; --on-bad: #1b2800;
-    /*
-     * The logo's width and its distances from the band's right and lower edges. The sun stands behind the thickest
-     * part of the logo's "a": 40% of the logo's width from its left, 71% of its height from its top (the logo is
-     * 0.54 times as high as it is wide). --sun-x and --sun-y are that point's distances from the band's right and lower edges.
-     */
-    --mark-w: clamp(6.5rem, 18vw, 17rem);
-    --mark-right: clamp(1rem, 5vw, 5rem);
-    --mark-bottom: clamp(1.6rem, 4vw, 3rem);
-    --sun-x: calc(var(--mark-right) + var(--mark-w) * 0.5996);
-    --sun-y: calc(var(--mark-bottom) + var(--mark-w) * 0.1573);
-    --sun-a: #e45c10; --sun-b: rgb(242 182 53 / 0.85); --sun-c: rgb(128 138 28 / 0.5);
-    position: relative; overflow: hidden; isolation: isolate; color: #eef0e6;
-    max-width: calc(90rem - 2 * var(--gutter));
-    margin: clamp(0.75rem, 2vw, 1.25rem) max(var(--gutter), (100% - 90rem) / 2 + var(--gutter)) 0;
-    /* The frame is the border; the screen is the padding box, where the sky's canvas and the text stand. */
-    border: 8px solid transparent; border-radius: 24px;
-    background: linear-gradient(165deg, #2a3f06 0%, #1b2900 50%, #152000 100%) padding-box, var(--plastic) border-box;
-    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.55), 0 2px 3px rgb(16 20 14 / 0.3), 0 20px 34px -18px rgb(16 20 14 / 0.55);
+    /* The band is dark in both themes, so its status colours are the lit ones. */
+    --focus: var(--sun); --live: var(--live-lit); --settled: var(--settled-lit); --failed: var(--failed-lit); --idle: var(--idle-lit);
+    --st: var(--idle); --spill: transparent;
+    position: relative; color: var(--chalk);
+    /* Satin Forest plastic. The run's lamp throws its colour on the band from behind the logo. */
+    background:
+        radial-gradient(42rem 12rem at calc(100% - 5rem) 122%, var(--spill), transparent 70%),
+        linear-gradient(#293d06, #1c2b00);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 0 rgb(16 20 14 / 0.4), 0 14px 26px -18px rgb(16 20 14 / 0.6);
 }
-.masthead[data-status="needs_input"], .masthead[data-status="held"], .masthead[data-status="paused"], .masthead[data-status="stopped"] {
-    --sun-a: #f2b635; --sun-b: rgb(236 226 206 / 0.6); --sun-c: rgb(128 138 28 / 0.4);
-}
-.masthead[data-status="failed"], .masthead[data-status="blocked"] { --sun-a: #a3300b; --sun-b: rgb(228 92 16 / 0.7); --sun-c: rgb(96 60 12 / 0.5); }
-.masthead[data-status="done"] { --sun-a: #f2b635; --sun-b: rgb(201 211 106 / 0.8); --sun-c: rgb(86 100 22 / 0.5); }
-.masthead[data-status="abandoned"] { --sun-a: rgb(242 182 53 / 0.35); --sun-b: rgb(128 138 28 / 0.35); --sun-c: transparent; }
-.masthead[data-status="none"] { --sun-a: rgb(242 182 53 / 0.5); --sun-b: rgb(128 138 28 / 0.4); --sun-c: transparent; }
-/*
- * The sky. A shader draws it on the canvas (see "the sky" in the script). Without WebGL, the gradient below stands
- * in for it. Where the band's text stands, both stay dark enough to read on: the script measures the text's right
- * edge and gives it to the shader and, as --edge, to this mask.
- */
-.sky {
-    position: absolute; inset: 0; z-index: -1; transform-origin: calc(100% - var(--sun-x)) calc(100% - var(--sun-y));
-    background: radial-gradient(calc(var(--mark-w) * 2.9) calc(var(--mark-w) * 2.3) at calc(100% - var(--sun-x)) calc(100% - var(--sun-y)), var(--sun-a) 0%, var(--sun-b) 26%, var(--sun-c) 52%, transparent 74%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.22) calc(var(--edge, 55%) - 1.5rem), #000 calc(var(--edge, 55%) + 7rem));
-}
-.sky-gl { display: none; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.masthead.gl .sky { display: none; }
-.masthead.gl .sky-gl { display: block; }
-.masthead::after {
-    /* Glass: a soft highlight across the top of the screen. */
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.09), transparent 30%);
-}
+.masthead[data-status="running"] { --st: var(--live); --spill: rgb(197 220 116 / 0.14); }
+.masthead:is([data-status="needs_input"], [data-status="held"], [data-status="paused"], [data-status="stopped"]) { --st: var(--yours); --spill: rgb(242 182 53 / 0.3); }
+.masthead:is([data-status="failed"], [data-status="blocked"]) { --st: var(--failed); --spill: rgb(228 92 16 / 0.4); }
+.masthead[data-status="done"] { --st: var(--settled); --spill: rgb(142 162 58 / 0.16); }
+@media (prefers-reduced-motion: no-preference) { .masthead { transition: --spill 700ms ease; } }
 .masthead-inner {
-    /* The column may be narrower than its content: the one-line command under the headline must not widen it. */
-    position: relative; max-width: 90rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem;
-    padding: clamp(1.4rem, 3.5vw, 2.25rem) calc(var(--mark-w) + clamp(2rem, 7vw, 7rem)) clamp(1.4rem, 3.5vw, 2.25rem) clamp(1rem, 3.5vw, 2.25rem);
+    max-width: 90rem; margin-inline: auto; padding: 0.65rem var(--gutter) 0.8rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+    align-items: center; column-gap: clamp(0.75rem, 2vw, 1.5rem);
 }
-/* Each block of the band's text has a right edge that does not move with its words; the sky stays dark up to the last of them. */
-.progress-row, .actions { width: fit-content; max-width: 100%; }
+.run-state { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.8rem; min-width: 0; min-block-size: 2.75rem; }
+/* The run's lamp. It is lit while the run works, and a ring leaves it at each action of the agent. */
+.run-lamp {
+    position: relative; flex: none; inline-size: 0.75rem; block-size: 0.75rem; border-radius: 50%; background: var(--st);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.3), 0 0 14px 2px color-mix(in srgb, var(--st) 60%, transparent);
+}
+.run-lamp::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+.masthead:is([data-status="none"], [data-status="abandoned"]) .run-lamp { background: none; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.32); }
 .masthead h1 {
-    margin: 0; max-width: 16ch; color: #ffffff; font: 600 clamp(2rem, 1.2rem + 3.4vw, 3.9rem)/1 var(--display);
-    font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -0.02em; text-shadow: 0 2px 10px rgb(10 16 0 / 0.5);
+    margin: 0; color: #ffffff; font: 600 clamp(1.3rem, 1.05rem + 1vw, 1.8rem)/1.12 var(--display);
+    font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.012em; text-wrap: wrap; overflow-wrap: anywhere;
 }
-.masthead h1 em { color: #f2b635; font-style: italic; font-weight: 520; }
-.masthead h1:focus-visible { outline-offset: 6px; border-radius: 0.25rem; }
-/* A sentence for the states the band must explain: no run, a run no process drives, or a finished run. */
-.now { margin: 0; max-width: 68ch; font-size: 1rem; color: #eef0e6; font-variant-numeric: tabular-nums; }
+/* A number in the headline: the italic, in the colour of the run's state. */
+.masthead h1 em { color: var(--st); font-style: italic; font-weight: 560; }
+.masthead:is([data-status="none"], [data-status="abandoned"]) h1 em { color: inherit; }
+.masthead h1:focus-visible { outline-offset: 4px; border-radius: 0.2rem; }
+.brand { grid-area: 1 / 3; display: inline-flex; }
+.mark { display: block; inline-size: clamp(3.2rem, 5.5vw, 4.6rem); block-size: auto; filter: drop-shadow(0 2px 3px rgb(10 16 0 / 0.5)); }
+.actions {
+    grid-area: 1 / 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.6rem;
+}
+.actions:not(:has(> :is(button, form):not([hidden]), > .reply:not(:empty))) { display: none; }
+.actions:has(> form:not([hidden]), > .reply:not(:empty)) {
+    grid-area: 2 / 1 / auto / -1; justify-content: flex-start; margin-block: 0.55rem 0.3rem;
+}
+.actions > .reply { flex-basis: 100%; }
+.actions > .reply:empty { display: none; }
+/* A sentence for the states the band must explain. It starts under the headline's first letter. */
+.now {
+    grid-area: 3 / 1 / auto / -1; margin: 0.15rem 0 0; padding-inline-start: 1.55rem; max-inline-size: 85ch;
+    color: rgb(246 244 241 / 0.86); font-size: 0.9rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
 .now:empty { display: none; }
-.progress-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-/* The progress: one lamp for each task, in a recessed tray. Done tasks are lit Kyuri, the running task Tobiko, a waiting one Sneeze. */
-.arcade {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 6px; list-style: none; border-radius: 12px;
-    background: rgb(6 10 0 / 0.6); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.08);
+/*
+ * The progress: one segment for each task, in the tasks' order, a wider space between two punch lists. A done task
+ * is dark Kyuri, the task that works is lit, a task that waits for the user stands higher in Sneeze, a failed one in
+ * hatched Tobiko, and a task that has not started is unlit.
+ */
+.progress { grid-area: 4 / 1 / auto / -1; display: flex; align-items: center; gap: 1rem; margin-block-start: 0.6rem; }
+.progress:not(:has(.strip li, #progress-text:not(:empty))) { display: none; }
+.strip { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 3px; block-size: 0.6rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.strip:empty { display: none; }
+.strip li { flex: 1 1 0; min-width: 2px; block-size: 0.25rem; border-radius: 2px; background: var(--idle); }
+.strip li.list-gap { flex: 0 0 0.6rem; background: none; }
+.strip li:is(.s-done, .s-merged) { background: var(--settled); }
+.strip li.s-running { block-size: 0.4rem; background: var(--live); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--live) 60%, transparent); }
+.strip li:is(.s-needs_input, .s-held, .s-paused, .s-stopped) { block-size: 0.6rem; background: var(--yours); box-shadow: 0 0 12px 1px rgb(242 182 53 / 0.6); }
+.strip li:is(.s-failed, .s-blocked) {
+    block-size: 0.6rem;
+    background: repeating-linear-gradient(135deg, var(--failed) 0 4px, color-mix(in srgb, var(--failed) 55%, #1c2b00) 4px 7px);
 }
-.arcade:empty { display: none; }
-.arcade li {
-    flex: none; width: 0.95rem; height: 1.45rem; border-radius: 0.5rem 0.5rem 3px 3px;
-    background: linear-gradient(#34460e, #223300); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(0 0 0 / 0.35);
-}
-.arcade li:is(.s-done, .s-merged) { background: linear-gradient(#d7e79a, #a9c25a); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 8px rgb(185 207 110 / 0.45); }
-.arcade li.s-running { background: linear-gradient(#ff8a3d, #e45c10); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 10px 2px rgb(228 92 16 / 0.6); }
-.arcade li:is(.s-needs_input, .s-held, .s-paused, .s-stopped) { background: linear-gradient(#ffd067, #f2b635); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 10px 2px rgb(242 182 53 / 0.55); }
-.arcade li:is(.s-failed, .s-blocked) { background: linear-gradient(#e0582e, #a3300b); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 0 10px 2px rgb(228 92 16 / 0.5); }
-@media (prefers-reduced-motion: no-preference) { .arcade li { transition: background-color 300ms ease, box-shadow 300ms ease; } }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
-.actions:not(:has(button:not([hidden]), .reply:not(:empty))) { display: none; }
+@media (prefers-reduced-motion: no-preference) { .strip li { transition: background-color 400ms ease, block-size 300ms var(--ease-out), box-shadow 400ms ease; } }
+#progress-text { flex: none; margin: 0; color: rgb(246 244 241 / 0.78); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#progress-text:empty { display: none; }
 .masthead .reply { margin: 0; color: #ffffff; }
+/* A ring leaves each lit lamp when the agent acts. The script sets the class for a moment (see "the beat"). */
+@media (prefers-reduced-motion: no-preference) {
+    :root.beat .masthead[data-status="running"] .run-lamp::after,
+    :root.beat .task.s-running .node::after { animation: beat 900ms var(--ease-out); }
+}
+@keyframes beat {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--st) 70%, transparent); }
+    to { box-shadow: 0 0 0 0.7rem transparent; }
+}
 /* The merge of a held branch asks once more, in place, before the runner merges. */
-.actions:has(.merge-confirm:not([hidden])), .actions:has(.abandon-confirm:not([hidden])) { display: flex; }
 .merge-confirm, .abandon-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; max-width: 100%; }
 .abandon-confirm { max-width: min(100%, 42rem); }
 .abandon-note { flex-basis: 100%; margin: 0; font-size: 0.86rem; color: rgb(238 240 230 / 0.86); overflow-wrap: anywhere; text-wrap: pretty; }
 .abandon-note code { font: 500 0.9em/1 var(--mono); }
 .abandon-reason { flex-basis: 100%; margin-top: 0; }
-.merge-question { margin: 0; flex-basis: 100%; color: #ffffff; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; }
-.merge-question code { font: 500 0.9em/1 var(--mono); }
+.merge-question {
+    margin: 0; flex-basis: 100%; color: #ffffff; font: 560 1.15rem/1.3 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1;
+    overflow-wrap: anywhere; text-wrap: pretty;
+}
+.merge-question code { font: 500 0.82em/1 var(--mono); }
 .merge-critical { flex-basis: 100%; display: grid; gap: 0.75rem; margin-block: 0.2rem; }
 .critical-item {
     margin: 0; padding: 0.85rem 1rem; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 14px;
@@ -249,6 +272,11 @@ code, .mono { font-family: var(--mono); }
 }
 .critical-item legend { padding: 0 0.45rem; font: 650 0.95rem/1.3 var(--display); color: #ffffff; }
 .critical-item p { margin: 0; font-size: 0.85rem; line-height: 1.45; color: rgb(238 240 230 / 0.88); overflow-wrap: anywhere; }
+.critical-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1.1rem; margin: 0; font-size: 0.875rem; line-height: 1.45; }
+.critical-facts dt { color: rgb(238 240 230 / 0.68); }
+.critical-facts dd { margin: 0; color: #f6f4f1; overflow-wrap: anywhere; }
+.critical-facts dd.cmd { font-size: 0.8rem; line-height: 1.6; }
+.critical-item .ic { background: rgb(255 255 255 / 0.1); }
 .critical-item .critical-prior {
     padding: 0.45rem 0.65rem; border-radius: 9px; border-inline-start: 3px solid #f2b635;
     background: rgb(242 182 53 / 0.16); color: #fff6dc; font-weight: 560;
@@ -265,23 +293,7 @@ code, .mono { font-family: var(--mono); }
 .merge-delete input { flex: none; inline-size: 1.15rem; block-size: 1.15rem; margin: 0; accent-color: var(--sneeze, #f2b635); }
 .merge-buttons { display: inline-flex; gap: 0.6rem; }
 
-/*
- * The logo's mark (brand/lad-stack-mark-on-dark.svg), at the band's lower right. The sun's rays meet behind its "a",
- * so the letters hide the point where they meet. Its thin separating lines are Blind Forest, so over the glow they
- * read as outlines; a soft dark shadow keeps it apart from the brightest part of the glow. It stays still in every state.
- */
-.mark {
-    position: absolute; inset: auto var(--mark-right) var(--mark-bottom) auto; display: block; width: var(--mark-w); height: auto; overflow: visible;
-    filter: drop-shadow(0 0.15rem 0.15rem rgb(10 16 0 / 0.55)) drop-shadow(0 0.6rem 1rem rgb(10 16 0 / 0.45));
-}
 .tulips { display: block; width: 100%; height: auto; overflow: visible; }
-@media (prefers-reduced-motion: no-preference) {
-    .sky { animation: sky-in 1200ms ease-out backwards; }
-    /* The sun behind the logo breathes while the run works. */
-    .masthead[data-status="running"] .sky { animation: sky-in 1200ms ease-out backwards, breathe 5.5s 1200ms ease-in-out infinite alternate; }
-}
-@keyframes sky-in { from { opacity: 0; } }
-@keyframes breathe { from { opacity: 0.72; } to { opacity: 1; } }
 
 /* ---------- keys, fields, status ---------- */
 
@@ -290,14 +302,17 @@ code, .mono { font-family: var(--mono); }
     border: 0; border-radius: 999px; background: var(--key-bg); color: var(--key-fg); font-weight: 650; line-height: 1.2;
     box-shadow: var(--key-shadow);
 }
+/*
+ * One key, in four colours. Sneeze moves the run on (answer, resume, merge, send, start). The plain key is the
+ * second choice: paper on paper, Forest on the band. Tobiko confirms what can't be taken back.
+ */
 .btn.primary { background: var(--sneeze-key); color: #1b2800; box-shadow: var(--sneeze-shadow); }
+.btn.danger { background: var(--danger-key); color: #ffffff; box-shadow: var(--danger-shadow); }
+.masthead .btn:not(.primary, .danger) { background: var(--forest-key); color: var(--chalk); box-shadow: var(--forest-shadow); }
 .btn:active:not(:disabled) { translate: 0 1px; filter: brightness(0.95); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.25), 0 0 1px rgb(16 20 14 / 0.3), 0 2px 4px -2px rgb(16 20 14 / 0.5); }
 .btn:disabled { cursor: not-allowed; background: var(--sunk); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-/* On the band's dark screen, the plain key is white. */
-.masthead .btn:not(.primary):not(.subtle):not(.danger) { background: linear-gradient(#ffffff, #e9ece4); color: #1b2800; box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgb(16 20 14 / 0.2), 0 1px 1px rgb(0 0 0 / 0.45), 0 8px 16px -6px rgb(0 0 0 / 0.65); }
-.masthead .btn.subtle { background: rgb(255 255 255 / 0.1); color: #eef0e6; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24), 0 4px 12px -4px rgb(0 0 0 / 0.45); }
-.masthead .btn.danger { background: linear-gradient(#d4461c, #a3300b); color: #ffffff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.45), 0 8px 16px -6px rgb(0 0 0 / 0.65); }
-.kbd { font: 500 0.625rem/1 var(--mono); padding: 0.28rem 0.42rem; border-radius: 6px; background: rgb(255 255 255 / 0.3); box-shadow: inset 0 0 0 1px rgb(27 40 0 / 0.22); }
+.masthead .btn:disabled { background: rgb(255 255 255 / 0.07); color: rgb(246 244 241 / 0.72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+.kbd { font: 600 0.6875rem/1 var(--sans); padding: 0.26rem 0.42rem; border-radius: 6px; background: rgb(255 255 255 / 0.3); box-shadow: inset 0 0 0 1px rgb(27 40 0 / 0.22); }
 @media (hover: hover) and (pointer: fine) {
     .btn:hover:not(:disabled) { filter: brightness(1.03); }
 }
@@ -332,7 +347,7 @@ select option { background: var(--surface); color: var(--ink); }
 textarea { width: 100%; min-block-size: 5.5rem; resize: vertical; line-height: 1.45; }
 textarea::placeholder, input::placeholder { color: var(--muted); }
 select[aria-invalid="true"], textarea[aria-invalid="true"], input[aria-invalid="true"] { box-shadow: var(--field-ring), 0 0 0 2px var(--bad); }
-label { font-weight: 650; }
+.field label, .check-all { font-weight: 650; }
 .hint { margin: 0; color: var(--muted); font-size: 0.82rem; }
 .reply { margin: 0.6rem 0 0; font-weight: 600; white-space: pre-wrap; }
 .reply.good { color: var(--good); }
@@ -347,18 +362,19 @@ label { font-weight: 650; }
 }
 @keyframes rise { from { opacity: 0; translate: 0 0.3rem; } }
 
+/* The status of whatever carries one of these classes: --st is its colour, --st-ink the colour of a mark on it. */
+.s-running { --st: var(--live); --st-ink: var(--on-live); --st-glow: 0 0 6px 1px color-mix(in srgb, var(--live) 70%, transparent); }
+.s-done, .s-merged { --st: var(--settled); --st-ink: var(--on-settled); }
+.s-needs_input, .s-held, .s-paused, .s-stopped { --st: var(--yours); --st-ink: var(--on-yours); --st-glow: 0 0 6px 1px rgb(242 182 53 / 0.65); }
+.s-failed, .s-blocked { --st: var(--failed); --st-ink: var(--on-failed); }
 /* A status: a pill of satin Forest plastic with a lamp. The lamp's colour says the state; it glows while something is live. */
 .pill {
+    --live: var(--live-lit); --settled: var(--settled-lit); --failed: var(--failed-lit);
     display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.38rem 0.75rem 0.38rem 0.6rem; border-radius: 999px;
     background: var(--plastic); color: #ffffff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(16 20 14 / 0.3);
     font: 600 0.75rem/1.2 var(--sans); white-space: nowrap; vertical-align: middle;
 }
-.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--lamp, #5d6b33); box-shadow: var(--lamp-glow, none); }
-.s-running { --pill-bg: var(--accent-ink); --pill-fg: var(--on-accent-ink); --lamp: #f2b635; --lamp-glow: 0 0 6px 1px rgb(242 182 53 / 0.85); }
-.s-done, .s-merged { --pill-bg: var(--good-fill); --pill-fg: var(--on-good); --lamp: #b9cf6e; }
-.s-needs_input, .s-held, .s-paused, .s-stopped { --pill-bg: #f2b635; --pill-fg: #1b2800; --lamp: #f2b635; --lamp-glow: 0 0 6px 1px rgb(242 182 53 / 0.6); }
-.s-failed, .s-blocked { --pill-bg: var(--bad); --pill-fg: var(--on-bad); --lamp: #ff6a3d; --lamp-glow: 0 0 6px 1px rgb(228 92 16 / 0.7); }
-.s-pending { --pill-bg: transparent; --pill-fg: var(--muted); --pill-line: var(--line-strong); }
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--st, #5d6b33); box-shadow: var(--st-glow, none); }
 .pill.s-pending { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 
 /* A segmented control: a recessed tray of choices, the chosen one a raised chip. */
@@ -388,20 +404,21 @@ main {
 .notice.bad { background: var(--bad); color: var(--on-bad); }
 .notice-mark {
     flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid currentColor;
-    font: 800 0.9rem/1 var(--mono);
+    font: 700 0.95rem/1 var(--display);
 }
-/* Live post-intervention / publication progress card: calm paper card with an active rail and recessed gate checklist. */
+/* Live post-intervention / publication progress card: a paper card with a lit Kyuri spine and a recessed gate checklist. */
 .intervention {
-    grid-column: 1 / -1; display: grid; gap: 0.85rem;
-    border-inline-start: 5px solid var(--accent);
+    position: relative; overflow: hidden; grid-column: 1 / -1; display: grid; gap: 0.85rem;
+    padding-inline-start: calc(clamp(1rem, 2.2vw, 1.4rem) + 6px);
 }
+.intervention::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 6px; background: var(--live); }
 .intervention-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
 .intervention-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.8rem; min-width: 0; }
 .intervention-title {
     margin: 0; font: 600 1.2rem/1.2 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1;
     letter-spacing: -0.01em; color: var(--ink-strong);
 }
-.intervention-elapsed { font: 600 0.78rem/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.intervention-elapsed { font: 600 0.8125rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .intervention-summary { margin: 0; max-width: 82ch; color: var(--ink); text-wrap: pretty; }
 .gate-steps {
     list-style: none; margin: 0; padding: 6px; display: grid; gap: 3px;
@@ -411,17 +428,16 @@ main {
     display: grid; grid-template-columns: 1.35rem minmax(0, 1fr) auto; align-items: center; gap: 0.65rem;
     padding: 0.48rem 0.75rem; border-radius: 10px; font-size: 0.84rem;
 }
-.gate-step.g-running { background: var(--chip); box-shadow: var(--raise); }
-.gate-step .gate-mark { display: grid; place-items: center; font: 700 0.82rem/1 var(--mono); }
+.gate-step.g-running { --st: var(--live); --st-glow: 0 0 6px 1px color-mix(in srgb, var(--live) 70%, transparent); background: var(--chip); box-shadow: var(--raise); }
+.gate-step .gate-mark { display: grid; place-items: center; font: 700 0.82rem/1 var(--sans); }
 .gate-step.g-passed .gate-mark { color: var(--good); }
 .gate-step.g-failed .gate-mark { color: var(--bad); }
 .gate-step.g-pending .gate-mark { color: var(--muted); }
-.gate-step.g-running .lamp-dot { --lamp: #f2b635; --lamp-glow: 0 0 6px 1px rgb(242 182 53 / 0.85); }
 .gate-step .gate-cmd { font-family: var(--mono); font-size: 0.81rem; overflow-wrap: anywhere; color: var(--ink); }
 .gate-step.g-running .gate-cmd { font-weight: 650; color: var(--ink-strong); }
 .gate-step.g-pending .gate-cmd { color: var(--muted); }
-.gate-step .gate-time { font: 500 0.76rem/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
-.gate-step.g-running .gate-time { color: var(--accent-ink); font-weight: 650; }
+.gate-step .gate-time { font: 500 0.8rem/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.gate-step.g-running .gate-time { color: var(--ink-strong); font-weight: 650; }
 .gate-step.g-failed .gate-time { color: var(--bad); font-weight: 650; }
 @media (prefers-reduced-motion: no-preference) {
     .intervention .pill.s-running::before, .gate-step.g-running .lamp-dot { animation: lamp-pulse 1.8s ease-in-out infinite; }
@@ -430,12 +446,11 @@ main {
 .card { margin: 0; padding: clamp(1rem, 2.2vw, 1.4rem); border: 0; border-radius: var(--radius); background: var(--surface); box-shadow: var(--lift); }
 .card h3 { margin: 0 0 0.35rem; font: 600 1.25rem/1.25 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.01em; }
 
-/* ---------- the punch list: a recessed tray, the branch on its spine, the chosen task raised ---------- */
+/* ---------- the punch list: its tasks on a rail, in their order; the chosen task is a raised chip ---------- */
 
-.lists { position: sticky; top: 1rem; max-block-size: calc(100dvh - 2rem); overflow-y: auto; display: grid; gap: 1rem; border-radius: var(--radius); }
-.list { position: relative; border-radius: var(--radius); background: var(--tray); box-shadow: var(--sink); padding: 6px 6px 6px 1.7rem; }
-.list:not([open]) { padding-inline-start: 6px; }
-.list summary { display: grid; gap: 0.15rem; padding: 0.75rem 2.6rem 0.55rem 0.7rem; cursor: pointer; list-style: none; border-radius: 14px; }
+.lists { position: sticky; top: 1rem; max-block-size: calc(100dvh - 2rem); overflow-y: auto; display: grid; gap: 0.25rem; padding: 2px 0.8rem 0.75rem 2px; border-inline-end: 1px solid var(--line); }
+.list { position: relative; border-block-start: 1px solid var(--line); margin-block-start: 0.5rem; padding-block-start: 0.15rem; }
+.list summary { display: grid; justify-items: start; gap: 0.25rem; align-content: center; min-block-size: 2.75rem; padding: 0.6rem 2.3rem 0.6rem 0.65rem; cursor: pointer; list-style: none; }
 .list summary::-webkit-details-marker { display: none; }
 .list summary::after {
     content: ''; position: absolute; inset: 1.15rem 1.25rem auto auto; width: 0.5rem; height: 0.5rem;
@@ -443,80 +458,93 @@ main {
 }
 .list[open] summary::after { rotate: -135deg; translate: 0 0.2rem; }
 @media (prefers-reduced-motion: no-preference) { .list summary::after { transition: rotate 180ms var(--ease-out), translate 180ms var(--ease-out); } }
-.list-name { font: 650 1.12rem/1.2 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-/* The branch, printed up the tray's spine. */
-.branch {
-    position: absolute; left: 0.45rem; bottom: 1rem; max-block-size: calc(100% - 2rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    writing-mode: vertical-rl; rotate: 180deg; color: var(--muted); font: 500 0.5625rem/1 var(--mono); letter-spacing: 0.2em;
-}
-.list:not([open]) .branch { display: none; }
+.list-name { font: 600 1.15rem/1.2 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.list-branch { color: var(--muted); font: 500 0.6875rem/1.35 var(--mono); overflow-wrap: anywhere; }
 .tasks { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.tasks li { position: relative; }
+/* The rail: a line from each task's mark down to the next one's. It is Kyuri as far as the work has come. */
+.tasks li:not(:last-child)::after {
+    content: ''; position: absolute; z-index: 1; inset-inline-start: calc(0.65rem + 0.5rem - 1px);
+    inset-block: calc(0.6rem + 0.1rem + 1rem + 3px) calc(-0.6rem - 0.1rem - 2px + 3px);
+    inline-size: 2px; border-radius: 1px; background: var(--line); pointer-events: none;
+}
+.tasks li:has(> :is(.s-done, .s-merged))::after { background: var(--settled); }
 .task {
-    display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0.65rem; align-items: start; width: 100%; min-block-size: 2.75rem;
-    padding: 0.55rem 0.65rem; border: 0; border-radius: 14px; background: transparent; text-align: start;
+    display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.15rem 0.7rem; align-items: start; align-content: center; width: 100%; min-block-size: 2.75rem;
+    padding: 0.6rem 0.65rem; border: 0; border-radius: 0.8rem; background: transparent; text-align: start;
 }
-.task[aria-current="true"] { background: var(--chip); box-shadow: var(--lift); }
+.task > :not(.node) { grid-column: 2; }
+/* The ledger and the punch lists are no tasks, so they have no mark and start at the list's edge. */
+.task > .name:first-child { grid-column: 1 / -1; }
+.task[aria-current="true"] { background: var(--chip); box-shadow: var(--raise); }
 .task:focus-visible { outline-offset: -3px; }
-/* Each task's number stands in a small doorway of satin. */
-.badge {
-    display: grid; place-items: center; width: 1.6rem; height: 2rem; border-radius: 0.8rem 0.8rem 4px 4px;
-    background: linear-gradient(#5a6e1c, #3f4f10); color: #ffffff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 1px rgb(16 20 14 / 0.3);
-    font: 600 0.625rem/1 var(--mono); font-variant-numeric: tabular-nums;
-}
-.task.s-running .badge { background: linear-gradient(#ff8a3d, #e45c10); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 9px rgb(228 92 16 / 0.5); }
-.task:is(.s-needs_input, .s-held, .s-paused, .s-stopped) .badge { background: var(--sneeze-key); color: #1b2800; box-shadow: var(--sneeze-shadow); }
-.task:is(.s-failed, .s-blocked) .badge { background: linear-gradient(#c5401a, #a3300b); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35); }
-.task.s-pending .badge { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 @media (hover: hover) and (pointer: fine) {
     .task:hover:not([aria-current="true"]) { background: var(--hover); }
 }
 @media (prefers-reduced-motion: no-preference) {
     .task { transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+    .node { transition: background-color 300ms ease, box-shadow 300ms ease; }
 }
-.task-text { display: grid; gap: 0.15rem; min-width: 0; }
-.task .name { font-weight: 600; font-size: 0.875rem; line-height: 1.3; overflow-wrap: anywhere; }
-.task.s-pending .name { font-weight: 500; color: var(--muted); }
+/* A task's mark on the rail: ✓ done, a lit ring that works, ? and ‖ for a task that waits for the user, ! failed, a hollow ring not started. */
+.node {
+    position: relative; grid-area: 1 / 1 / span 3; display: grid; place-items: center; inline-size: 1rem; block-size: 1rem; margin-block-start: 0.1rem;
+    border-radius: 50%; background: var(--st, none); color: var(--st-ink, transparent); box-shadow: var(--st-glow, inset 0 0 0 1.5px var(--idle));
+    font: italic 700 0.75rem/1 var(--display);
+}
+.node::before { content: ''; }
+.node::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+.task:is(.s-done, .s-merged) .node::before {
+    inline-size: 0.62rem; block-size: 0.62rem; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.5l2.4 2.4 4.8-5.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.5l2.4 2.4 4.8-5.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.task.s-running .node { background: radial-gradient(circle, var(--surface) 0 25%, var(--live) 31%); }
+.task.s-needs_input .node::before { content: '?'; }
+.task:is(.s-failed, .s-blocked) .node::before { content: '!'; font-style: normal; }
+.task:is(.s-held, .s-paused, .s-stopped) .node::before {
+    inline-size: 0.4rem; block-size: 0.45rem; background: linear-gradient(90deg, currentColor 0 34%, transparent 34% 66%, currentColor 66%);
+}
+/* The weight of a name says where the work is: the task in hand is heavy, a done task plain, a later task light. */
+.task .name { font-weight: 550; line-height: 1.3; overflow-wrap: anywhere; }
+.task:is(.s-done, .s-merged) .name { font-weight: 500; }
+.task.s-pending .name { font-weight: 450; color: var(--muted); }
+.task:is(.s-running, .s-needs_input, .s-held, .s-paused, .s-stopped, .s-failed, .s-blocked) .name { font-weight: 680; color: var(--ink-strong); }
+.task .facts { color: var(--warn); font-size: 0.8rem; font-weight: 600; }
+.task:is(.s-failed, .s-blocked) .facts { color: var(--bad); }
+.task .count { margin-inline-start: 0.45rem; }
 /* One tick for each turn; the turn that runs is lit. */
-.ticks { display: flex; flex-wrap: wrap; gap: 3px; height: 0.65rem; margin-top: 0.3rem; }
-.ticks i { width: 3px; border-radius: 1px; background: var(--good); }
-.ticks i.live { background: #f2b635; box-shadow: 0 0 5px rgb(242 182 53 / 0.85); }
+.ticks { display: flex; flex-wrap: wrap; gap: 3px; margin-block-start: 0.2rem; }
+.ticks i { inline-size: 3px; block-size: 0.55rem; border-radius: 1px; background: var(--idle); }
+.ticks i.live { background: var(--live); box-shadow: 0 0 5px color-mix(in srgb, var(--live) 80%, transparent); }
 
 /* ---------- task detail ---------- */
 
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(0.75rem, 1.6vw, 1.1rem); min-width: 0; }
-.task-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.4rem 1.2rem; align-items: center; }
-.numeral {
-    margin: 0; color: var(--numeral); font: italic 620 clamp(3rem, 2rem + 3.4vw, 4.8rem)/0.85 var(--display);
-    font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.04em; font-variant-numeric: lining-nums;
-}
+.task-head { padding-block: 1.1rem; border-block-end: 1px solid var(--line); }
 .title-row { display: grid; justify-items: start; gap: 0.55rem; min-width: 0; }
 .task-head h2 {
-    margin: 0; color: var(--ink-strong); font: 620 clamp(1.25rem, 1rem + 1vw, 1.75rem)/1.12 var(--display);
-    font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.015em;
+    margin: 0; color: var(--ink-strong); font: 620 clamp(1.4rem, 1rem + 1.2vw, 1.95rem)/1.14 var(--display);
+    font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.015em; overflow-wrap: anywhere;
 }
 .task-head h2:focus-visible { outline-offset: 4px; border-radius: 0.25rem; }
 .meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-/* The effort knob: a satin Forest cap with a stop for each effort the model offers; the pointer stands at the task's effort. */
-.knob { position: relative; display: grid; place-items: center; width: 4.75rem; height: 4.75rem; }
-.knob svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.knob-tick { stroke: var(--chart-soft); stroke-width: 1; }
-.knob-stop { stroke: var(--chart-ink); stroke-width: 1.6; }
-.knob-label { fill: var(--muted); font: 400 7px var(--mono); }
-.knob-label.on { fill: var(--ink-strong); font-weight: 700; }
-.knob-cap { position: relative; width: 2.7rem; height: 2.7rem; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #3b5010, #1a2700 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -2px 3px rgb(0 0 0 / 0.35), 0 1px 1px rgb(16 20 14 / 0.4), 0 7px 12px -5px rgb(16 20 14 / 0.6); }
-.knob-cap::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: 0.8rem; margin-left: -1px; border-radius: 2px; background: #ffffff; transform-origin: 50% calc(1.35rem - 4px); rotate: var(--turn, 0deg); }
-
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
-.tablist { margin: 0; }
+.tablist { display: flex; flex-wrap: wrap; gap: 0 0.35rem; border-block-end: 1px solid var(--line); }
+.tablist button {
+    padding: 0.35rem 0.6rem; min-block-size: 2.75rem; border: 0;
+    background: transparent; color: var(--muted);
+}
+.tablist [aria-selected="true"] { color: var(--ink-strong); box-shadow: inset 0 -2px var(--good); }
 [role="tab"] { flex: none; font-weight: 600; }
 [role="tab"]:focus-visible { outline-offset: 1px; }
 .tab-count {
     display: inline-block; padding: 0 0.45rem; border-radius: 999px; background: var(--sunk);
-    font: 700 0.72rem/1.6 var(--mono); font-variant-numeric: tabular-nums;
+    font: 700 0.72rem/1.6 var(--sans); font-variant-numeric: tabular-nums;
 }
 .chart-switch button { padding: 0 0.6rem; }
 .panel:focus-visible { outline-offset: 4px; border-radius: 0.5rem; }
-.panel > h3, .panel section > h3 { margin: 1.4rem 0 0.4rem; }
+.panel h3 { font: 600 1.2rem/1.25 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.01em; }
+.panel > h3, .panel section > h3 { margin: 1.6rem 0 0.45rem; }
 .panel > h3:first-child { margin-top: 0; }
 .panel p { max-width: 75ch; }
 
@@ -544,11 +572,11 @@ main {
 .ch-hatch { stroke: var(--chart-ink); stroke-width: 0.9; }
 .ch-floor { fill: none; stroke: var(--chart-soft); stroke-width: 0.8; }
 .ch-label { fill: var(--ink); font: 600 10px var(--sans); }
-.ch-axis { fill: var(--chart-label); font: 400 7.5px var(--mono); }
+.ch-axis { fill: var(--chart-label); font: 500 7.5px var(--sans); font-variant-numeric: tabular-nums; }
 .ch-now { stroke: var(--chart-ink); stroke-width: 1; }
-.ch-pill { fill: #f2b635; }
-.ch-pill-text { fill: #1b2800; font: 600 8px var(--mono); }
-.ch-ring { fill: var(--chart-fill); stroke: #f2b635; stroke-width: 2; }
+.ch-pill { fill: var(--chart-ink); }
+.ch-pill-text { fill: var(--chart-fill); font: 650 8px var(--sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.ch-ring { fill: var(--chart-fill); stroke: var(--live); stroke-width: 2; }
 .ch-3d-controls { display: flex; justify-content: flex-end; margin-block-end: 0.25rem; }
 .ch-3d {
     position: relative; width: 100%; aspect-ratio: 16 / 7.9; min-height: 260px; max-height: 390px;
@@ -565,25 +593,24 @@ main {
 }
 .ch-3d-pill {
     position: absolute; inset: 0 auto auto 0; padding: 5px 14px; border-radius: 999px;
-    background: linear-gradient(#fcc952, #f2b433); color: #1b2800;
-    font: 700 11.5px/1.15 var(--mono); letter-spacing: 0.025em; font-variant-numeric: tabular-nums;
-    box-shadow: 0 5px 14px rgb(34 51 0 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.5);
+    background: var(--chart-ink); color: var(--chart-fill);
+    font: 650 11.5px/1.15 var(--sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+    box-shadow: 0 5px 14px rgb(34 51 0 / 0.16);
     transform: translate(-50%, -100%); white-space: nowrap;
 }
 
 /* ---------- the terminal: a device of satin Forest plastic with a recessed screen ---------- */
 
 .term {
-    --focus: #f2b635; color-scheme: dark; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; border-radius: 22px;
-    background: var(--plastic); color: var(--f-text); box-shadow: var(--plastic-shadow);
+    --focus: #f2b635; --live: var(--live-lit); --settled: var(--settled-lit); --failed: var(--failed-lit); color-scheme: dark; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding: 0.5rem; border-radius: 0.8rem;
+    background: var(--forest); color: var(--f-text); box-shadow: var(--raise);
 }
-.feed-wrap { position: relative; border-radius: 15px; background: var(--f-bg); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.5); overflow: hidden; }
-.feed-wrap::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 25%); }
+.feed-wrap { position: relative; border-radius: 0.45rem; background: var(--f-bg); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4); overflow: hidden; }
 .feed {
     max-block-size: min(68vh, 52rem); margin: 0; padding: 0.8rem 0 1rem; overflow-y: auto; overscroll-behavior: contain;
     list-style: none; font: 0.8125rem/1.6 var(--mono); font-variant-ligatures: none; scrollbar-color: #4b5d16 transparent;
 }
-.feed:focus-visible { outline-offset: -3px; border-radius: 15px; }
+.feed:focus-visible { outline-offset: -3px; border-radius: 0.45rem; }
 /* No content-visibility on a row: rows drawn late change the list's height, and the list would stop following new rows. */
 .row { display: grid; grid-template-columns: 4.6rem 1.25rem minmax(0, 1fr); gap: 0 0.5rem; padding: 0.12rem 1rem; }
 @media (hover: hover) and (pointer: fine) { .row:hover { background: rgb(255 255 255 / 0.04); } }
@@ -652,7 +679,11 @@ main {
 .row.k-alarm { --rail: #ff8a6b; --block: rgb(255 138 107 / 0.14); }
 .row.k-alarm .icon { color: #ff8a6b; }
 .row.k-alarm .text { color: #ffd2c2; }
-.ic { padding: 0.05em 0.4em; border-radius: 0.4em; background: rgb(242 182 53 / 0.16); color: var(--t-sub); font: 0.86em var(--mono); }
+/* Code in a sentence. On paper it is a quiet recess; on the terminal's screen it takes a syntax colour. */
+.ic { padding: 0.05em 0.4em; border-radius: 0.4em; background: var(--sunk); color: inherit; font: 0.86em var(--mono); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.term .ic { background: rgb(242 182 53 / 0.16); color: var(--t-sub); }
+/* A short piece of code stays on one line, so a hyphen in it ends no line. */
+.ic.short { white-space: nowrap; }
 .row strong { color: #fff; font-weight: 700; }
 
 /* A turn, a round of checks, and the end of a task each open with a rule across the terminal. */
@@ -703,7 +734,7 @@ main {
 @media (prefers-reduced-motion: no-preference) { .dseg button { transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), color 150ms var(--ease-out); } }
 .term-foot { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; align-items: center; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-.long { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 2rem; padding: 0 0.15rem; border: 0; background: none; color: rgb(255 255 255 / 0.45); font: 500 0.625rem/1 var(--mono); }
+.long { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 2rem; padding: 0 0.15rem; border: 0; background: none; color: rgb(255 255 255 / 0.55); font: 600 0.6875rem/1 var(--sans); }
 .long::before { content: ''; position: absolute; inset: -6px 0; }
 .long span.on { color: #ffffff; }
 .long i { position: relative; width: 2rem; height: 1.1rem; border-radius: 999px; background: rgb(0 0 0 / 0.4); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.06); }
@@ -711,10 +742,11 @@ main {
 .long[aria-checked="true"] i::after { translate: 0.9rem 0; }
 @media (prefers-reduced-motion: no-preference) { .long i::after { transition: translate 150ms var(--ease-out); } }
 .long:focus-visible { outline: 2px solid #f2b635; outline-offset: 2px; border-radius: 6px; }
-/* The model, on a nameplate below the screen, with a lamp for the task's state. */
-.nameplate { margin-inline-start: auto; display: flex; align-items: center; gap: 0.45rem; min-width: 0; padding: 0 0.4rem; color: var(--f-muted); font: 500 0.625rem/1 var(--mono); letter-spacing: 0.08em; }
-.nameplate span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lamp-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--lamp, #5d6b33); box-shadow: var(--lamp-glow, none); }
+.nameplate { margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; min-width: 0; padding: 0 0.45rem 0.2rem; font-size: 0.8rem; }
+.nameplate div { display: flex; flex-wrap: wrap; gap: 0 0.35rem; min-width: 0; }
+.nameplate dt { color: var(--f-muted); }
+.nameplate dd { margin: 0; overflow-wrap: anywhere; }
+.lamp-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--st, var(--idle)); box-shadow: var(--st-glow, none); }
 
 /*
  * The agents of a task, along the terminal's top edge: the main agent, fixed, then one tab for each subagent in the
@@ -734,9 +766,9 @@ main {
 .agent-scroll.fade-l { mask-image: linear-gradient(90deg, transparent, #000 2.5rem); }
 .agent-scroll.fade-l.fade-r { mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
 .agent-lamp { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #5d6b33; }
-.a-started .agent-lamp, .bank-lamps i.started { background: #f2b635; box-shadow: 0 0 5px 1px rgb(242 182 53 / 0.85); }
-.a-completed .agent-lamp, .bank-lamps i.completed { background: #93a83a; }
-.a-failed .agent-lamp, .bank-lamps i.failed { background: #e45c10; box-shadow: 0 0 5px rgb(228 92 16 / 0.7); }
+.a-started .agent-lamp, .bank-lamps i.started { background: var(--live); box-shadow: 0 0 5px 1px color-mix(in srgb, var(--live) 80%, transparent); }
+.a-completed .agent-lamp, .bank-lamps i.completed { background: var(--settled); }
+.a-failed .agent-lamp, .bank-lamps i.failed { background: var(--failed); box-shadow: 0 0 5px color-mix(in srgb, var(--failed) 70%, transparent); }
 .a-stopped .agent-lamp, .bank-lamps i.stopped { background: #5d6b33; }
 .bank {
     position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.45rem; min-block-size: 2.25rem; padding: 0 0.55rem; border: 0; border-radius: 10px;
@@ -759,7 +791,7 @@ main {
     position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.25rem 0.5rem; min-width: 0; min-block-size: 2.75rem; padding: 0.5rem 0.7rem;
     border: 0; border-radius: 8px; background: rgb(255 255 255 / 0.035); color: rgb(255 255 255 / 0.72); font: 600 0.6875rem/1.2 var(--sans); text-align: start;
 }
-.board .agent-meta { grid-column: 2; color: var(--f-muted); font: 500 0.625rem/1 var(--mono); letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.board .agent-meta { grid-column: 2; color: var(--f-muted); font: 500 0.6875rem/1 var(--sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .board .agent-btn[aria-pressed="true"] { background: linear-gradient(#ffffff, #e2e6da); color: #1b2800; box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgb(0 0 0 / 0.5), 0 3px 6px -3px rgb(0 0 0 / 0.6); }
 .board .agent-btn[aria-pressed="true"] .agent-meta { color: #4f5a2a; }
 .board .agent-btn:focus-visible { outline: 2px solid #f2b635; outline-offset: 1px; }
@@ -775,26 +807,25 @@ caption { padding-bottom: 0.5rem; text-align: start; font: 600 1.15rem/1.25 var(
 caption .hint { display: inline; font: 500 0.82rem var(--sans); }
 th {
     padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1.5px solid var(--line-strong); color: var(--muted); text-align: start;
-    font: 600 0.7rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.1em;
+    font: 650 0.72rem/1.3 var(--sans); text-transform: uppercase; letter-spacing: 0.06em;
 }
 td { padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cmd { font-family: var(--mono); font-size: 0.8rem; overflow-wrap: anywhere; }
 .yes { color: var(--good); font-weight: 650; white-space: nowrap; }
 .no { color: var(--bad); font-weight: 650; }
-.busy { color: var(--accent-ink); font-weight: 650; white-space: nowrap; }
+.busy { color: var(--live-ink); font-weight: 650; white-space: nowrap; }
 .open { color: var(--warn); font-weight: 650; }
-.tag { display: inline-block; padding: 0 0.5rem; border-radius: 999px; font: 700 0.7rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; background: var(--sunk); color: var(--ink); }
+/* A tag names a kind. A grave severity is Tobiko, and one to weigh is Dawn; Sneeze stays the sign of the user's turn. */
+.tag { display: inline-block; padding: 0 0.55rem; border-radius: 999px; font: 700 0.6875rem/1.7 var(--sans); text-transform: uppercase; letter-spacing: 0.05em; background: var(--sunk); color: var(--ink); }
 .tag.hot { background: var(--bad); color: var(--on-bad); }
-.tag.warm { background: #f2b635; color: #1b2800; }
+.tag.warm { background: #ead7a6; color: #1b2800; }
 .notes { list-style: none; margin: 0.9rem 0 0; padding: 0; }
 .note { padding: 0.7rem 0; border-top: 1px solid var(--line); }
 .note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; }
 .note-head code { font-size: 0.78rem; overflow-wrap: anywhere; }
 .note p { margin: 0.3rem 0 0; }
 .note.closed > p:not(.hint) { color: var(--muted); }
-.tray { border-radius: var(--radius); background: var(--tray); box-shadow: var(--sink); padding: 6px; }
-.ledger-entry .badge { font-family: var(--mono); }
 .ledger-group { margin-top: 1rem; }
 .ledger-group + .ledger-group { margin-top: 1.4rem; }
 .ledger-source { margin: 0; font: 650 1rem/1.3 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; overflow-wrap: anywhere; }
@@ -816,11 +847,16 @@ td { padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--line); v
     thead { display: none; }
     tr { display: grid; gap: 0.15rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
     td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem; padding: 0; border: 0; }
-    td::before { content: attr(data-label); color: var(--muted); font: 600 0.68rem/1.7 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; }
+    td::before { content: attr(data-label); color: var(--muted); font: 650 0.6875rem/1.7 var(--sans); text-transform: uppercase; letter-spacing: 0.06em; }
 }
 .round { margin-top: 1.25rem; }
 .round:first-child { margin-top: 0; }
-.round summary { cursor: pointer; font-weight: 650; min-block-size: 2.75rem; display: flex; align-items: center; }
+.round summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; }
+.round-name { font: 600 1.15rem/1.25 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.round-name .hint { display: inline; font: 500 0.82rem var(--sans); }
+.round-name .hint :is(.yes, .no, .busy) { font-weight: 650; }
+/* An earlier round's name is the line that opens it, so its table does not show the name a second time. */
+details.round caption { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; padding: 0; white-space: nowrap; }
 pre {
     margin: 0.4rem 0; padding: 0.75rem 0.9rem; overflow-x: auto; border-radius: 0.75rem; background: var(--sunk); box-shadow: var(--sink);
     font: 0.8rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
@@ -828,48 +864,86 @@ pre {
 
 /* ---------- the agent's question: the one card that asks the user to act ---------- */
 
+/*
+ * The page's highest surface, on warm paper. Its Sneeze spine is the sign of the task's mark in the list, and the
+ * spine's hatch says that the run stands still here. Wide, the card has two columns: what leads to the question at
+ * the left, and the question with its choices and its key at the right.
+ */
 .question-card {
-    --focus: #1b2800; --line-strong: #1b2800; --field-ring: inset 0 0 0 1.5px #1b2800;
-    position: relative; overflow: hidden; padding: 1.6rem clamp(1rem, 3vw, 2.25rem);
-    border-start-end-radius: var(--radius); border-end-end-radius: var(--radius);
-    background: var(--sneeze-key); color: #1b2800; box-shadow: var(--lift);
+    container-type: inline-size; position: relative; overflow: hidden;
+    padding: clamp(1.1rem, 2.6vw, 1.9rem); padding-inline-start: calc(clamp(1.1rem, 2.6vw, 1.9rem) + 8px);
+    border-radius: var(--radius); background: var(--question-surface); box-shadow: var(--lift);
 }
 .question-card::before {
-    /* Leave the 1px top highlight from --lift visible across the card. */
-    content: ''; position: absolute; inset-block: 1px 0; inset-inline-start: 0;
-    inline-size: 0.4rem; background: var(--tobiko); pointer-events: none;
+    content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 8px;
+    background: repeating-linear-gradient(135deg, var(--yours) 0 7px, #dfa01d 7px 11px);
 }
-.question-card::after {
-    /* A large question mark, as on a poster. */
-    content: '?' / ''; position: absolute; inset-block-start: 0.25rem; inset-inline-end: 1rem;
-    color: var(--tobiko); font: italic 700 clamp(3.5rem, 7vw, 5.75rem)/1 var(--display);
-    font-variation-settings: "SOFT" 100, "WONK" 1; rotate: 9deg; pointer-events: none;
+.question, .question-send { display: grid; grid-template-columns: minmax(0, 1fr); }
+.question { gap: 1.25rem; }
+.question + .question { margin-block-start: 1.5rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--question-line); }
+.question-send { margin-block-start: 1.25rem; }
+@container (width >= 52rem) {
+    .question.has-lead, .question-send.has-lead { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: clamp(1.75rem, 4cqi, 3.25rem); align-items: start; }
+    .question-send.has-lead > div { grid-column: 2; }
 }
-.question-card > * { position: relative; z-index: 1; }
-.question-card .eyebrow { color: #1b2800; }
-.question-card h3 { margin: 0.25rem 0 0.9rem; padding-inline-end: clamp(2.25rem, 7vw, 4.5rem); font: 600 clamp(1.5rem, 1.2rem + 1vw, 2rem)/1.12 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.015em; }
-.question-card form { max-inline-size: 46rem; }
-.question-card select, .question-card input[type="text"] { background: #ffffff; color: #1b2800; }
-/* The list of choices takes the colors of the card's white select in both themes. */
-.question-card select { --surface: #ffffff; --ink: #1b2800; --sunk: rgb(34 51 0 / 0.08); --line: rgb(34 51 0 / 0.16); --accent-ink: #a8420a; }
-.question-card .btn.primary { background: var(--plastic); color: #ffffff; box-shadow: var(--plastic-shadow); }
-.question-card .reply.good, .question-card .reply.bad { color: #1b2800; }
-.question { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.65rem; margin: 0 0 1.1rem; }
-.question select { inline-size: 100%; }
-.question .ask {
-    display: grid; gap: 0.85rem; padding: clamp(0.85rem, 2vw, 1.4rem); border-radius: 0.85rem;
-    background: #fff5da; box-shadow: inset 0 0 0 1px rgb(122 79 0 / 0.16);
-    font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere;
+.decide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
+/* The agent's long text: the reading face, at a measure the eye can follow. */
+.prose { display: grid; gap: 0.8rem; align-content: start; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.prose > * { margin: 0; max-inline-size: 68ch; }
+.prose h4 { margin-block-start: 0.4rem; font: 600 1.12rem/1.3 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.prose h4 + * { margin-block-start: -0.45rem; }
+.prose :is(ol, ul), :is(ol, ul).prose { padding-inline-start: 1.4rem; }
+:is(ol, ul).prose { gap: 0.35rem; }
+.prose li + li { margin-block-start: 0.35rem; }
+:is(ol, ul).prose > li + li { margin-block-start: 0; }
+.prose li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The commits of a task: the identifier in the code face, then the subject. */
+.commits { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.commits li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: baseline; overflow-wrap: anywhere; }
+.commits code { color: var(--muted); font-size: 0.8rem; }
+/* The question itself: the heading that the choices answer. */
+.ask-line {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; margin: 0; color: var(--ink-strong);
+    font: 600 clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem)/1.2 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.012em;
+    overflow-wrap: anywhere; text-wrap: balance;
 }
-.ask > * { margin: 0; max-inline-size: 65ch; }
-.ask > p:first-child { font-weight: 550; }
-.ask h4 { margin-block-start: 0.4rem; font: 700 1.05rem/1.35 var(--sans); }
-.ask h4 + p, .ask h4 + ol, .ask h4 + ul { margin-block-start: -0.45rem; }
-.ask :is(ol, ul) { padding-inline-start: 1.5rem; }
-.ask li + li { margin-block-start: 0.35rem; }
-.ask li::marker { color: #7a4f00; }
-.question .ic { color: inherit; background: rgb(122 79 0 / 0.09); }
-.question .hint { max-inline-size: 65ch; color: #1b2800; white-space: pre-line; overflow-wrap: anywhere; }
+.ask-line .ic { font-size: 0.7em; font-weight: 500; letter-spacing: 0; }
+.ask-mark {
+    display: grid; place-items: center; inline-size: 1.9rem; block-size: 1.9rem; margin-block-start: -0.05em; border-radius: 50%;
+    background: var(--sneeze-key); color: #1b2800; box-shadow: var(--sneeze-shadow); font: italic 700 1.15rem/1 var(--display); letter-spacing: 0;
+}
+.question .hint { max-inline-size: 68ch; font-size: 0.875rem; overflow-wrap: anywhere; }
+/* The choices: a recessed tray of rows. The chosen row is a raised chip, and its number is filled. */
+.choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; margin: 0; padding: 5px; border: 0; border-radius: 1rem; background: var(--question-tray); box-shadow: var(--sink); }
+.choice {
+    position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.8rem; align-items: start;
+    padding: 0.7rem 0.95rem 0.75rem 0.7rem; border-radius: 0.75rem; cursor: pointer; line-height: 1.45; overflow-wrap: anywhere;
+}
+.choice input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.choice-key {
+    display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: 50%;
+    color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line-strong); font: 600 0.95rem/1 var(--display); font-variant-numeric: lining-nums;
+}
+.choice-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; min-width: 0; }
+.choice-title { display: grid; align-items: center; min-block-size: 1.75rem; font-weight: 650; color: var(--ink-strong); }
+.choice-text:first-child { padding-block-start: 0.15rem; }
+.choice-flag {
+    justify-self: start; padding: 0 0.55rem; border-radius: 999px; background: rgb(242 182 53 / 0.3); color: var(--ink-strong);
+    font: 650 0.75rem/1.7 var(--sans);
+}
+.choice-why { color: var(--muted); font-size: 0.875rem; }
+.choice:has(input:checked) { background: var(--chip); box-shadow: var(--raise); }
+.choice:has(input:checked) .choice-key { background: var(--ink-strong); color: var(--surface); box-shadow: none; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { .choice:not(:has(input:checked)):hover { background: var(--hover); } }
+@media (prefers-reduced-motion: no-preference) {
+    .choice, .choice-key { transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), color 150ms var(--ease-out); }
+}
+.choice-own { padding: 0.15rem 0.7rem 0.6rem 3.25rem; }
+.choice-own input { inline-size: 100%; background: var(--surface); }
+.decide > .choice-own { padding: 0; }
+.decide > .choice-own input { background: var(--surface); }
+.question-send .reply:empty { display: none; }
 @media (prefers-reduced-motion: no-preference) {
     .question-card.enter { animation: rise-in 280ms var(--ease-out); }
 }
@@ -883,32 +957,35 @@ pre {
 /* The message to the agent: a recessed field, when to deliver it, and a Sneeze key to send it. */
 .message-card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .message-card textarea { min-block-size: 4.5rem; box-shadow: var(--sink); }
-.message-card.sent textarea { box-shadow: var(--sink), 0 0 0 3px #f2b635; }
+.message-card.sent textarea { box-shadow: var(--sink), 0 0 0 3px var(--live); }
 @media (prefers-reduced-motion: no-preference) { .message-card textarea { transition: box-shadow 200ms var(--ease-out); } }
 .send-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
 .send-row .seg button { font-size: 0.8125rem; }
 .empty { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1rem; padding: 2rem 1.75rem 0.5rem; color: var(--kyuri); }
 .empty > div { padding-bottom: 1.5rem; color: var(--ink); }
-.empty h2 { margin: 0.3rem 0 0.4rem; font: 560 clamp(1.5rem, 1.15rem + 1.2vw, 2.2rem)/1.12 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.empty h2 { margin: 0 0 0.5rem; font: 560 clamp(1.5rem, 1.15rem + 1.2vw, 2.2rem)/1.12 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
 .empty .tulips { width: clamp(7rem, 20vw, 12rem); }
 @media (prefers-color-scheme: dark) { .empty { color: #a9b47a; } }
 
 @media (max-width: 52rem) {
     main { grid-template-columns: minmax(0, 1fr); }
-    .lists { position: static; max-block-size: none; overflow: visible; }
+    .lists { position: static; max-block-size: none; overflow: visible; padding-inline-end: 0; border-inline-end: 0; }
 }
 @media (max-width: 30rem) {
     .row { grid-template-columns: 3.8rem 1rem minmax(0, 1fr); padding-inline: 0.7rem; }
     .time { font-size: 0.68rem; }
     .card { padding: 1.15rem 1.15rem; }
-    .task-head { grid-template-columns: auto minmax(0, 1fr); }
-    .knob { display: none; }
+}
+/* On a narrow screen the run's buttons go below the headline, so the headline keeps its words whole. */
+@media (max-width: 36rem) {
+    .actions { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; margin-block: 0.45rem 0.2rem; }
 }
 @media (forced-colors: active) {
-    .pill, .badge, .tag, .chip, .exit, .seg, .dseg, .arcade li, .lamp-dot, .agent-lamp, .bank-lamps i, .intervention, .gate-step.g-running { border: 1px solid CanvasText; }
-    .task[aria-current="true"], .seg [aria-pressed="true"], .seg [aria-selected="true"], .dseg [aria-pressed="true"] { outline: 3px solid Highlight; }
-    .arcade li:not(.s-pending) { background: CanvasText; }
-    .mark, .sky, .masthead.gl .sky-gl, .masthead::after, .question-card::before, .question-card::after, .knob { display: none; }
+    .pill, .tag, .chip, .exit, .seg, .dseg, .lamp-dot, .agent-lamp, .bank-lamps i, .intervention, .gate-step.g-running, .question-card { border: 1px solid CanvasText; }
+    .task[aria-current="true"], .tablist [aria-selected="true"], .seg [aria-pressed="true"], .dseg [aria-pressed="true"] { outline: 3px solid Highlight; }
+    .node, .run-lamp, .strip li, .choice-key, .ask-mark { border: 1px solid CanvasText; }
+    .strip li:not(.s-pending, .list-gap) { background: CanvasText; }
+    .choice:has(input:checked) { outline: 3px solid Highlight; }
     .btn, .jump, .bank, .long i { border: 2px solid ButtonText; box-shadow: none; }
     .caret { background: CanvasText; }
 }
@@ -947,19 +1024,10 @@ pre {
     </symbol>
 </svg>
 <header id="masthead" class="masthead" data-status="none">
-    <div class="sky" aria-hidden="true"></div>
-    <canvas id="sky" class="sky-gl" aria-hidden="true"></canvas>
-    <!-- The logo: brand/lad-stack-mark-on-dark.svg. The eyebrow already says "LAD Stack", so the picture is hidden from screen readers.
-         data-sun: the point, as fractions of the picture's width and height, where the sun's rays meet; it is the
-         thickest part of the front "a", so the letter hides it. -->
-    <svg id="mark" class="mark" viewBox="-2.50 -245.05 525.11 283.85" data-sun="0.4004 0.7090" aria-hidden="true" focusable="false"><path transform="translate(29.23 33.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#4B5D16" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><path transform="translate(18.23 22.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#E45C10" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><path transform="translate(7.23 11.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#F2B635" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><path transform="translate(-3.77 0.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#ECE2CE" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>
     <div class="masthead-inner">
-        <p id="eyebrow" class="eyebrow vh">LAD Stack</p>
-        <h1 id="headline" tabindex="-1">Loading the run</h1>
-        <p id="now" class="now"></p>
-        <div class="progress-row">
-            <ol id="progress" class="arcade" aria-hidden="true"></ol>
-            <p id="progress-text" class="progress-text vh"></p>
+        <div class="run-state">
+            <span id="run-lamp" class="run-lamp" aria-hidden="true"></span>
+            <h1 id="headline" tabindex="-1">Loading the run</h1>
         </div>
         <div class="actions">
             <button id="stop" class="btn" type="button" hidden>Stop before the next turn</button>
@@ -974,7 +1042,7 @@ pre {
                     <button id="merge-cancel" class="btn" type="button">Cancel</button>
                 </span>
             </form>
-            <button id="abandon" class="btn subtle" type="button" aria-controls="abandon-confirm" aria-expanded="false" hidden>Abandon run</button>
+            <button id="abandon" class="btn" type="button" aria-controls="abandon-confirm" aria-expanded="false" hidden>Abandon run</button>
             <form id="abandon-confirm" class="abandon-confirm" hidden>
                 <p id="abandon-question" class="merge-question"></p>
                 <p id="abandon-note" class="abandon-note" hidden></p>
@@ -986,6 +1054,20 @@ pre {
                 </span>
             </form>
             <p id="header-reply" class="reply" role="status"></p>
+        </div>
+        <span class="brand" role="img" aria-label="LAD Stack">
+            <!-- Echo from brand/lad-stack-mark-on-dark.svg. Inline so the mark travels with the page. -->
+            <svg class="mark" viewBox="-2.50 -245.05 525.11 283.85" aria-hidden="true" focusable="false">
+                <path transform="translate(29.23 33.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#4B5D16" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>
+                <path transform="translate(18.23 22.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#E45C10" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>
+                <path transform="translate(7.23 11.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#F2B635" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>
+                <path transform="translate(-3.77 0.00)" d="M107.42 -242.55Q122.76 -242.55 130.68 -233.81Q138.6 -225.06 138.6 -213.84Q138.6 -199.32 129.28 -191.9Q119.96 -184.47 109.56 -184.47Q105.44 -184.47 101.97 -185.87Q98.51 -187.28 95.62 -189.01Q92.73 -190.74 90.09 -192.14Q87.45 -193.55 84.98 -193.55Q81.67 -193.55 79.45 -192.39Q77.22 -191.24 76.06 -189.25Q74.91 -187.28 74.91 -184.64Q74.91 -180.51 77.38 -176.88Q79.86 -173.25 83.08 -169.29Q86.3 -165.33 89.02 -160.3Q91.74 -155.27 92.48 -148.58Q93.23 -141.9 90.42 -132.66L71.12 -68.97Q67.48 -57.26 67.98 -53.46Q68.48 -49.66 71.61 -49.66Q72.77 -49.66 73.92 -50Q75.08 -50.33 76.73 -51.32Q78.38 -52.3 79.69 -52.88Q81.02 -53.46 83 -53.46Q87.78 -53.46 90.01 -47.19Q92.23 -40.92 86.46 -29.37Q81.67 -19.8 73.75 -12.38Q65.84 -4.95 55.52 -0.82Q45.21 3.3 32.84 3.3Q18.64 3.3 11.63 -3.3Q4.62 -9.9 3.88 -21.7Q3.14 -33.5 7.43 -48.68L46.86 -187.44Q54.78 -215.33 71.03 -228.94Q87.29 -242.55 107.42 -242.55ZM243.21 -65.67Q241.06 -57.59 242.14 -53.21Q243.21 -48.84 246.84 -48.84Q248.66 -48.84 250.06 -49.67Q251.46 -50.49 253.61 -51.81Q254.93 -52.64 256.08 -53.05Q257.24 -53.46 258.39 -53.46Q263.5 -53.46 265.15 -48.51Q266.81 -43.56 263.18 -32.34Q257.89 -15.84 244.28 -6.27Q230.67 3.3 215.32 3.3Q200.81 3.3 194.21 -4.46Q187.61 -12.21 187.61 -25.74Q187.61 -30.36 187.85 -34.57Q188.1 -38.77 188.51 -42.9Q188.93 -47.03 189.42 -51.07Q189.91 -55.11 190.57 -59.23L194.04 -40.59Q186.12 -25.58 176.96 -15.84Q167.81 -6.11 157.08 -1.4Q146.35 3.3 133.65 3.3Q116.49 3.3 105.93 -7.59Q95.37 -18.48 95.37 -40.92Q95.37 -54.12 99.49 -69.14Q103.62 -84.15 112.36 -98.67Q121.11 -113.19 134.81 -125.07Q148.5 -136.95 167.72 -144.05Q186.94 -151.14 212.03 -151.14Q233.64 -151.14 246.26 -147.84Q258.88 -144.54 263.92 -138.44Q268.95 -132.33 267.96 -123.92Q267.13 -117.48 264 -114.18Q260.87 -110.88 257.24 -107Q253.61 -103.12 251.3 -94.71ZM157.41 -50Q157.41 -43.73 159.22 -41.09Q161.04 -38.45 163.35 -38.45Q167.81 -38.45 172.67 -42.98Q177.54 -47.52 182.16 -55.11Q186.78 -62.7 190.49 -71.86Q194.2 -81.02 196.35 -90.5Q198.5 -99.99 198.5 -108.08Q198.5 -112.53 197.09 -115.17Q195.69 -117.81 192.06 -117.81Q187.44 -117.81 182.57 -113.36Q177.7 -108.9 173.17 -101.56Q168.63 -94.22 165.08 -85.31Q161.53 -76.4 159.47 -67.16Q157.41 -57.92 157.41 -50ZM423.06 -104.78 375.87 -102.3Q376.2 -110.72 374.06 -114.26Q371.91 -117.81 366.96 -117.81Q362.34 -117.81 357.56 -113.44Q352.77 -109.07 348.48 -101.72Q344.19 -94.38 340.73 -85.39Q337.26 -76.4 335.28 -67.16Q333.3 -57.92 333.3 -49.83Q333.3 -43.73 335.2 -41.09Q337.1 -38.45 339.57 -38.45Q343.53 -38.45 347.9 -42.16Q352.28 -45.87 356.48 -52.39Q360.69 -58.91 364.4 -67.4Q368.12 -75.9 370.75 -85.47L400.12 -190.58Q407.22 -216.15 421.74 -229.35Q436.26 -242.55 457.55 -242.55Q474.38 -242.55 482.62 -233.81Q490.88 -225.06 490.88 -213.84Q490.88 -198.66 482.96 -190.74Q475.04 -182.82 463.16 -182.82Q458.21 -182.82 454.41 -184.22Q450.62 -185.62 447.56 -187.36Q444.51 -189.09 441.87 -190.49Q439.23 -191.9 436.75 -191.9Q432.3 -191.9 429.99 -189.25Q427.68 -186.62 427.85 -182.33Q427.85 -178.03 430.07 -174.16Q432.3 -170.28 435.35 -166.07Q438.41 -161.87 440.88 -156.67Q443.36 -151.47 444.01 -144.79Q444.68 -138.11 442.04 -129.19L423.72 -65.67Q421.25 -57.09 421.66 -53.3Q422.07 -49.5 426.2 -49.5Q427.85 -49.5 429.17 -50.08Q430.49 -50.66 432.13 -51.81Q433.46 -52.64 434.61 -53.05Q435.76 -53.46 436.92 -53.46Q442.04 -53.46 443.69 -48.51Q445.34 -43.56 441.71 -32.34Q438.57 -22.44 430.32 -14.36Q422.07 -6.27 411.84 -1.49Q401.61 3.3 392.04 3.3Q377.52 3.3 370.67 -4.46Q363.83 -12.21 363.83 -25.74Q363.83 -31.85 364.07 -37.37Q364.32 -42.9 364.82 -48.34Q365.31 -53.79 366.13 -59.23L369.6 -40.59Q362.01 -25.74 352.94 -16.01Q343.86 -6.27 333.22 -1.49Q322.58 3.3 310.04 3.3Q298.32 3.3 289.58 -1.57Q280.83 -6.44 276.05 -16.25Q271.26 -26.07 271.26 -40.92Q271.26 -59.23 278.6 -78.54Q285.94 -97.84 299.72 -114.34Q313.5 -130.84 333.13 -140.99Q352.77 -151.14 377.36 -151.14Q393.03 -151.14 403.43 -144.71Q413.82 -138.27 418.85 -127.79Q423.88 -117.32 423.06 -104.78Z" fill="#ECE2CE" stroke="#223300" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>
+            </svg>
+        </span>
+        <p id="now" class="now"></p>
+        <div class="progress">
+            <ol id="strip" class="strip" aria-hidden="true"></ol>
+            <p id="progress-text"></p>
         </div>
     </div>
 </header>
@@ -1011,8 +1093,6 @@ const SUBAGENT_WORDS = { started: 'started', completed: 'finished', failed: 'fai
 const AGENT_MARKS = { started: ['●', 'working'], completed: ['✓', 'finished'], failed: ['✗', 'failed'], stopped: ['■', 'stopped'] };
 const EFFORT_NOTES ={ ultra: 'ultra (xhigh, and the agent delegates to subagents by itself)' };
 const SHOW = [['all', 'Everything'], ['agent', 'The agent\'s messages'], ['work', 'Commands and files'], ['checks', 'The runner\'s checks']];
-/** The color of the arch's center in the browser tab's icon, for each state of the run. */
-const ICON_CORES = { running: '#e45c10', needs_input: '#223300', held: '#223300', paused: '#223300', stopped: '#223300', failed: '#a3300b', blocked: '#a3300b', done: '#b9cf6e', abandoned: '#5d6b33' };
 const narrow = matchMedia('(max-width: 52rem)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1133,8 +1213,6 @@ function describeSettings(task) {
     return `${task.profile} at ${task.effort}${subagents.length ? `, subagents ${subagents.join(' ')}` : ''}`;
 }
 
-const turnFacts = (task) => (task.turns ? ` · ${plural(task.turns, 'turn', 'turns')}, ${plural(task.rounds ?? 0, 'repair round', 'repair rounds')}` : '');
-
 async function post(path, body) {
     try {
         const response = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-lad-token': TOKEN }, body: JSON.stringify(body) });
@@ -1201,7 +1279,7 @@ function announce(text) {
 function announceEvent(event, taskId) {
     const title = taskById(taskId)?.title ?? 'the task';
     const text = {
-        questions: `${event.fromRunner ? 'The runner' : 'The agent'} asks a question about ${title}. The question is at the top of the task.`,
+        questions: `${event.fromRunner ? 'Approval' : 'Answer'} needed for ${title}. Open the task to respond.`,
         'task.done': `${title} is done.`,
         'task.skipped': `${title} was skipped: ${event.reason}`,
         'checks.failed': `A check failed for ${title}. The agent gets a repair round.`,
@@ -1399,7 +1477,7 @@ function prose(text) {
 
     for (const match of text.matchAll(/`([^`\n]+)`|\*\*([^*\n]+)\*\*/g)) {
         if (match.index > last) out.push(text.slice(last, match.index));
-        out.push(match[1] !== undefined ? h('code', { class: 'ic' }, match[1]) : h('strong', {}, match[2]));
+        out.push(match[1] !== undefined ? h('code', { class: match[1].length <= 40 ? 'ic short' : 'ic' }, match[1]) : h('strong', {}, match[2]));
         last = match.index + match[0].length;
     }
 
@@ -1514,8 +1592,11 @@ function rowOf(event) {
                 : row('message', '✎', 'Note', `${line.id} ${line.type}${line.file ? ` ${line.file}${line.line ? `:${line.line}` : ''}` : ''}${who}: ${line.text}`, 'agent',
                     { body: () => [chip('status', `${line.id} · ${line.type}`), ...(line.file ? [part('cmd', `${line.file}${line.line ? `:${line.line}` : ''} `)] : []), ...prose(String(line.text ?? ''))] });
         }
-        case 'questions': return row('you', '?', 'Question', `${event.fromRunner ? 'The runner asks' : 'The agent asks'}:\n${event.questions.map((question) => `- ${question.question}`).join('\n')}`, 'agent',
-            { body: () => [chip('you', event.fromRunner ? 'the runner asks' : 'the agent asks'), ...event.questions.flatMap((question) => ['\n', ...prose(question.question)])] });
+        case 'questions': {
+            const text = event.questions.map(({ question }) => event.questions.length > 1 ? `- ${question}` : question).join('\n');
+
+            return row('you', '?', event.fromRunner ? 'Approval request' : 'Question', text, 'agent', { body: () => prose(text) });
+        }
         case 'answered': return row('you', '✉', 'You', `You answered: ${event.answer}`, 'agent', { body: () => [chip('you', 'you answered'), ...prose(String(event.answer ?? ''))] });
         case 'steer': return row('you', '✉', 'You', `Your message${event.now ? ' (deliver now)' : ''}: ${event.text}`, 'agent', { body: () => [chip('you', event.now ? 'your message, now' : 'your message'), ...prose(String(event.text ?? ''))] });
         case 'steer.delivered': return row('note', '✉', 'Runner', 'The agent received your message.', 'agent');
@@ -1802,7 +1883,7 @@ function gateProgress(expectedCandidate = null) {
 
 /**
  * Returns the active post-intervention or publication activity currently underway, or null when idle.
- * Drives the masthead sky, headline, live timer, and full-width status card seamlessly across clicks and reloads.
+ * The run header and progress panel use this state.
  */
 function activeActivity() {
     syncLocalAction();
@@ -1925,7 +2006,7 @@ function activeActivity() {
 function nowLine(activity = activeActivity()) {
     const run = view?.run;
 
-    if (!run) return 'This repository has no run yet. Start one with lad run, and this page shows it.';
+    if (!run) return '';
 
     if (activity) {
         const short = activity.candidate ? activity.candidate.slice(0, 8) : null;
@@ -1998,6 +2079,8 @@ function renderNow() {
     const line = nowLine(activity);
 
     if ($('now').textContent !== line) $('now').textContent = line;
+    // The progress card under the band says the same while the runner works on a request, so the band does not say it twice.
+    $('now').hidden = Boolean(activity);
 
     const elapsedEl = $('intervention-elapsed');
 
@@ -2047,7 +2130,7 @@ function headlineParts(activity = activeActivity()) {
 
     switch (asks ? 'needs_input' : run.status) {
         case 'running': return ['Running task ', number, ` of ${total}`];
-        case 'needs_input': return ['Task ', number, ' needs your answer'];
+        case 'needs_input': return [active?.runnerQuestion ? 'Waiting for your approval' : 'Waiting for your answer'];
         case 'held': return [done, ` of ${total} done; the branch waits for you`];
         case 'stopped': return ['Stopped at task ', number, ` of ${total}`];
         case 'paused': return ['Paused at task ', number, ` of ${total}`];
@@ -2078,325 +2161,97 @@ function keepFocus(container, draw) {
 /** True while the user works in a field of the container: the page then waits with a redraw. */
 const busyIn = (container) => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName) && container.contains(document.activeElement);
 
-/* ---------- the sky ---------- */
-
-/*
- * A fragment shader draws the sunset behind the logo: a glow whose edge is bent by slow noise, soft rays that turn
- * around the sun, and paper grain. The glow's three colors and its energy come from the run's state and blend when
- * the state changes. Each action of the agent makes the glow swell for a moment.
- *
- * The picture never costs the text its contrast: left of the text's right edge (u_edge), the shader holds its
- * brightness under a cap. It draws 30 frames a second at most, stops while the tab or the band is out of view, and
- * draws one still picture when the system asks for reduced motion.
- */
-const SKY_SHADER = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform vec2 u_res;
-uniform float u_time;
-uniform vec2 u_sun;
-uniform float u_radius;
-uniform float u_edge;
-uniform vec3 u_a;
-uniform vec3 u_b;
-uniform vec3 u_c;
-uniform float u_energy;
-uniform float u_pulse;
-
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-float fbm(vec2 p) {
-    float value = 0.0;
-    float weight = 0.5;
-    for (int i = 0; i < 4; i++) {
-        value += weight * noise(p);
-        p = p * 2.03 + vec2(17.0, 9.0);
-        weight *= 0.5;
-    }
-    return value;
-}
-
-void main() {
-    vec2 px = gl_FragCoord.xy;
-    vec2 uv = px / u_res;
-    vec2 p = (px - u_sun) / u_radius;
-    float t = u_time * 0.04;
-
-    // The band's own color: forest, lighter toward the upper left.
-    vec3 col = mix(vec3(0.106, 0.161, 0.0), vec3(0.2, 0.286, 0.039), clamp(uv.y * 0.75 + (1.0 - uv.x) * 0.45, 0.0, 1.0));
-
-    // The glow. Slow noise bends the distance to the sun, so the glow's edge moves like haze.
-    vec2 q = p * 1.5 + vec2(t, -0.6 * t);
-    vec2 bend = vec2(fbm(q + vec2(0.0, 1.7)), fbm(q + vec2(5.2, 1.3))) - 0.5;
-    float d = length(vec2(p.x * 0.8, p.y) + bend * (0.28 + 0.2 * u_energy)) / (1.0 + 0.05 * u_pulse);
-
-    col = mix(col, u_c, 0.6 * smoothstep(1.45, 0.4, d));
-    col = mix(col, u_b, 0.9 * smoothstep(0.9, 0.16, d));
-    col = mix(col, u_a, smoothstep(0.46, 0.04, d));
-
-    // Soft rays that turn slowly around the sun. They meet in a point behind the logo's "a"; close to that point
-    // they fade out, so no sharp point shows through a gap between the letters. The noise is read along a circle
-    // around the sun, not along the angle itself: the angle jumps from +pi to -pi on the line left of the sun, and
-    // noise read along it drew a horizontal seam there.
-    float turn = atan(p.y, p.x) + t * 0.35;
-    float rays = smoothstep(0.52, 0.95, fbm(vec2(cos(turn), sin(turn)) * 2.5 + vec2(3.0, t * 0.5)));
-    col += u_b * rays * smoothstep(1.7, 0.35, d) * smoothstep(0.04, 0.3, length(p)) * (0.07 + 0.09 * u_energy + 0.1 * u_pulse);
-
-    // Where the band's text stands, the picture stays dark enough to read on: its luminance is held under 0.04,
-    // which gives the dimmest text of the band more than 4.5:1. To the right of the text the limit opens slowly,
-    // along a line that the same noise bends, so the dark part ends like haze and not like a wall.
-    float light = dot(pow(max(col, 0.0), vec3(2.2)), vec3(0.2126, 0.7152, 0.0722));
-    float start = u_edge + (0.14 + 0.25 * bend.x) * u_radius;
-    float open = smoothstep(start, start + 0.95 * u_radius, px.x);
-    float cap = mix(0.04, 1.5, open * open);
-    col *= pow(min(1.0, cap / max(light, 0.0001)), 1.0 / 2.2);
-
-    // Paper grain.
-    col += (hash(px) - 0.5) * 0.05;
-    gl_FragColor = vec4(col, 1.0);
-}`;
-const SKIES = {
-    running: { a: '#e45c10', b: '#f2b635', c: '#808a1c', energy: 1 },
-    waiting: { a: '#f2b635', b: '#ece2ce', c: '#808a1c', energy: 0.3 },
-    failed: { a: '#a3300b', b: '#e45c10', c: '#603c0c', energy: 0.15 },
-    done: { a: '#f2b635', b: '#c9d36a', c: '#566416', energy: 0.6 },
-    none: { a: '#8a7a1c', b: '#566416', c: '#33490a', energy: 0.2 },
-};
-const SKY_OF_STATUS = { running: 'running', needs_input: 'waiting', held: 'waiting', paused: 'waiting', stopped: 'waiting', failed: 'failed', blocked: 'failed', done: 'done', abandoned: 'none' };
-const rgb = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
-
-/** How far right the band's text reaches, in CSS pixels from the left edge of the band's screen (inside its frame). */
-function textEdge() {
-    const band = $('masthead').getBoundingClientRect();
-    const blocks = [...$('masthead').querySelector('.masthead-inner').children].map((block) => block.getBoundingClientRect()).filter((box) => box.width > 0);
-
-    return Math.max(0, ...blocks.map((box) => box.right)) - band.left - $('masthead').clientLeft;
-}
-
-/** Starts the shader on the band's canvas. Returns null when the browser has no WebGL; the CSS gradient then stays. */
-function startSky() {
-    const canvas = $('sky');
-    const masthead = $('masthead');
-    let gl = null;
-
-    try {
-        // The drawing is kept between frames, so a still picture stays when the loop rests.
-        gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
-    } catch {
-        gl = null;
-    }
-
-    if (!gl) return null;
-
-    const compile = (type, source) => {
-        const shader = gl.createShader(type);
-
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-
-        return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
-    };
-    const vertex = compile(gl.VERTEX_SHADER, 'attribute vec2 corner; void main() { gl_Position = vec4(corner, 0.0, 1.0); }');
-    const fragment = compile(gl.FRAGMENT_SHADER, SKY_SHADER);
-    const program = gl.createProgram();
-
-    if (!vertex || !fragment) return null;
-
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-
-    gl.useProgram(program);
-    // One triangle that covers the canvas.
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(gl.getAttribLocation(program, 'corner'));
-    gl.vertexAttribPointer(gl.getAttribLocation(program, 'corner'), 2, gl.FLOAT, false, 0, 0);
-
-    const uniform = Object.fromEntries(['res', 'time', 'sun', 'radius', 'edge', 'a', 'b', 'c', 'energy', 'pulse'].map((name) => [name, gl.getUniformLocation(program, `u_${name}`)]));
-    const shade = (sky) => ({ a: rgb(sky.a), b: rgb(sky.b), c: rgb(sky.c), energy: sky.energy });
-    let target = shade(SKIES.none);
-    const now = shade(SKIES.none);
-    const place = { sun: [0, 0], radius: 1, edge: 0 };
-    /** How much the agent's last actions ask the glow to swell, and how much it swells now. The second follows the first softly. */
-    let wish = 0;
-    let pulse = 0;
-    let last = 0;
-    let painted = 40;
-    let inView = true;
-    let lost = false;
-    let frame = 0;
-
-    /** Reads where the logo and the text stand, and sizes the canvas. The shader counts in device pixels from the lower left. */
-    function measure() {
-        const ratio = Math.min(devicePixelRatio || 1, 1.5);
-        // The canvas fills the band inside its frame, so the canvas's own box is the one the shader counts in.
-        const band = canvas.getBoundingClientRect();
-        const logo = $('mark').getBoundingClientRect();
-        const mark = logo.width > 0 ? logo : band;
-        // The point behind the logo's "a" where the rays meet, as fractions of the logo's box; without the logo, the band's lower middle.
-        const [across, down] = logo.width > 0 ? $('mark').dataset.sun.split(' ').map(Number) : [0.5, 1];
-        const edge = textEdge();
-        const [width, height] = [Math.max(1, Math.round(band.width * ratio)), Math.max(1, Math.round(band.height * ratio))];
-
-        const resized = canvas.width !== width || canvas.height !== height;
-
-        if (resized) {
-            canvas.width = width;
-            canvas.height = height;
-            gl.viewport(0, 0, width, height);
-        }
-
-        place.sun = [(mark.left + mark.width * across - band.left) * ratio, (band.bottom - mark.top - mark.height * down) * ratio];
-        place.radius = Math.max(1, mark.width * 2.1 * ratio);
-        place.edge = edge * ratio;
-        masthead.style.setProperty('--edge', `${Math.round(edge)}px`);
-
-        // A canvas that changes its size loses its picture; it is drawn again at once, so no empty frame shows.
-        if (resized) paint(painted);
-    }
-
-    function paint(seconds) {
-        if (lost) return;
-
-        painted = seconds;
-        gl.uniform2f(uniform.res, canvas.width, canvas.height);
-        gl.uniform1f(uniform.time, seconds);
-        gl.uniform2f(uniform.sun, place.sun[0], place.sun[1]);
-        gl.uniform1f(uniform.radius, place.radius);
-        gl.uniform1f(uniform.edge, place.edge);
-        gl.uniform3fv(uniform.a, now.a);
-        gl.uniform3fv(uniform.b, now.b);
-        gl.uniform3fv(uniform.c, now.c);
-        gl.uniform1f(uniform.energy, now.energy);
-        gl.uniform1f(uniform.pulse, pulse);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
-
-    /** With reduced motion there is no loop: the picture is drawn once, in its final colors, each time something changes. */
-    function still() {
-        Object.assign(now, { a: [...target.a], b: [...target.b], c: [...target.c], energy: target.energy });
-        wish = 0;
-        pulse = 0;
-        paint(40);
-    }
-
-    function tick(time) {
-        frame = requestAnimationFrame(tick);
-
-        if (document.hidden || !inView || time - last < 33) return;
-
-        const step = Math.min(0.1, (time - last) / 1000);
-        const ease = 1 - Math.exp(-step * 2.2);
-
-        last = time;
-
-        for (const key of ['a', 'b', 'c']) {
-            for (let channel = 0; channel < 3; channel += 1) now[key][channel] += (target[key][channel] - now[key][channel]) * ease;
-        }
-
-        now.energy += (target.energy - now.energy) * ease;
-        wish *= Math.exp(-step * 2.2);
-        pulse += (wish - pulse) * (1 - Math.exp(-step * 7));
-        paint(time / 1000);
-    }
-
-    function run() {
-        cancelAnimationFrame(frame);
-        measure();
-        if (reducedMotion.matches) still();
-        else frame = requestAnimationFrame(tick);
-    }
-
-    canvas.addEventListener('webglcontextlost', (event) => {
-        // The browser took the graphics context away; the CSS gradient takes over.
-        event.preventDefault();
-        lost = true;
-        cancelAnimationFrame(frame);
-        masthead.classList.remove('gl');
-    });
-    new ResizeObserver(() => {
-        measure();
-        if (reducedMotion.matches) still();
-    }).observe(masthead);
-    new IntersectionObserver((entries) => { inView = entries.at(-1).isIntersecting; }).observe(canvas);
-    reducedMotion.addEventListener('change', run);
-    masthead.classList.add('gl');
-    run();
-
-    return {
-        /** The run's state gives the sky its colors. */
-        set(status) {
-            target = shade(SKIES[SKY_OF_STATUS[status] ?? 'none']);
-            measure();
-            if (reducedMotion.matches) still();
-        },
-        /** The agent did something: the glow swells for a moment. It rises over a fifth of a second, not at once. */
-        pulse() {
-            if (!reducedMotion.matches) wish = Math.min(1, wish + 0.5);
-        },
-    };
-}
-
-const sky = startSky();
-
 /* ---------- the top band ---------- */
 
-/** The browser tab's icon: the arch, with its center in the color of the run's state. */
+/**
+ * The browser tab's icon: the arch. Its ground is Forest while the run is in order, Sneeze when the run waits for
+ * the user, and Tobiko when it failed, so the tab says whose turn it is among other tabs. The arch's center is lit
+ * while the run works.
+ */
 function tabIcon(status) {
-    const core = ICON_CORES[status] ?? '#4b5d16';
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='#223300'/><path d='M4 32V17a12 12 0 0 1 24 0v15z' fill='#ece2ce'/><path d='M8.5 32V17a7.5 7.5 0 0 1 15 0v15z' fill='#f2b635'/><path d='M12.5 32V17a3.5 3.5 0 0 1 7 0v15z' fill='${core}'/></svg>`;
+    const yours = ['needs_input', 'held', 'paused', 'stopped'].includes(status);
+    const failed = status === 'failed' || status === 'blocked';
+    const ground = yours ? '#f2b635' : failed ? '#e45c10' : '#223300';
+    const [outer, middle, core] = yours ? ['#223300', '#ffe9a8', '#223300']
+        : failed ? ['#223300', '#ffd9bf', '#223300']
+            : ['#ece2ce', '#8ea23a', status === 'running' ? '#c5dc74' : '#223300'];
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='${ground}'/><path d='M4 32V17a12 12 0 0 1 24 0v15z' fill='${outer}'/><path d='M8.5 32V17a7.5 7.5 0 0 1 15 0v15z' fill='${middle}'/><path d='M12.5 32V17a3.5 3.5 0 0 1 7 0v15z' fill='${core}'/></svg>`;
 
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** True for a task whose record says that it runs while no process drives the run: it stands still until the user resumes the run. */
+const stalled = (task) => task.status === 'running' && unreachable();
+
+/** The band's progress: one segment for each task, in the tasks' order, with a space between two punch lists. */
+function renderStrip(run) {
+    const lists = (run?.punchLists ?? []).filter((list) => list.tasks.length > 0);
+    const total = lists.reduce((sum, list) => sum + list.tasks.length, 0);
+    // An abandoned run keeps the tasks it finished; what it left is unlit.
+    const over = run?.status === 'abandoned';
+    const segments = total > 1 ? lists.flatMap((list, index) => [
+        ...(index > 0 ? [['list-gap', '']] : []),
+        ...list.tasks.map((task) => [`s-${over && task.status !== 'done' ? 'pending' : stalled(task) ? 'stopped' : task.status}`, `${task.title}: ${stalled(task) ? 'no process drives it' : STATUS_WORDS[task.status] ?? task.status}`]),
+    ]) : [];
+    const signature = JSON.stringify(segments);
+    const strip = $('strip');
+
+    if (strip.dataset.key === signature) return;
+
+    strip.dataset.key = signature;
+
+    // A segment that stays keeps its element, so a change of its state moves from the old colour to the new one.
+    while (strip.children.length > segments.length) strip.lastElementChild.remove();
+    segments.forEach(([className, title], index) => {
+        const segment = strip.children[index] ?? strip.appendChild(document.createElement('li'));
+
+        if (segment.className !== className) segment.className = className;
+        if (segment.title !== title) segment.title = title;
+    });
+}
+
+/* ---------- the beat ---------- */
+
+let lastBeat = 0;
+
+/** A ring leaves each lit lamp when the agent acts, so the lamps move only when the run does. */
+function beat() {
+    const now = Date.now();
+
+    if (reducedMotion.matches || document.hidden || now - lastBeat < 1100) return;
+
+    lastBeat = now;
+
+    const root = document.documentElement;
+
+    root.classList.remove('beat');
+    // The class comes back on the next frame, so the animation starts again.
+    requestAnimationFrame(() => root.classList.add('beat'));
 }
 
 function renderHeader() {
     const run = view?.run;
     const tasks = allTasks();
     const done = tasks.filter((task) => task.status === 'done').length;
-    const repository = (view?.repository ?? '').split('/').filter(Boolean).at(-1) ?? '';
     const activity = activeActivity();
     const stopping = stopPending();
     const parts = headlineParts(activity);
     const words = parts.map((piece) => (typeof piece === 'string' ? piece : piece.figure)).join('');
-    const status = activity ? 'running' : (activeTask()?.status === 'needs_input' && run?.status === 'running' ? 'needs_input' : (run?.status ?? 'none'));
+    // A run that no process drives does not work, whatever its record says: its lamp is the one of a run that waits for the user.
+    const status = activity ? 'running' : unreachable() ? 'stopped' : (activeTask()?.status === 'needs_input' && run?.status === 'running' ? 'needs_input' : (run?.status ?? 'none'));
 
     $('masthead').dataset.status = status;
-    if (sky) {
-        sky.set(status);
-    } else {
-        // Without the shader, the CSS gradient needs the text's right edge for its mask.
-        $('masthead').style.setProperty('--edge', `${Math.round(textEdge())}px`);
-    }
-    const eyebrow = ['LAD Stack', repository, ...(run?.punchLists ?? []).map((list) => list.id)].filter(Boolean).join(' · ');
-
-    // A text is written only when it changed, so a refresh with nothing new touches nothing.
-    if ($('eyebrow').textContent !== eyebrow) $('eyebrow').textContent = eyebrow;
+    // A number in the headline stands in the italic, so the count is the first thing the eye finds.
     if ($('headline').textContent !== words) $('headline').replaceChildren(...parts.map((piece) => (typeof piece === 'string' ? piece : h('em', {}, piece.figure))));
+    const progress = tasks.length > 1 && !['held', 'done'].includes(run?.status) ? `${done} of ${tasks.length} tasks done` : '';
+
+    if ($('progress-text').textContent !== progress) $('progress-text').textContent = progress;
+    renderStrip(run);
     renderNow();
     document.title = `${words} · LAD Stack`;
     if ($('favicon').dataset.status !== status) {
         $('favicon').dataset.status = status;
         $('favicon').href = tabIcon(status);
-    }
-
-    // The arches are drawn again only when a task's state changed.
-    const arches = tasks.map((task) => `${task.status}:${task.title}`).join('\n');
-
-    if ($('progress').dataset.key !== arches) {
-        $('progress').dataset.key = arches;
-        $('progress').replaceChildren(...tasks.map((task) => h('li', { class: `s-${task.status}`, title: `${task.title}: ${STATUS_WORDS[task.status] ?? task.status}` })));
-        $('progress-text').textContent = tasks.length ? `${done} of ${tasks.length} tasks done` : '';
     }
 
     const hadFocus = document.activeElement;
@@ -2427,9 +2282,11 @@ function renderHeader() {
     renderIntervention(activity);
 
     const notice = $('notice');
+    const reason = run?.reason;
+    const answerHint = status === 'needs_input' && activeTask()?.questions?.length > 0 && reason?.endsWith('; see lad status, then lad answer');
     const text = unreachable()
         ? 'The page shows this run, but it can\'t change it: no process is recorded for the run. An older runner started it, or its process stopped. A message, a settings change, and a stop need a run that the present runner drives. If the process stopped, run lad resume in a terminal.'
-        : run && run.reason && run.status !== 'running' && !isTerminalRunStatus(run.status) ? run.reason : null;
+        : reason && run.status !== 'running' && !isTerminalRunStatus(run.status) && !answerHint ? reason : null;
     // A start from this page that has no run yet. It comes first: the run that shows is the one before it.
     const start = view?.start ?? null;
     const startText = start?.status === 'failed'
@@ -2639,6 +2496,8 @@ function renderMerge(held) {
 
     container.hidden = false;
     if (container.dataset.group !== `${pending.group}:${pending.revision}`) {
+        const fact = (name, value, code = false) => (value ? [h('dt', {}, name), h('dd', { class: code ? 'cmd' : null }, code ? value : richProse(String(value)))] : []);
+
         container.dataset.group = `${pending.group}:${pending.revision}`;
         container.replaceChildren(...pending.subjects.map((subject, idx) => {
             const prior = subject.priorDecision ?? null;
@@ -2652,12 +2511,11 @@ function renderMerge(held) {
 
             return h('fieldset', { class: 'critical-item', 'data-subject': subject.subjectKey },
                 h('legend', {}, `${subject.findingId} (${subject.task}) — ${subject.title}${subject.disputed ? ' (disputed)' : ''}`),
-                h('p', {}, `Origin: ${subject.subjectKey} · Location: ${subject.location}`),
                 ...(priorNote ? [h('p', { class: 'critical-prior' }, priorNote)] : []),
-                ...(subject.affects ? [h('p', {}, `Affects: ${subject.affects}`)] : []),
-                ...(subject.trigger ? [h('p', {}, `Trigger: ${subject.trigger}`)] : []),
-                ...(subject.consequence ? [h('p', {}, `Consequence: ${subject.consequence}`)] : []),
-                h('p', {}, `Evidence: ${subject.evidence}`),
+                // The facts stand in two columns, name and value, so the eye finds the same fact at the same place in each finding.
+                h('dl', { class: 'critical-facts' },
+                    fact('Origin', subject.subjectKey, true), fact('Location', subject.location, true), fact('Affects', subject.affects),
+                    fact('Trigger', subject.trigger), fact('Consequence', subject.consequence), fact('Evidence', subject.evidence)),
                 h('div', { class: 'critical-choices' },
                     h('label', {}, h('input', { type: 'radio', name: `choice-${idx}`, value: 'Accept', required: true, checked: priorAccept }), ' Accept for this candidate'),
                     h('label', {}, h('input', { type: 'radio', name: `choice-${idx}`, value: 'Fix', required: true }), ' Fix before merging')),
@@ -2735,15 +2593,16 @@ function renderAbandon(run) {
 
 function renderLists() {
     const lists = view?.run?.punchLists ?? [];
-    const signature = JSON.stringify([selected, ledger ? [ledgerCount('offered'), ledgerNotes().length] : null, punchListData ? punchListEntries().map((entry) => [entry.file, entry.status]) : null, lists.map((list) => [list.id, list.status, list.branch, list.tasks.map((task) => [task.id, task.status, task.title, task.profile, task.effort, task.turns, task.rounds])])]);
+    const activeKey = !isTerminalRunStatus(view?.run?.status) ? activeTaskKey() : null;
+    const signature = JSON.stringify([selected, unreachable(), ledger ? [ledgerCount('offered'), ledgerCount('judge'), ledgerNotes().length] : null, punchListData ? punchListEntries().map((entry) => [entry.file, entry.status]) : null, lists.map((list) => [list.id, list.status, list.branch, list.tasks.map((task) => [task.id, task.status, task.title, task.runnerQuestion, task.turns, task.rounds])])]);
 
     if (signature === signatures.lists) return;
 
     signatures.lists = signature;
-    keepFocus($('lists'), () => $('lists').replaceChildren(ledgerEntry(), punchListsEntry(), ...lists.map(listBlock)));
+    keepFocus($('lists'), () => $('lists').replaceChildren(ledgerEntry(), punchListsEntry(), ...lists.map((list) => listBlock(list, activeKey))));
 }
 
-function listBlock(list) {
+function listBlock(list, activeKey) {
     const done = list.tasks.filter((task) => task.status === 'done').length;
     const anySelected = list.tasks.some((task) => taskKey(task) === selected);
     const lKey = listKey(list);
@@ -2751,27 +2610,44 @@ function listBlock(list) {
     return h('details', { class: 'list', open: listOpen[lKey] ?? !narrow.matches, ontoggle: (event) => { listOpen[lKey] = event.currentTarget.open; } },
         h('summary', {},
             h('span', { class: 'list-name' }, h('span', { class: 'vh' }, 'Punch list '), list.id),
+            // The branch is an identifier the user needs for git, so it shows; the screen reader has it in the facts.
+            list.branch ? h('span', { class: 'list-branch', 'aria-hidden': 'true' }, list.branch) : null,
+            LIST_BADGES.includes(list.status) ? h('span', { class: `pill s-${list.status}`, 'aria-hidden': 'true' }, `${STATUS_WORDS[list.status].charAt(0).toUpperCase()}${STATUS_WORDS[list.status].slice(1)}`) : null,
             h('span', { class: 'list-facts' }, `${done} of ${plural(list.tasks.length, 'task', 'tasks')} done · ${STATUS_WORDS[list.status] ?? list.status} · branch ${list.branch}`)),
-        // The branch, printed up the tray's spine; the line above says it to a screen reader.
-        h('code', { class: 'branch', 'aria-hidden': 'true', title: list.branch }, list.branch),
-        h('ol', { class: 'tasks', onkeydown: moveInList }, list.tasks.map((task, index) => h('li', {}, taskButton(task, index, anySelected ? taskKey(task) === selected : index === 0)))),
+        h('ol', { class: 'tasks', role: 'list', onkeydown: moveInList }, list.tasks.map((task, index) => {
+            const key = taskKey(task);
+
+            return h('li', {}, taskButton(task, anySelected ? key === selected : index === 0, key === activeKey));
+        })),
     );
 }
 
-function taskButton(task, index, tabStop) {
+/** The states of a punch list that get a badge: the ones that need the user. A list that runs or is done shows on its rail. */
+const LIST_BADGES = ['held', 'paused', 'stopped', 'failed', 'blocked'];
+/** The states of a task that show in words in the list. The mark and the ticks say the others. */
+const TASK_WORDS = ['needs_input', 'held', 'paused', 'stopped', 'failed', 'blocked'];
+
+function taskButton(task, tabStop, inHand) {
     const key = taskKey(task);
+    const waitingForApproval = task.status === 'needs_input' && task.runnerQuestion;
+    const status = waitingForApproval ? 'waiting for approval' : stalled(task) ? 'no process drives it' : STATUS_WORDS[task.status] ?? task.status;
+    const words = `${status.charAt(0).toUpperCase()}${status.slice(1)}`;
+    const turns = task.turns ? plural(task.turns, 'turn', 'turns') : '';
+    // Only the task in hand works, waits, or failed. A run that ended keeps its tasks' last states, and those show as not done.
+    const state = !inHand && !['done', 'pending'].includes(task.status) ? 'pending' : stalled(task) ? 'stopped' : task.status;
+    const shown = inHand && TASK_WORDS.includes(state);
 
     return h('button', {
-        type: 'button', class: `task s-${task.status}`, 'aria-current': key === selected ? 'true' : null,
+        type: 'button', class: `task s-${state}`, 'aria-current': key === selected ? 'true' : null,
         tabindex: tabStop ? '0' : '-1', 'data-key': `task:${key}`, onclick: () => choose(key),
     },
-        h('span', { class: 'badge', 'aria-hidden': 'true' }, pad(index + 1)),
-        h('span', { class: 'task-text' },
-            h('span', { class: 'name' }, task.title),
-            h('span', { class: 'facts' }, `${STATUS_WORDS[task.status] ?? task.status} · ${task.profile} at ${task.effort}${task.turns ? ` · ${plural(task.turns, 'turn', 'turns')}` : ''}`),
-            // One tick for each turn; while the task runs, its last tick is lit.
-            task.turns ? h('span', { class: 'ticks', 'aria-hidden': 'true' },
-                Array.from({ length: Math.min(task.turns, 40) }, (_, turn) => h('i', { class: task.status === 'running' && turn === task.turns - 1 ? 'live' : null }))) : null),
+        h('span', { class: 'node', 'aria-hidden': 'true' }),
+        h('span', { class: 'name' }, task.title),
+        shown ? h('span', { class: 'facts' }, words) : null,
+        h('span', { class: 'vh' }, shown ? (turns ? `, ${turns}` : '') : `${words}${turns ? ` · ${turns}` : ''}`),
+        // One tick for each turn says in form what "3 turns" says in words.
+        task.turns ? h('span', { class: 'ticks', 'aria-hidden': 'true', title: turns },
+            Array.from({ length: Math.min(task.turns, 60) }, (_, index) => h('i', { class: state === 'running' && index === task.turns - 1 ? 'live' : null }))) : null,
     );
 }
 
@@ -3144,7 +3020,8 @@ function makeTimeTexture(THREE, label, textHex, maxAnisotropy) {
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = textHex;
-    ctx.font = '500 66px "JetBrains Mono", ui-monospace, monospace';
+    // A time on the chart's axis is a label, so it takes the text face, as the page's other labels do.
+    ctx.font = '600 62px "Instrument Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, canvas.width / 2, canvas.height * 0.54);
@@ -4045,11 +3922,12 @@ function createRidge3DStage(THREE, ariaLabel) {
             stemMesh.renderOrder = 60;
             contentGroup.add(stemMesh);
 
-            const goldColor = new THREE.Color('#f2b635');
+            // The ring at "now" is a lit lamp: the colour of a task that works.
+            const liveColor = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--live').trim() || '#5f8a12');
             const ringGeo = new THREE.TorusGeometry(0.115, 0.038, 16, 36);
             const ringMat = new THREE.MeshStandardMaterial({
-                color: goldColor,
-                emissive: goldColor,
+                color: liveColor,
+                emissive: liveColor,
                 emissiveIntensity: 0.38,
                 roughness: 0.28,
                 metalness: 0.04,
@@ -4460,6 +4338,7 @@ function drawSvgChart(task, box, data, kinds, ariaLabel) {
 
 function activityPanel(task) {
     const key = taskKey(task);
+    const model = profileById(task.profile)?.model ?? task.profile;
     const term = h('div', { class: 'term' },
         agentBar(key),
         h('div', { class: 'term-foot' },
@@ -4469,9 +4348,9 @@ function activityPanel(task) {
                     if (shownFeed()) shownFeed().list.dataset.show = show;
                 }, { dark: true, key: 'show' }),
                 longSwitch()),
-            h('div', { class: `nameplate s-${task.status}` },
-                h('span', { class: 'lamp-dot', role: 'img', 'aria-label': STATUS_WORDS[task.status] ?? task.status }),
-                h('span', { title: task.profile }, task.profile))),
+            h('dl', { class: 'nameplate' },
+                h('div', {}, h('dt', {}, 'Task model'), h('dd', { class: 'mono' }, model)),
+                h('div', {}, h('dt', {}, 'Thinking'), h('dd', {}, task.effort)))),
     );
 
     showFeed(task, term);
@@ -4744,8 +4623,16 @@ function roundTable(round, number) {
         ];
     });
 
-    return table(h('span', {}, `Round ${number}`, h('span', { class: 'hint' }, ` · started ${clock(round.at)} · ${OUTCOME_WORDS[round.outcome]}`)), ['Command', 'Started', 'Took', 'Result'], rows);
+    return table(roundName(round, number), ['Command', 'Started', 'Took', 'Result'], rows);
 }
+
+/** A round's name, as its table's caption and as the line that opens an earlier round: its number, its start, and how it ended. */
+function roundName(round, number, count = null) {
+    return h('span', { class: 'round-name' }, `Round ${number}`,
+        h('span', { class: 'hint' }, ` · started ${clock(round.at)} · `, h('span', { class: OUTCOME_CLASSES[round.outcome] ?? null }, OUTCOME_WORDS[round.outcome]), count === null ? '' : ` · ${plural(count, 'command', 'commands')}`));
+}
+
+const OUTCOME_CLASSES = { running: 'busy', passed: 'yes', failed: 'no' };
 
 function checksPanel(task) {
     const rounds = checkRounds(task);
@@ -4755,7 +4642,7 @@ function checksPanel(task) {
         total === 0 ? h('p', { class: 'hint' }, 'The runner has run no check command for this task yet.') : null,
         rounds.map((round, index) => (index === 0
             ? h('section', { class: 'round' }, roundTable(round, total - index))
-            : h('details', { class: 'round' }, h('summary', {}, `Round ${total - index} · started ${clock(round.at)} · ${OUTCOME_WORDS[round.outcome]} · ${plural(round.commands.length, 'command', 'commands')}`), roundTable(round, total - index)))),
+            : h('details', { class: 'round' }, h('summary', {}, roundName(round, total - index, round.commands.length)), roundTable(round, total - index)))),
         (task.failures ?? []).length && task.status !== 'done' ? [h('h3', {}, 'Failures the agent must repair'), task.failures.map((failure) => h('pre', {}, failure))] : null,
         (task.proofs ?? []).length ? [h('h3', {}, 'Tests run again on the task\'s start commit'), table(null, ['For', 'ID', 'On the start commit'], task.proofs.map((proof) => [
             proof.subject, [proof.id, 'cmd'], proofWords(proof),
@@ -4803,7 +4690,7 @@ function notesPanel(task) {
                 h('span', { class: `tag${note.type === 'candidate' ? ' warm' : ''}` }, note.type),
                 note.file ? h('code', {}, note.line ? `${note.file}:${note.line}` : note.file) : null,
                 note.agent && note.agent !== 'main' ? h('span', { class: 'hint' }, note.agent) : null),
-            h('p', {}, note.text),
+            h('p', {}, richProse(String(note.text ?? ''))),
             note.status === 'open' ? null : h('p', { class: 'hint' }, `${NOTE_CLOSINGS[note.status] ?? note.status}: ${note.reason ?? ''}`),
         ))) : (notes.length ? h('p', { class: 'hint' }, 'Every note is closed.') : null),
     ];
@@ -4813,6 +4700,10 @@ function notesPanel(task) {
 const findingCount = (task) => new Set([...(task.result?.findings ?? []).map((finding) => finding.id), ...(task.result?.findingReview ?? []).map((review) => review.finding)]).size;
 
 const REVIEW_STATUS = { fixed: ['✓ fixed', 'yes'], disputed: ['✗ disputed', 'open'], open: ['○ open', 'open'] };
+/** The class of a severity's tag, the same wherever a finding shows: a grave one is hot, a medium one warm. */
+const severityTag = (severity) => (severity === 'critical' || severity === 'high' ? ' hot' : severity === 'medium' ? ' warm' : '');
+/** A text of the agent in a table cell or a list: its marked code and its strong words show as such. */
+const rich = (text) => h('span', {}, richProse(String(text ?? '')));
 
 function findingsPanel(task) {
     const findings = task.result?.findings ?? [];
@@ -4829,9 +4720,9 @@ function findingsPanel(task) {
 
     return [...settled, ...(settled.length ? [h('h3', {}, 'Fixed and found')] : []), table(null, ['ID', 'Severity', 'Likelihood', 'Finding', 'Fixed', 'Proof test'], findings.map((finding) => [
         [finding.id ?? '', 'cmd'],
-        h('span', { class: `tag${finding.severity === 'critical' || finding.severity === 'high' ? ' hot' : finding.severity === 'medium' ? ' warm' : ''}` }, finding.severity ?? ''),
+        h('span', { class: `tag${severityTag(finding.severity)}` }, finding.severity ?? ''),
         finding.likelihood ?? '',
-        h('div', {}, h('div', {}, finding.title), h('div', { class: 'hint cmd' }, finding.location ?? ''), finding.conditions ? h('div', { class: 'hint' }, `Needs: ${finding.conditions}`) : null),
+        h('div', {}, h('div', {}, richProse(String(finding.title ?? ''))), h('div', { class: 'hint cmd' }, finding.location ?? ''), finding.conditions ? h('div', { class: 'hint' }, `Needs: ${finding.conditions}`) : null),
         finding.fixed ? ['✓ fixed', 'yes'] : ['○ open', 'open'],
         [finding.proofTest ?? '', 'cmd'],
     ]))];
@@ -4847,31 +4738,31 @@ function resultPanel(task) {
         h('h3', {}, 'Goal'), h('p', {}, task.goal || '—'),
         task.skipped ? [h('h3', {}, 'Skipped'), h('p', {}, task.skipped)] : null,
         result ? [
-            h('h3', {}, 'Summary'), h('p', { style: 'white-space: pre-wrap' }, result.summary),
+            h('h3', {}, 'Summary'), h('div', { class: 'prose' }, proseBlocks(result.summary)),
             h('h3', {}, 'Playbook steps'),
-            table(null, ['Step', 'Status', 'Evidence'], (result.steps ?? []).map((step) => [[String(step.step), 'num'], step.status, step.evidence])),
+            table(null, ['Step', 'Status', 'Evidence'], (result.steps ?? []).map((step) => [[String(step.step), 'num'], step.status, rich(step.evidence)])),
             (result.decisions ?? []).length ? [h('h3', {}, 'Decisions made without you'), table(null, ['Decision', 'Chose', 'Other options', 'Why'], result.decisions.map((entry) => [
-                entry.decision, entry.chose, entry.options.filter((choice) => choice !== entry.chose).join('; '), entry.why,
+                rich(entry.decision), rich(entry.chose), rich(entry.options.filter((choice) => choice !== entry.chose).join('; ')), rich(entry.why),
             ]))] : null,
             (result.domainChecks ?? []).length ? [h('h3', {}, 'Domain checks'), table(null, ['Domain', 'Kind', 'Item', 'Note'], result.domainChecks.map((entry) => [
-                [entry.domain, 'cmd'], entry.kind === 'question' ? ['? question for you', ''] : ['✓ applied', 'yes'], entry.source ? h('div', {}, entry.item, h('div', { class: 'hint' }, entry.source)) : entry.item, entry.note,
+                [entry.domain, 'cmd'], entry.kind === 'question' ? ['? question for you', 'open'] : ['✓ applied', 'yes'], entry.source ? h('div', {}, rich(entry.item), h('div', { class: 'hint' }, entry.source)) : rich(entry.item), rich(entry.note),
             ]))] : null,
             (result.requirementReview ?? []).length ? [h('h3', {}, 'Requirements, as the audit judged them'), table(null, ['Requirement', 'Verdict', 'Evidence', 'What its tests prove'], result.requirementReview.map((entry) => [
-                [entry.requirement, 'cmd'], VERDICT_CELLS[entry.verdict] ?? [entry.verdict, ''], entry.finding ? h('div', {}, entry.evidence, h('div', { class: 'hint' }, `Finding ${entry.finding}`)) : entry.evidence, entry.proves,
+                [entry.requirement, 'cmd'], VERDICT_CELLS[entry.verdict] ?? [entry.verdict, ''], entry.finding ? h('div', {}, rich(entry.evidence), h('div', { class: 'hint' }, `Finding ${entry.finding}`)) : rich(entry.evidence), rich(entry.proves),
             ]))] : null,
             (result.walk ?? []).length ? [h('h3', {}, 'The main story, walked through the code'), table(null, ['Step', 'Verdict', 'Evidence'], result.walk.map((entry, index) => [
-                `${index + 1}. ${entry.step}`, VERDICT_CELLS[entry.verdict] ?? [entry.verdict, ''], entry.finding ? h('div', {}, entry.evidence, h('div', { class: 'hint' }, `Finding ${entry.finding}`)) : entry.evidence,
+                rich(`${index + 1}. ${entry.step}`), VERDICT_CELLS[entry.verdict] ?? [entry.verdict, ''], entry.finding ? h('div', {}, rich(entry.evidence), h('div', { class: 'hint' }, `Finding ${entry.finding}`)) : rich(entry.evidence),
             ]))] : null,
             (result.brief ?? []).length ? [h('h3', {}, 'The audit brief'), table(null, ['Subject', 'Claim', 'Places', 'Questions for the audit'], result.brief.map((entry) => [
-                [entry.subject, 'cmd'], h('div', {}, entry.claim, h('div', { class: 'hint' }, `The code branches on: ${entry.conditions}`)), h('ul', {}, entry.loci.map((locus) => h('li', {}, h('code', {}, locus)))), h('ol', {}, entry.questions.map((question) => h('li', {}, question))),
+                [entry.subject, 'cmd'], h('div', {}, rich(entry.claim), h('div', { class: 'hint' }, `The code branches on: ${entry.conditions}`)), h('ul', {}, entry.loci.map((locus) => h('li', {}, h('code', {}, locus)))), h('ol', {}, entry.questions.map((question) => h('li', {}, rich(question)))),
             ]))] : null,
-            (result.story ?? []).length ? [h('h3', {}, 'The story for the audit to walk'), h('ol', {}, result.story.map((step) => h('li', {}, step)))] : null,
-            result.handoff ? [h('h3', {}, 'Handoff to later tasks'), h('p', { style: 'white-space: pre-wrap' }, result.handoff)] : null,
-            (result.notes ?? []).length ? [h('h3', {}, 'Follow-up notes'), h('ul', {}, result.notes.map((note) => h('li', {}, note)))] : null,
-            (result.guidanceUsed ?? []).length ? [h('h3', {}, 'Guidance the agent used'), h('ul', {}, result.guidanceUsed.map((entry) => h('li', {}, h('code', {}, entry.file), ` — ${entry.why}`)))] : null,
+            (result.story ?? []).length ? [h('h3', {}, 'The story for the audit to walk'), h('ol', { class: 'prose' }, result.story.map((step) => h('li', {}, rich(step))))] : null,
+            result.handoff ? [h('h3', {}, 'Handoff to later tasks'), h('div', { class: 'prose' }, proseBlocks(result.handoff))] : null,
+            (result.notes ?? []).length ? [h('h3', {}, 'Follow-up notes'), h('ul', { class: 'prose' }, result.notes.map((note) => h('li', {}, rich(note))))] : null,
+            (result.guidanceUsed ?? []).length ? [h('h3', {}, 'Guidance the agent used'), h('ul', { class: 'prose' }, result.guidanceUsed.map((entry) => h('li', {}, h('code', {}, entry.file), ' ', rich(entry.why))))] : null,
         ] : task.skipped ? null : h('p', { class: 'hint' }, 'The agent has not returned a result yet.'),
         h('h3', {}, 'Commits'),
-        (task.commits ?? []).length ? h('ul', {}, task.commits.map((commit) => h('li', {}, h('code', {}, commit.sha), ` ${commit.subject}`))) : h('p', { class: 'hint' }, 'No commit yet.'),
+        (task.commits ?? []).length ? h('ul', { class: 'commits' }, task.commits.map((commit) => h('li', {}, h('code', {}, commit.sha), h('span', {}, commit.subject)))) : h('p', { class: 'hint' }, 'No commit yet.'),
     ];
 }
 
@@ -4889,8 +4780,8 @@ function field(id, label, hint, select) {
 }
 
 function settingsPanel(task) {
-    if (isTerminalRunStatus(view?.run?.status)) return h('p', {}, `This task ran with ${describeSettings(task)}. A ${view.run.status === 'abandoned' ? 'retired' : 'finished'} run keeps its settings.`);
-    if (task.status === 'done') return h('p', {}, `This task ran with ${describeSettings(task)}. A finished task keeps its settings.`);
+    if (isTerminalRunStatus(view?.run?.status)) return h('p', {}, 'Settings are locked for runs that have ended.');
+    if (task.status === 'done') return h('p', {}, 'Settings are locked for finished tasks.');
 
     const isStarted = started(task);
     const tKey = taskKey(task);
@@ -5021,12 +4912,9 @@ function ledgerStatusLine(note) {
 function ledgerEntry() {
     const offered = ledgerCount('offered');
 
-    return h('div', { class: 'tray' },
-        h('button', { type: 'button', class: 'task ledger-entry', 'aria-current': selected === LEDGER ? 'true' : null, 'data-key': 'ledger', onclick: () => choose(LEDGER) },
-            h('span', { class: 'badge', 'aria-hidden': 'true' }, '✎'),
-            h('span', { class: 'task-text' },
-                h('span', { class: 'name' }, 'Notes ledger'),
-                h('span', { class: 'facts' }, ledger ? `${offered} offered${ledgerCount('judge') ? ` · ${ledgerCount('judge')} to judge` : ''} · ${ledgerNotes().length} in all` : 'Loading'))));
+    return h('button', { type: 'button', class: 'task', 'aria-current': selected === LEDGER ? 'true' : null, 'data-key': 'ledger', onclick: () => choose(LEDGER) },
+        h('span', { class: 'name' }, 'Notes ledger', offered ? h('span', { class: 'tab-count count', 'aria-hidden': 'true' }, String(offered)) : null),
+        h('span', { class: 'vh' }, ledger ? `${offered} offered${ledgerCount('judge') ? ` · ${ledgerCount('judge')} to judge` : ''} · ${ledgerNotes().length} in all` : 'Loading'));
 }
 
 function ledgerHead() {
@@ -5034,7 +4922,7 @@ function ledgerHead() {
     const runs = new Set(ledgerNotes().map((note) => note.runId)).size;
     const repository = (view?.repository ?? '').split('/').filter(Boolean).at(-1) ?? '';
 
-    return h('header', { class: 'card task-head' },
+    return h('header', { class: 'task-head' },
         h('div', { class: 'title-row' },
             h('p', { class: 'eyebrow' }, `Notes ledger · ${repository}`),
             h('h2', { id: 'task-title', tabindex: '-1' }, ledger ? `${plural(offered, 'note', 'notes')} offered` : 'Loading the notes'),
@@ -5061,7 +4949,7 @@ function ledgerList() {
         renderDetail(true);
     };
 
-    return h('section', { class: 'card', 'aria-label': 'Notes' },
+    return h('section', { class: 'ledger', 'aria-label': 'Notes' },
         h('div', { class: 'toolbar' },
             segment('Notes to show', LEDGER_FILTERS.map(([value, text]) => [value, `${text} ${value === 'all' ? ledgerNotes().length : ledgerCount(value)}`]), ledgerFilter, (value) => {
                 ledgerFilter = value;
@@ -5087,12 +4975,12 @@ function ledgerList() {
                 const body = [
                     h('div', { class: 'note-head' },
                         note.finding
-                            ? [h('span', { class: `tag${['critical', 'high'].includes(note.finding.severity) ? ' warm' : ''}` }, note.finding.severity), note.finding.likelihood ? h('span', { class: 'tag' }, note.finding.likelihood) : null]
+                            ? [h('span', { class: `tag${severityTag(note.finding.severity)}` }, note.finding.severity), note.finding.likelihood ? h('span', { class: 'tag' }, note.finding.likelihood) : null]
                             : h('span', { class: `tag${note.type === 'candidate' ? ' warm' : ''}` }, note.type),
                         note.file ? h('code', {}, note.line ? `${note.file}:${note.line}` : note.file) : null,
                         note.agent && note.agent !== 'main' ? h('span', { class: 'hint' }, note.agent) : null,
                         h('span', { class: 'hint handle', title: note.key }, handleText)),
-                    h('p', {}, note.finding ? h('strong', {}, note.text) : note.text),
+                    h('p', {}, note.finding ? h('strong', {}, richProse(String(note.text ?? ''))) : richProse(String(note.text ?? ''))),
                     ...(note.finding ? findingExplanation(note.finding) : []),
                     status ? h('p', { class: 'hint' }, status) : null,
                 ];
@@ -5229,19 +5117,16 @@ const punchListCount = (status) => punchListEntries().filter((entry) => entry.st
 function punchListsEntry() {
     const ready = punchListCount('ready');
 
-    return h('div', { class: 'tray' },
-        h('button', { type: 'button', class: 'task ledger-entry', 'aria-current': selected === PUNCHLISTS ? 'true' : null, 'data-key': 'punchlists', onclick: () => { choose(PUNCHLISTS); loadPunchLists(); } },
-            h('span', { class: 'badge', 'aria-hidden': 'true' }, '▶'),
-            h('span', { class: 'task-text' },
-                h('span', { class: 'name' }, 'Punch lists'),
-                h('span', { class: 'facts' }, punchListData ? `${ready} ready · ${punchListEntries().length} in all` : 'Loading'))));
+    return h('button', { type: 'button', class: 'task', 'aria-current': selected === PUNCHLISTS ? 'true' : null, 'data-key': 'punchlists', onclick: () => { choose(PUNCHLISTS); loadPunchLists(); } },
+        h('span', { class: 'name' }, 'Punch lists', ready ? h('span', { class: 'tab-count count', 'aria-hidden': 'true' }, String(ready)) : null),
+        h('span', { class: 'vh' }, punchListData ? `${ready} ready · ${punchListEntries().length} in all` : 'Loading'));
 }
 
 function punchListsHead() {
     const repository = (view?.repository ?? '').split('/').filter(Boolean).at(-1) ?? '';
     const ready = punchListCount('ready');
 
-    return h('header', { class: 'card task-head' },
+    return h('header', { class: 'task-head' },
         h('div', { class: 'title-row' },
             h('p', { class: 'eyebrow' }, `Punch lists · ${repository}`),
             h('h2', { id: 'task-title', tabindex: '-1' }, punchListData ? `${plural(ready, 'punch list', 'punch lists')} ready to run` : 'Loading the punch lists'),
@@ -5259,7 +5144,7 @@ function punchListLine(entry) {
 function punchListsList() {
     const shown = punchListShown();
 
-    return h('section', { class: 'card', 'aria-label': 'Punch lists' },
+    return h('section', { class: 'ledger', 'aria-label': 'Punch lists' },
         h('div', { class: 'toolbar' },
             segment('Punch lists to show', PUNCHLIST_FILTERS.map(([value, text]) => [value, `${text} ${value === 'all' ? punchListEntries().length : punchListCount(value)}`]), punchListFilter, (value) => {
                 punchListFilter = value;
@@ -5335,9 +5220,86 @@ const PANELS = { Activity: activityPanel, Notes: notesPanel, Checks: checksPanel
 
 /* ---------- cards ---------- */
 
-function questionBlocks(text) {
-    // Some saved questions put list items and section labels on the same line as the preceding sentence.
-    const lines = text.trim().replace(/\r\n?/g, '\n').replace(
+/**
+ * Code that the agent's words name with no backtick: a path that ends in a file extension, and a call with empty
+ * brackets, such as Http::fake(). The page sets these in the code face, so a long text has marks for the eye.
+ */
+const CODE_IN_TEXT = /(?<![\w`/.$-])(?:(?:[\w.@~-]+\/)+[\w.@-]+\.[A-Za-z]\w{0,7}(?::\d+)?|\$?[A-Za-z_]\w*(?:(?:::|->|\.)[A-Za-z_]\w*)*\(\))(?![\w/])/g;
+
+/** The agent's words for reading at length: as prose(), and a path or a call that it did not mark is code too. */
+function richProse(text) {
+    return prose(text).flatMap((piece) => {
+        if (typeof piece !== 'string') return [piece];
+
+        const out = [];
+        let last = 0;
+
+        for (const match of piece.matchAll(CODE_IN_TEXT)) {
+            if (match.index > last) out.push(piece.slice(last, match.index));
+            out.push(h('code', { class: match[0].length <= 40 ? 'ic short' : 'ic' }, match[0]));
+            last = match.index + match[0].length;
+        }
+
+        if (last < piece.length) out.push(piece.slice(last));
+
+        return out;
+    });
+}
+
+/** The sentences of a text. A full stop inside backticks, or after a short form such as "e.g.", ends no sentence. */
+function sentences(text) {
+    const out = [];
+    let start = 0;
+
+    for (const match of text.matchAll(/[.!?]["')\]]?\s+(?=["'`(\[]?[A-Z])/g)) {
+        const end = match.index + match[0].trimEnd().length;
+        const before = text.slice(start, end);
+
+        if ((before.split('`').length - 1) % 2 === 1 || /\b(?:e\.g|i\.e|etc|vs|cf|approx|no|fig)\.$/i.test(before)) continue;
+
+        out.push(before);
+        start = match.index + match[0].length;
+    }
+
+    if (start < text.length) out.push(text.slice(start));
+
+    return out;
+}
+
+/** A long text that the agent wrote as one block, as paragraphs of two or three sentences. A short text stays whole. */
+function paragraphs(text) {
+    const parts = sentences(text);
+
+    if (text.length < 360 || parts.length < 4) return [text];
+
+    const out = [];
+    let current = '';
+
+    for (const sentence of parts) {
+        if (current.length >= 190) {
+            out.push(current);
+            current = '';
+        }
+
+        current = current ? `${current} ${sentence}` : sentence;
+    }
+
+    // One short sentence alone at the end joins the paragraph before it.
+    if (current.length < 90 && out.length) out[out.length - 1] += ` ${current}`;
+    else if (current) out.push(current);
+
+    return out;
+}
+
+const LIST_ITEM = /^(?:[-*+•]|(\d+)[.)])[ \t]+(.+)$/;
+
+/**
+ * The agent's long text as blocks: paragraphs, lists, and headings. The agent writes in a loose Markdown, and often
+ * as one block. Each part still goes into the page as text, never as HTML.
+ */
+function proseBlocks(text) {
+    // Some saved texts put list items and section labels on the same line as the preceding sentence.
+    const lines = String(text ?? '').trim().replace(/\r\n?/g, '\n').replace(
         /`[^`\n]+`|\*\*[^*\n]+\*\*|(?<=[.!?:])[ \t]+(?=(?:[-•]|\d+[.)])[ \t]+\S|[A-Z][A-Z0-9]*(?:[ \t]+[A-Z0-9]+)+:)/g,
         (match) => match.trim() === '' ? '\n' : match,
     ).split('\n');
@@ -5346,7 +5308,7 @@ function questionBlocks(text) {
 
     for (const line of lines) {
         const value = line.trim();
-        const item = /^(?:[-*+•]|(\d+)[.)])[ \t]+(.+)$/.exec(value);
+        const item = LIST_ITEM.exec(value);
 
         if (item) {
             const tag = item[1] ? 'ol' : 'ul';
@@ -5356,7 +5318,7 @@ function questionBlocks(text) {
                 blocks.push(list);
             }
 
-            list.append(h('li', { value: item[1] }, prose(item[2])));
+            list.append(h('li', { value: item[1] }, richProse(item[2])));
             continue;
         }
 
@@ -5364,17 +5326,54 @@ function questionBlocks(text) {
         if (!value) continue;
 
         const heading = /^#{1,6}[ \t]+(.+)$/.exec(value);
-        const label = /^([A-Z][A-Z0-9]*(?:[ \t]+[A-Z0-9]+)+:)[ \t]*(.*)$/.exec(value);
+        // A label in capitals, such as "CONTEXT:", is a heading. The page sets it in the heading face, not in capitals.
+        const label = /^([A-Z][A-Z0-9]{2,}(?:[ \t]+[A-Z0-9]+)*):[ \t]*(.*)$/.exec(value);
 
-        if (heading) blocks.push(h('h4', {}, prose(heading[1])));
+        if (heading) blocks.push(h('h4', {}, richProse(heading[1])));
         else if (label) {
-            blocks.push(h('h4', {}, label[1]));
-            if (label[2]) blocks.push(h('p', {}, prose(label[2])));
-        } else blocks.push(h('p', {}, prose(value)));
+            blocks.push(h('h4', {}, `${label[1].charAt(0)}${label[1].slice(1).toLowerCase()}`));
+            if (label[2]) blocks.push(...paragraphs(label[2]).map((paragraph) => h('p', {}, richProse(paragraph))));
+        } else blocks.push(...paragraphs(value).map((paragraph) => h('p', {}, richProse(paragraph))));
     }
 
     return blocks;
 }
+
+/**
+ * A question's text in two parts: what leads to the question, and the question itself, which is the sentences at
+ * the end of the text that end with a question mark. The page shows the question as a heading beside the choices.
+ */
+function splitAsk(text) {
+    const whole = String(text ?? '').trim().replace(/\r\n?/g, '\n');
+    const lastBreak = whole.lastIndexOf('\n');
+    const tail = whole.slice(lastBreak + 1).trim();
+
+    if (LIST_ITEM.test(tail)) return [whole, ''];
+
+    const parts = sentences(tail);
+    let cut = parts.length;
+
+    while (cut > 0 && /\?["')\]]?$/.test(parts[cut - 1])) cut -= 1;
+
+    const ask = parts.slice(cut).join(' ');
+
+    // A text with no question at its end, or with one too long for a heading, stays whole.
+    if (ask === '' || ask.length > 280) return [whole, ''];
+
+    return [`${whole.slice(0, lastBreak + 1)}${parts.slice(0, cut).join(' ')}`.trim(), ask];
+}
+
+/** An option as the agent wrote it. A short name before a colon ("Approve: add …") is the option's title. */
+function optionParts(text) {
+    const match = /^([^:.!?\n]{2,48}):\s+(\S[\s\S]*)$/.exec(text);
+
+    return match
+        ? [h('span', { class: 'choice-title' }, match[1]), h('span', { class: 'choice-text' }, richProse(`${match[2].charAt(0).toUpperCase()}${match[2].slice(1)}`))]
+        : [h('span', { class: text.length <= 48 ? 'choice-title' : 'choice-text' }, richProse(text))];
+}
+
+/** What the user chose and wrote for each question that shows, so a redraw of the card keeps it. */
+let answerDrafts = [];
 
 function questionCard(task) {
     if (isTerminalRunStatus(view?.run?.status) || task.status !== 'needs_input' || !(task.questions ?? []).length) {
@@ -5387,26 +5386,56 @@ function questionCard(task) {
     const fresh = key !== shownQuestion;
 
     shownQuestion = key;
+    if (fresh) answerDrafts = [];
 
     const answers = task.questions.map((question, index) => {
         // The agent names the recommended option by its index; a result from before that field names it only in its text.
         const recommended = Number.isInteger(question.recommended)
             ? question.options[question.recommended]
             : question.options.find((choice) => question.recommendation && question.recommendation.toLowerCase().includes(choice.toLowerCase()));
-        const own = h('input', { type: 'text', id: `answer-own-${index}`, 'data-key': `answer-own-${index}`, autocomplete: 'off' });
-        const ownField = h('div', { class: 'field', hidden: question.options.length > 0 }, h('label', { for: `answer-own-${index}` }, question.options.length ? 'Your own answer' : 'Your answer'), own);
-        const select = question.options.length ? h('select', {
-            id: `answer-${index}`, 'data-key': `answer-${index}`, 'aria-labelledby': `question-${index}`, 'aria-describedby': question.recommendation ? `question-${index}-hint` : null,
-            onchange: () => { ownField.hidden = select.value !== ''; },
-        }, question.options.map((choice) => option(choice, choice === recommended ? `${choice} (recommended)` : choice, recommended ?? question.options[0])), option('', 'Another answer…', recommended ?? question.options[0])) : null;
+        const draft = answerDrafts[index] ??= { choice: recommended ?? question.options[0] ?? '', own: '' };
+        const [lead, ask] = splitAsk(question.question);
+        const hasLead = ask !== '' && lead !== '';
+        const own = h('input', {
+            type: 'text', id: `answer-own-${index}`, 'data-key': `answer-own-${index}`, 'aria-describedby': `question-${index}`, autocomplete: 'off', value: draft.own,
+            oninput: (event) => { draft.own = event.target.value; event.target.removeAttribute('aria-invalid'); },
+        });
+        const ownField = h('div', { class: 'field choice-own', hidden: question.options.length > 0 && draft.choice !== '' },
+            h('label', { for: `answer-own-${index}`, class: question.options.length ? 'vh' : null }, question.options.length ? 'Your own answer' : 'Your answer'), own);
+        // Each option is a row to choose, so the user reads every option whole before the choice. The chosen row is a raised chip.
+        const choice = (value, mark, body, number) => h('label', { class: 'choice' },
+            h('input', {
+                type: 'radio', name: `answer-${index}`, value, checked: value === draft.choice, 'data-key': `answer-${index}:${number}`,
+                onchange: () => { draft.choice = value; ownField.hidden = value !== ''; },
+            }),
+            h('span', { class: 'choice-key', 'aria-hidden': 'true' }, mark),
+            h('span', { class: 'choice-body' }, body));
+        // The agent's reason stands with the option it recommends. With no such option, it stands above the choices.
+        const reasonOnOption = Boolean(question.recommendation) && recommended !== undefined;
+        const choices = question.options.length ? h('fieldset', { class: 'choices', 'aria-labelledby': `question-${index}` },
+            question.options.map((text, number) => choice(text, String(number + 1), [
+                optionParts(text),
+                text === recommended ? h('span', { class: 'choice-flag' }, 'Recommended') : null,
+                text === recommended && reasonOnOption ? h('span', { class: 'choice-why' }, richProse(question.recommendation)) : null,
+            ], number)),
+            choice('', '…', h('span', { class: 'choice-title' }, 'Another answer'), 'own'),
+            ownField) : null;
+        // The mark is the one on the task's place in the list.
+        const mark = h('span', { class: 'ask-mark', 'aria-hidden': 'true' }, '?');
 
         return {
-            element: h('div', { class: 'question' },
-                h('div', { class: 'ask', id: `question-${index}` }, questionBlocks(question.question)),
-                question.recommendation ? h('p', { class: 'hint', id: `question-${index}-hint` }, h('strong', {}, 'Recommended: '), prose(question.recommendation)) : null,
-                select, ownField),
-            value: () => (select && select.value !== '' ? select.value : own.value.trim()),
+            element: h('div', { class: `question${hasLead ? ' has-lead' : ''}` },
+                hasLead ? h('div', { class: 'prose', id: `question-${index}-lead` }, proseBlocks(lead)) : null,
+                h('div', { class: 'decide' },
+                    ask !== ''
+                        ? h('h4', { class: 'ask-line', id: `question-${index}` }, mark, h('span', {}, richProse(ask)))
+                        : h('div', { class: 'prose', id: `question-${index}` }, proseBlocks(lead)),
+                    question.recommendation && !reasonOnOption ? h('p', { class: 'hint' }, h('strong', {}, 'Recommended: '), richProse(question.recommendation)) : null,
+                    choices ?? ownField)),
+            value: () => (draft.choice !== '' ? draft.choice : own.value.trim()),
             own,
+            ownField,
+            hasLead,
         };
     });
     const submit = async (event) => {
@@ -5417,6 +5446,7 @@ function questionCard(task) {
         answers.forEach((answer) => answer.own.removeAttribute('aria-invalid'));
 
         if (missing) {
+            missing.ownField.hidden = false;
             missing.own.setAttribute('aria-invalid', 'true');
             missing.own.focus();
 
@@ -5455,12 +5485,14 @@ function questionCard(task) {
     const sendingAnswer = activeActivity()?.kind === 'answer';
 
     return h('section', { class: `question-card${fresh ? ' enter' : ''}`, 'aria-labelledby': 'question-title' },
-        h('p', { class: 'eyebrow' }, task.runnerQuestion ? 'The runner asks' : 'The agent asks'),
-        h('h3', { id: 'question-title' }, task.runnerQuestion ? 'The runner needs your approval' : 'The agent needs your answer'),
+        h('h3', { id: 'question-title', class: 'vh' }, task.runnerQuestion ? 'The runner needs your approval' : 'The agent needs your answer'),
         h('form', { onsubmit: submit },
             answers.map((answer) => answer.element),
-            h('button', { type: 'submit', class: 'btn primary', disabled: sendingAnswer, 'data-key': 'answer-send' }, sendingAnswer ? 'Sending answer & continuing…' : 'Send the answer and continue the run'),
-            replyLine('answer')),
+            // With one question, the key stands under its choices. With more, it stands under all of them.
+            h('div', { class: `question-send${answers.length === 1 && answers[0].hasLead ? ' has-lead' : ''}` },
+                h('div', {},
+                    h('button', { type: 'submit', class: 'btn primary', disabled: sendingAnswer, 'data-key': 'answer-send' }, sendingAnswer ? 'Sending answer & continuing…' : 'Send the answer and continue the run'),
+                    replyLine('answer')))),
     );
 }
 
@@ -5522,62 +5554,7 @@ function messageCard(task) {
 }
 
 function taskHead(task) {
-    const tasks = allTasks();
-    const number = tasks.indexOf(task) + 1;
-
-    const words = STATUS_WORDS[task.status] ?? task.status;
-
-    return h('header', { class: `card task-head s-${task.status}` },
-        h('p', { class: 'numeral', 'aria-hidden': 'true' }, pad(number)),
-        h('div', { class: 'title-row' },
-            h('p', { class: 'eyebrow' }, `Task ${number} of ${tasks.length} · ${task.mode || 'task'} · ${task.id}`),
-            h('h2', { id: 'task-title', tabindex: '-1' }, task.title),
-            h('span', { class: `pill s-${task.status}` }, words.charAt(0).toUpperCase() + words.slice(1)),
-            h('p', { class: 'meta' }, `${describeSettings(task)}${turnFacts(task)}`)),
-        knob(task),
-    );
-}
-
-const EFFORT_MARKS = { low: 'L', medium: 'M', high: 'H', xhigh: 'XH', max: 'MAX', ultra: 'U' };
-
-/**
- * The effort knob: a stop for each effort the task's model offers, from the lowest at the left to the highest at the
- * right, and the pointer at the task's effort. It shows the effort; the Settings tab changes it.
- */
-function knob(task) {
-    const efforts = profileById(task.profile)?.efforts ?? [task.effort];
-    const list = efforts.includes(task.effort) ? efforts : [...efforts, task.effort];
-    const sweep = Math.min(180, 70 * (list.length - 1));
-    const angle = (index) => (list.length === 1 ? 0 : -sweep / 2 + (sweep * index) / (list.length - 1));
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    const add = (name, attributes, text) => {
-        const node = document.createElementNS('http://www.w3.org/2000/svg', name);
-
-        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-        if (text) node.textContent = text;
-        svg.append(node);
-    };
-    const at = (degrees, radius) => [36 + Math.cos(((degrees - 90) * Math.PI) / 180) * radius, 36 + Math.sin(((degrees - 90) * Math.PI) / 180) * radius];
-
-    svg.setAttribute('viewBox', '0 0 72 72');
-    svg.setAttribute('aria-hidden', 'true');
-    for (let degrees = -135; degrees <= 135; degrees += 9) {
-        const [x1, y1] = at(degrees, 27);
-        const [x2, y2] = at(degrees, 31);
-
-        add('line', { x1, y1, x2, y2, class: 'knob-tick' });
-    }
-    list.forEach((effort, index) => {
-        const [x1, y1] = at(angle(index), 24);
-        const [x2, y2] = at(angle(index), 31);
-        const [x, y] = at(angle(index), 40);
-
-        add('line', { x1, y1, x2, y2, class: 'knob-stop' });
-        add('text', { x, y: y + 2.5, 'text-anchor': 'middle', class: `knob-label${effort === task.effort ? ' on' : ''}` }, EFFORT_MARKS[effort] ?? effort.slice(0, 2).toUpperCase());
-    });
-
-    return h('div', { class: 'knob', role: 'img', 'aria-label': `Effort: ${task.effort}` },
-        svg, h('span', { class: 'knob-cap', style: `--turn: ${angle(list.indexOf(task.effort))}deg` }));
+    return h('header', { class: 'task-head' }, h('h2', { id: 'task-title', tabindex: '-1' }, task.title));
 }
 
 function tabsCard(task) {
@@ -5588,9 +5565,9 @@ function tabsCard(task) {
         return count ? [name, h('span', { class: 'tab-count' }, String(count))] : name;
     };
 
-    return h('section', { class: 'card', 'aria-label': 'Task details' },
+    return h('section', { 'aria-label': 'Task details' },
         h('div', { class: 'toolbar' },
-            h('div', { role: 'tablist', class: 'tablist seg', 'aria-label': 'Task details', onkeydown: moveInTabs },
+            h('div', { role: 'tablist', class: 'tablist', 'aria-label': 'Task details', onkeydown: moveInTabs },
                 TABS.map((name) => h('button', {
                     type: 'button', role: 'tab', id: `tab-${name.toLowerCase()}`, 'aria-selected': String(name === tab),
                     tabindex: name === tab ? '0' : '-1', 'data-key': `tab:${name}`, onclick: () => selectTab(name),
@@ -5619,7 +5596,7 @@ function moveInTabs(event) {
 }
 
 function detailSignature(task) {
-    return JSON.stringify([task, tab, view.run?.status, view.run?.driven, activeActivity()?.kind ?? null, view.profiles?.map((profile) => [profile.id, profile.cannotRun]), activeTaskKey()]);
+    return JSON.stringify([task, tab, view.run?.status, view.run?.driven, activeActivity()?.kind ?? null, view.profiles?.map((profile) => [profile.id, profile.model, profile.cannotRun]), activeTaskKey()]);
 }
 
 /** Draws the chosen task again when what it shows has changed. While the user works in one of its fields, it waits. */
@@ -5674,9 +5651,8 @@ function renderDetail(force = false) {
     if (!task) {
         $('detail').replaceChildren(h('div', { class: 'card empty' },
             h('div', {},
-                h('p', { class: 'eyebrow' }, view?.run ? 'No task chosen' : 'No run'),
                 h('h2', { id: 'task-title', tabindex: '-1' }, view?.run ? 'Choose a task in the list.' : 'This repository has no run yet.'),
-                view?.run ? null : h('p', {}, 'Start one with lad run, and this page shows it.')),
+                view?.run ? null : h('p', {}, 'Start one with ', h('code', { class: 'ic' }, 'lad run'), ', and this page shows it.')),
             art('tulips')));
 
         return;
@@ -5755,7 +5731,7 @@ function connect() {
         // Only an event of the last half minute is news. The older ones arrive when the page opens.
         if (Date.now() - Date.parse(event.at) < 30000) {
             announceEvent(event, taskId);
-            if (['feed', 'gate.started', 'gate.ended', 'publication.decision', 'punchList.merged', 'resumed', 'answered'].includes(event.type)) sky?.pulse();
+            if (event.type === 'feed') beat();
         }
 
         if (!flushing) {

@@ -208,6 +208,12 @@ describe('Watch UI post-intervention clarity and live publication progress', () 
         const script = extractWatchScript();
 
         assert.doesNotThrow(() => new vm.Script(script), 'watch.html inline script must be syntactically valid JS');
+
+        const echo = readFileSync(new URL('../../brand/lad-stack-mark-on-dark.svg', import.meta.url), 'utf8');
+        const layers = echo.match(/<path\b[^>]*\/>/g) ?? [];
+
+        assert.equal(layers.length, 4);
+        for (const layer of layers) assert.ok(html.includes(layer), 'watch header must include every layer of the original Echo mark');
         assert.match(html, /id="intervention"/, 'must include full-width live intervention card');
         assert.match(html, /id="abandon"/, 'must include Abandon run trigger button');
         assert.match(html, /id="abandon-confirm"/, 'must include inline Abandon run confirmation form');

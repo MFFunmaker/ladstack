@@ -129,6 +129,7 @@ export function runView(repository: string): Record<string, unknown> {
     const choices = {
         profiles: allProfiles().map((profile) => ({
             id: profile.id,
+            model: profile.model,
             vendor: profile.vendor,
             runtime: profile.runtime,
             effort: profile.effort,
